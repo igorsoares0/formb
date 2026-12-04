@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { blockMeta, parseQuestions, themeToCssVars } from "@formline/form-core";
 import { TEMPLATES } from "@formline/form-core/templates";
 import { buttonClass } from "@/components/ui/button";
@@ -8,12 +9,49 @@ import { createFormAction, createFromPasteAction } from "../actions";
 
 type Mode = "template" | "describe" | "paste" | "blank";
 
-const OPTIONS: { mode: Mode; key: string; title: string; body: string; disabled?: boolean }[] = [
-  { mode: "template", key: "T", title: "Use a template", body: `${TEMPLATES.length} ready forms to adapt.` },
-  { mode: "describe", key: "G", title: "Describe it", body: "Write a sentence; AI drafts the form. Arrives soon.", disabled: true },
-  { mode: "paste", key: "P", title: "Paste questions", body: "From a doc, an email or an old form." },
-  { mode: "blank", key: "B", title: "Start blank", body: "Opens the editor with one question ready to type." },
+interface AiInfo {
+  used: number;
+  limit: number;
+  remaining: number;
+  /** No Anthropic key configured: drafts come from a local stand-in. */
+  simulated: boolean;
+}
+
+function options(ai: AiInfo): { mode: Mode; key: string; title: string; body: string; disabled?: boolean }[] {
+  return [
+    { mode: "template", key: "T", title: "Use a template", body: `${TEMPLATES.length} ready forms to adapt.` },
+    { mode: "describe", key: "G", title: "Describe it", body: `Write a sentence; AI drafts the form. ${ai.remaining} of ${ai.limit} left this month.` },
+    { mode: "paste", key: "P", title: "Paste questions", body: "From a doc, an email or an old form." },
+    { mode: "blank", key: "B", title: "Start blank", body: "Opens the editor with one question ready to type." },
+  ];
+}
+
+const DESCRIBE_EXAMPLES = [
+  "Sign-up for a two-day pottery workshop: name, email, which weekend (March 7–8, 21–22 or April 4–5), experience level, bringing a friend, dietary needs.",
+  "Customer feedback after a support chat, with an NPS question and a follow-up that depends on the score.",
+  "Pedido de orçamento para um site: tipo de site, número de páginas, prazo e orçamento.",
 ];
+
+/** Calls the AI endpoint and opens the new form in the editor. */
+function useGenerate() {
+  const router = useRouter();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const run = async (mode: "describe" | "paste", text: string) => {
+    setPending(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/ai/generate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mode, text }) });
+      const data = (await res.json().catch(() => ({}))) as { id?: string; message?: string };
+      if (!res.ok || !data.id) throw new Error(data.message ?? "Something went wrong. Try again.");
+      router.push(`/forms/${data.id}/edit`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong. Try again.");
+      setPending(false);
+    }
+  };
+  return { run, pending, error };
+}
 
 const EXAMPLE = `Name
 Email address
@@ -22,10 +60,14 @@ Which weekend? March 7–8, March 21–22, April 4–5
 Are you bringing a friend? yes/no
 Anything we should know (allergies, access needs)?`;
 
-export function NewForm() {
+export function NewForm({ ai }: { ai: AiInfo }) {
+  const OPTIONS = useMemo(() => options(ai), [ai]);
   const [mode, setMode] = useState<Mode>("template");
   const [text, setText] = useState("");
+  const [description, setDescription] = useState("");
   const parsed = useMemo(() => parseQuestions(text), [text]);
+  const generate = useGenerate();
+  const outOfQuota = ai.remaining <= 0;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -36,7 +78,7 @@ export function NewForm() {
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  }, [OPTIONS]);
 
   return (
     <>
@@ -87,6 +129,68 @@ export function NewForm() {
           </ul>
         ) : null}
 
+        {mode === "describe" ? (
+          <form
+            className="grid grid-cols-1 gap-6 lg:grid-cols-[3fr_2fr]"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void generate.run("describe", description);
+            }}
+          >
+            <div className="flex flex-col gap-2">
+              <label htmlFor="describe" className="text-caption font-medium">
+                Describe the form you need
+              </label>
+              <textarea
+                id="describe"
+                rows={6}
+                maxLength={4000}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="A sign-up for a two-day pottery workshop…"
+                className="w-full rounded-card border border-field-line bg-surface p-3 text-ui leading-relaxed input-focus"
+                aria-describedby="describe-help"
+                disabled={generate.pending}
+              />
+              <p id="describe-help" className="text-caption text-ink-3">
+                Mention who answers, what you need to know, and any choices or branching. The draft opens in the editor for you to review; nothing is published.
+              </p>
+              {generate.error ? (
+                <p role="alert" className="text-[12px] text-error">
+                  {generate.error}
+                </p>
+              ) : null}
+              <div className="mt-2 flex items-center gap-3">
+                <button type="submit" disabled={generate.pending || description.trim().length < 10 || outOfQuota} className={buttonClass("primary")}>
+                  {generate.pending ? "Drafting your form…" : "Draft with AI"}
+                </button>
+                <span className="text-caption text-ink-2" data-testid="ai-quota">
+                  {ai.remaining} of {ai.limit} left this month
+                </span>
+              </div>
+              {generate.pending ? <p className="text-caption text-ink-3" role="status">This usually takes 10 to 30 seconds.</p> : null}
+              {outOfQuota ? <p className="text-caption text-warning">You&apos;ve used this month&apos;s generations. Templates and pasting still work.</p> : null}
+              {ai.simulated ? (
+                <p className="rounded-control bg-warning-tint px-2.5 py-2 text-caption text-warning">
+                  Development mode: no Anthropic key is set, so drafts come from a simple local stand-in, not Claude.
+                </p>
+              ) : null}
+            </div>
+            <div>
+              <p className="text-caption font-medium">Try one of these</p>
+              <ul className="mt-2 flex flex-col gap-2">
+                {DESCRIBE_EXAMPLES.map((example) => (
+                  <li key={example}>
+                    <button type="button" className="w-full rounded-card border border-rule bg-surface p-3 text-left text-caption text-ink-2 hover:border-rule-strong hover:text-ink" onClick={() => setDescription(example)}>
+                      {example}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </form>
+        ) : null}
+
         {mode === "paste" ? (
           <form action={createFromPasteAction} className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="flex flex-col gap-2">
@@ -128,9 +232,25 @@ export function NewForm() {
                   );
                 })}
               </ol>
-              <button type="submit" disabled={parsed.length === 0} className={`${buttonClass("primary")} mt-4 self-end`}>
-                Create form
-              </button>
+              <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+                {generate.error ? (
+                  <p role="alert" className="mr-auto text-[12px] text-error">
+                    {generate.error}
+                  </p>
+                ) : null}
+                <button
+                  type="button"
+                  disabled={parsed.length === 0 || generate.pending || outOfQuota}
+                  onClick={() => void generate.run("paste", text)}
+                  className={buttonClass("secondary")}
+                  title={`Uses 1 of your ${ai.remaining} remaining AI generations`}
+                >
+                  {generate.pending ? "Tidying up…" : "Tidy up with AI"}
+                </button>
+                <button type="submit" disabled={parsed.length === 0 || generate.pending} className={buttonClass("primary")}>
+                  Create form
+                </button>
+              </div>
             </div>
           </form>
         ) : null}

@@ -12,14 +12,37 @@ export async function closeScheduledForms(): Promise<number> {
 
 const RETENTION_MS = 30 * 24 * 3600 * 1000;
 
-/** Deletes forms that have been in the trash for 30 days, with their responses and files. */
-export async function purgeDeleted(): Promise<number> {
+/** Removes stored objects for file rows (respondent files are private, form media public). */
+async function deleteStoredFiles(keys: string[]): Promise<void> {
+  if (keys.length === 0 || !isStorageConfigured()) return;
+  const media = keys.filter((k) => k.startsWith("media/"));
+  await deleteObjects("public", media);
+  await deleteObjects("private", keys.filter((k) => !k.startsWith("media/")));
+}
+
+/**
+ * Daily purge (spec: 30-day retention): forms in the trash, then workspaces of deleted
+ * accounts (forms, responses, files), then the deleted users themselves.
+ */
+export async function purgeDeleted(): Promise<{ forms: number; workspaces: number; users: number }> {
   const cutoff = new Date(Date.now() - RETENTION_MS);
-  const forms = await db.form.findMany({ where: { deletedAt: { lt: cutoff } }, select: { id: true } });
-  if (forms.length === 0) return 0;
-  const ids = forms.map((f) => f.id);
-  const files = await db.file.findMany({ where: { response: { formId: { in: ids } } }, select: { key: true } });
-  if (files.length > 0 && isStorageConfigured()) await deleteObjects("private", files.map((f) => f.key));
-  await db.form.deleteMany({ where: { id: { in: ids } } });
-  return ids.length;
+
+  const forms = await db.form.findMany({ where: { deletedAt: { lt: cutoff }, workspace: { deletedAt: null } }, select: { id: true } });
+  const formIds = forms.map((f) => f.id);
+  if (formIds.length > 0) {
+    const files = await db.file.findMany({ where: { response: { formId: { in: formIds } } }, select: { key: true } });
+    await deleteStoredFiles(files.map((f) => f.key));
+    await db.form.deleteMany({ where: { id: { in: formIds } } });
+  }
+
+  const workspaces = await db.workspace.findMany({ where: { deletedAt: { lt: cutoff } }, select: { id: true } });
+  const workspaceIds = workspaces.map((w) => w.id);
+  if (workspaceIds.length > 0) {
+    const files = await db.file.findMany({ where: { workspaceId: { in: workspaceIds } }, select: { key: true } });
+    await deleteStoredFiles(files.map((f) => f.key));
+    await db.workspace.deleteMany({ where: { id: { in: workspaceIds } } });
+  }
+
+  const users = await db.user.deleteMany({ where: { deletedAt: { lt: cutoff } } });
+  return { forms: formIds.length, workspaces: workspaceIds.length, users: users.count };
 }

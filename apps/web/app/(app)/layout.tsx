@@ -2,21 +2,18 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { ToastProvider } from "@/components/ui/toast";
-import { getMember } from "@/lib/session";
+import { getMember, listMemberships } from "@/lib/session";
+import { HeaderNav, WorkspaceSwitcher } from "./header-nav";
 import { SignOutButton } from "./sign-out-button";
 
 async function WorkspaceBadge() {
   const member = await getMember();
   if (!member) return null;
+  const workspaces = await listMemberships(member.user.id);
   return (
     <>
       <span className="text-ink-disabled">/</span>
-      <span className="flex items-center gap-2 text-ui font-medium">
-        {member.workspace.name}
-        {member.workspace.plan === "PRO" ? (
-          <span className="rounded-[3px] border border-green px-1 font-mono text-[10.5px] text-green">PRO</span>
-        ) : null}
-      </span>
+      <WorkspaceSwitcher current={member.workspace} workspaces={workspaces} />
     </>
   );
 }
@@ -48,6 +45,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <Suspense>
               <WorkspaceBadge />
             </Suspense>
+            <HeaderNav />
           </div>
           <Suspense>
             <UserMenu />

@@ -9,6 +9,7 @@ import {
   rotateWebhookSecretAction,
   saveWebhookAction,
   sendTestWebhookAction,
+  updateBadgeAction,
   updateNotificationsAction,
   type WebhookView,
 } from "@/app/(app)/forms/integration-actions";
@@ -173,5 +174,40 @@ export function WebhookSection({ formId }: { formId: string }) {
         </>
       ) : null}
     </Section>
+  );
+}
+
+export function BrandingSection({ formId, initialShowBadge, isPro }: { formId: string; initialShowBadge: boolean; isPro: boolean }) {
+  const toast = useToast();
+  const [showBadge, setShowBadge] = useState(initialShowBadge || !isPro);
+  return (
+    <Section title="Branding" action={isPro ? undefined : <ProBadge />}>
+      <ToggleRow
+        label="Show “Made with Formline”"
+        hint={isPro ? "The badge in the footer of the public page." : "Remove the badge with Pro."}
+        checked={showBadge}
+        onChange={async (v) => {
+          if (!isPro) {
+            toast("Removing the badge is part of Pro.");
+            return;
+          }
+          setShowBadge(v);
+          const result = await updateBadgeAction(formId, v);
+          if (!result.ok) {
+            setShowBadge(!v);
+            toast(result.error);
+          }
+        }}
+      />
+      {!isPro ? <UpgradeLink /> : null}
+    </Section>
+  );
+}
+
+export function UpgradeLink({ label = "Upgrade to Pro" }: { label?: string }) {
+  return (
+    <a href="/settings#billing" className="self-start text-caption font-medium text-green underline-offset-2 hover:underline">
+      {label} →
+    </a>
   );
 }

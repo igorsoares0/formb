@@ -14,6 +14,8 @@ export interface LoadedResponse {
   workspaceId: string;
   plan: "FREE" | "PRO";
   ownerEmails: string[];
+  /** Where response notifications go: the workspace setting, else the owners. */
+  notifyEmails: string[];
   rows: AnswerRow[];
 }
 
@@ -29,7 +31,7 @@ export async function loadCompletedResponse(responseId: string): Promise<LoadedR
           id: true,
           workspaceId: true,
           deletedAt: true,
-          workspace: { select: { plan: true, members: { where: { role: "OWNER" }, select: { user: { select: { email: true } } } } } },
+          workspace: { select: { plan: true, notificationEmail: true, members: { where: { role: "OWNER" }, select: { user: { select: { email: true } } } } } },
         },
       },
     },
@@ -57,6 +59,9 @@ export async function loadCompletedResponse(responseId: string): Promise<LoadedR
     workspaceId: response.form.workspaceId,
     plan: response.form.workspace.plan,
     ownerEmails: response.form.workspace.members.map((m) => m.user.email),
+    notifyEmails: response.form.workspace.notificationEmail
+      ? [response.form.workspace.notificationEmail]
+      : response.form.workspace.members.map((m) => m.user.email),
     rows,
   };
 }

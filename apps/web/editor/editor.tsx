@@ -35,6 +35,7 @@ export interface EditorProps {
   responseCount: number;
   isPro: boolean;
   notifications: { notifyOwner: boolean; confirmRespondent: boolean };
+  showBadge: boolean;
 }
 
 export function Editor(props: EditorProps) {
@@ -147,7 +148,7 @@ function EditorShell(props: EditorProps) {
     rightPanel = <ThemePanel isPro={props.isPro} />;
     rightWidth = 372;
   } else if (panel === "settings") {
-    rightPanel = <SettingsPanel formId={formId} closesAt={props.closesAt} responseLimit={props.responseLimit} notifications={props.notifications} isPro={props.isPro} />;
+    rightPanel = <SettingsPanel formId={formId} closesAt={props.closesAt} responseLimit={props.responseLimit} notifications={props.notifications} showBadge={props.showBadge} isPro={props.isPro} />;
   } else if (panel === "variables") {
     rightPanel = <VariablesPanel />;
   } else if (panel === "hidden") {

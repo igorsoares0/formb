@@ -38,7 +38,7 @@ async function main() {
   }));
   await boss.work(QUEUES.purgeDeleted, logged(QUEUES.purgeDeleted, async () => {
     const purged = await purgeDeleted();
-    if (purged > 0) console.info(`[purge-deleted] deleted ${purged} form(s)`);
+    if (purged.forms + purged.workspaces + purged.users > 0) console.info("[purge-deleted]", purged);
   }));
 
   await boss.schedule(QUEUES.closeScheduledForms, "*/5 * * * *");

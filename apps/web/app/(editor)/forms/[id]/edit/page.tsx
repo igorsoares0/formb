@@ -34,6 +34,7 @@ async function EditorLoader({ params }: { params: Promise<{ id: string }> }) {
       responseCount={responseCount}
       isPro={member.workspace.plan === "PRO"}
       notifications={{ notifyOwner: form.notifyOwner, confirmRespondent: form.confirmRespondent }}
+      showBadge={form.showBadge}
     />
   );
 }

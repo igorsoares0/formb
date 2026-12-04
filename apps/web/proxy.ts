@@ -7,7 +7,7 @@ import { getSessionCookie } from "better-auth/cookies";
  * 2. App host: optimistic redirect to /login when there is no session cookie.
  *    Real authorization happens in every page, action and route handler.
  */
-const PUBLIC_PATHS = ["/login", "/f/", "/api/", "/_next/"];
+const PUBLIC_PATHS = ["/login", "/invite/", "/f/", "/api/", "/_next/"];
 
 export function proxy(request: NextRequest) {
   const host = request.headers.get("host");

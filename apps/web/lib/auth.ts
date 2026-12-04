@@ -27,6 +27,15 @@ export const auth = betterAuth({
   },
   rateLimit: { enabled: true, window: 60, max: env.devTools ? 1000 : 30 },
   databaseHooks: {
+    session: {
+      create: {
+        // Deleted accounts cannot sign in again while their data waits to be purged.
+        before: async (session) => {
+          const user = await db.user.findUnique({ where: { id: session.userId }, select: { deletedAt: true } });
+          if (user?.deletedAt) return false;
+        },
+      },
+    },
     user: {
       create: {
         // Every account starts with a personal workspace that owns all its data.

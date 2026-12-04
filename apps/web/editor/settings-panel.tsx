@@ -7,7 +7,7 @@ import { Select } from "@/components/ui/select";
 import { useToast } from "@/components/ui/toast";
 import { updateFormSettingsAction } from "@/app/(app)/forms/actions";
 import { useEditor } from "./context";
-import { NotificationsSection, WebhookSection } from "./integrations-panel";
+import { BrandingSection, NotificationsSection, WebhookSection } from "./integrations-panel";
 import { FieldRow, Section, ToggleRow, inputClass } from "./panel-ui";
 
 const LOCALE_LABELS: Record<(typeof LOCALES)[number], string> = { en: "English", pt: "Português", es: "Español" };
@@ -17,10 +17,11 @@ interface SettingsPanelProps {
   closesAt: string | null;
   responseLimit: number | null;
   notifications: { notifyOwner: boolean; confirmRespondent: boolean };
+  showBadge: boolean;
   isPro: boolean;
 }
 
-export function SettingsPanel({ formId, closesAt, responseLimit, notifications, isPro }: SettingsPanelProps) {
+export function SettingsPanel({ formId, closesAt, responseLimit, notifications, showBadge, isPro }: SettingsPanelProps) {
   const settings = useEditor((s) => s.doc.settings);
   const hasEmailBlock = useEditor((s) => s.doc.blocks.some((b) => b.type === "email"));
   const apply = useEditor((s) => s.apply);
@@ -55,6 +56,7 @@ export function SettingsPanel({ formId, closesAt, responseLimit, notifications, 
       </Section>
       <ClosingSettings formId={formId} closesAt={closesAt} responseLimit={responseLimit} />
       <NotificationsSection formId={formId} initial={notifications} isPro={isPro} hasEmailBlock={hasEmailBlock} />
+      <BrandingSection formId={formId} initialShowBadge={showBadge} isPro={isPro} />
       <WebhookSection formId={formId} />
     </>
   );

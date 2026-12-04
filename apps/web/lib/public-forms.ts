@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag, io } from "next/cache";
 import { db } from "@formline/db";
-import { formSchema, type FormDocument } from "@formline/form-core";
+import { DEFAULT_THEME_PRESET, checkPlanFeatures, formSchema, themeFromPreset, type FormDocument } from "@formline/form-core";
 
 export const publicFormTag = (slug: string) => `public-form:${slug}`;
 
@@ -33,17 +33,21 @@ export async function getPublishedForm(slug: string): Promise<PublishedForm | nu
   if (!form || form.deletedAt || !form.publishedVersion || form.status === "DRAFT") return null;
   const parsed = formSchema.safeParse(form.publishedVersion.schema);
   if (!parsed.success) return null;
+  const plan = form.workspace.plan;
+  const document = parsed.data;
+  // After a downgrade, Pro themes and customisations fall back to the default theme (spec: billing).
+  if (plan !== "PRO" && checkPlanFeatures(document, "FREE").length > 0) document.theme = themeFromPreset(DEFAULT_THEME_PRESET.id);
   return {
     formId: form.id,
     versionId: form.publishedVersion.id,
     workspaceId: form.workspaceId,
     slug: form.slug,
-    document: parsed.data,
+    document,
     closesAt: form.closesAt?.toISOString() ?? null,
     responseLimit: form.responseLimit,
     status: form.status,
-    // The badge is removable on Pro (removal toggle arrives with billing).
-    showBadge: form.workspace.plan !== "PRO",
+    // The badge is removable on Pro only.
+    showBadge: plan !== "PRO" || form.showBadge,
   };
 }
 

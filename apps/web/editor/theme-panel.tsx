@@ -54,7 +54,14 @@ export function ThemePanel({ isPro }: { isPro: boolean }) {
             <ThemeCard key={p.id} preset={p} selected={theme.id === p.id} locked={p.tier === "pro" && !isPro} onPick={() => setThemePreset(p.id)} />
           ))}
         </div>
-        {!isPro && preset?.tier === "pro" ? <p className="rounded-control bg-warning-tint px-2.5 py-2 text-caption text-warning">Pro theme: preview it freely; publishing needs Pro.</p> : null}
+        {!isPro && preset?.tier === "pro" ? (
+          <p className="rounded-control bg-warning-tint px-2.5 py-2 text-caption text-warning">
+            Pro theme: preview it freely; publishing needs Pro.{" "}
+            <a href="/settings#billing" className="font-medium underline">
+              Upgrade
+            </a>
+          </p>
+        ) : null}
       </Section>
       <Section title={`Customise ${theme.id}`} action={isPro ? undefined : <ProBadge />}>
         <fieldset disabled={!isPro} className="flex flex-col gap-3 disabled:opacity-60">
@@ -158,7 +165,14 @@ export function ThemePanel({ isPro }: { isPro: boolean }) {
             )}
           </FieldRow>
         </fieldset>
-        {!isPro ? <p className="text-caption text-ink-2">Custom colours, fonts, backgrounds and a logo come with Pro.</p> : null}
+        {!isPro ? (
+          <p className="text-caption text-ink-2">
+            Custom colours, fonts, backgrounds and a logo come with Pro.{" "}
+            <a href="/settings#billing" className="font-medium text-green underline-offset-2 hover:underline">
+              Upgrade
+            </a>
+          </p>
+        ) : null}
       </Section>
     </>
   );

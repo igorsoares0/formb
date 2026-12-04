@@ -38,6 +38,9 @@ async function FunnelView({ params, searchParams }: { params: Promise<{ id: stri
       <div className="mt-16 max-w-[520px]">
         <p className="font-serif text-[28px]">See where people drop off</p>
         <p className="mt-2 text-body text-ink-2">The funnel shows visits, starts and every question until submission, plus partial responses. It comes with Pro.</p>
+        <Link href="/settings#billing" className="mt-4 inline-block text-ui font-medium text-green underline-offset-2 hover:underline">
+          Upgrade to Pro →
+        </Link>
       </div>
     );
   } else if (!parsed.success) {

@@ -21,6 +21,17 @@ const SERVER_ENV = {
   STORAGE_PUBLIC_BUCKET: "formline-public-test",
   STORAGE_PUBLIC_URL: "http://localhost:9100/formline-public-test",
   WEBHOOK_ALLOW_PRIVATE: "1",
+  // Billing: webhooks are signed by the tests with this secret; checkout never opens in tests.
+  PADDLE_WEBHOOK_SECRET: "pdl_ntfset_e2e_secret",
+  PADDLE_API_KEY: "",
+  NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: "test_e2e_client_token",
+  NEXT_PUBLIC_PADDLE_ENVIRONMENT: "sandbox",
+  PADDLE_PRICE_MONTHLY: "pri_e2e_monthly",
+  PADDLE_PRICE_YEARLY: "pri_e2e_yearly",
+  PADDLE_PRICE_FOUNDER: "pri_e2e_founder",
+  // Tests never call the real model.
+  AI_PROVIDER: "fake",
+  ANTHROPIC_API_KEY: "",
 };
 
 /** End-to-end tests run against a production build plus the worker, on the test database and buckets. */

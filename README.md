@@ -47,3 +47,23 @@ Each completed response is POSTed as JSON to the form's webhook URL with the hea
 `Formline-Signature: t=<unix seconds>,v1=<hex>`, where `v1` is HMAC-SHA256 of `"<t>.<raw body>"` with the
 webhook's secret. Reject requests whose timestamp is more than 5 minutes old. Failed deliveries are retried after
 1 min, 5 min, 30 min, 2 h and 12 h; the history is shown in the form settings.
+
+## AI drafts
+
+"Describe it" and "Tidy up with AI" (New form) ask Claude for a structured draft, convert it to a form document
+and validate it like any other form; the result opens in the editor and is never published automatically.
+Set `ANTHROPIC_API_KEY` in `.env` to use Claude (model `claude-opus-5-5`, change with `AI_MODEL`). Without it, a
+deterministic local stand-in produces drafts so development and tests need no key. Free workspaces get 5 drafts a
+month, Pro 50.
+
+## Billing (Paddle)
+
+Pro is sold through Paddle Billing (overlay checkout, `customData.workspaceId`). The `Subscription` table, updated
+only by verified webhooks at `/api/webhooks/paddle`, is the source of truth for the plan.
+
+- Sandbox product and prices are in `.env` (`PADDLE_PRICE_*`, `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`).
+- `PADDLE_API_KEY` (server) enables the customer portal (card, invoices, cancel) and cancels billing on account deletion.
+- Webhooks need a public URL: expose the dev server (e.g. a Cloudflare Tunnel or ngrok), create a notification
+  destination in Paddle pointing at `<public URL>/api/webhooks/paddle` for the `subscription.*` events, and put its
+  secret in `PADDLE_WEBHOOK_SECRET`.
+- The first `FOUNDER_SLOTS` (200) subscribers get the founder monthly price instead of the regular one.

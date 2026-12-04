@@ -118,9 +118,9 @@ async function ResponsesView({ params, searchParams }: { params: Promise<{ id: s
                 ] as const
               ).map(([key, label, count]) =>
                 key !== "completed" && !isPro ? (
-                  <span key={key} className="flex h-7 items-center gap-1.5 px-3 text-ink-3" title="Partial responses are part of Pro">
+                  <Link key={key} href="/settings#billing" className="flex h-7 items-center gap-1.5 px-3 text-ink-3 hover:text-ink" title="Partial responses are part of Pro">
                     {label} <span className="rounded-[3px] border border-green px-1 font-mono text-[10px] text-green">PRO</span>
-                  </span>
+                  </Link>
                 ) : (
                   <Link key={key} href={`/forms/${form.id}/responses${queryString(query, { status: key, page: 1 })}`} aria-current={query.status === key ? "true" : undefined} className={`flex h-7 items-center gap-1.5 rounded-[5px] px-3 ${query.status === key ? "bg-surface text-ink shadow-segment" : "text-ink-2 hover:text-ink"}`}>
                     {label} {count !== null ? <span className="font-mono text-[11px] text-ink-3">{count}</span> : null}

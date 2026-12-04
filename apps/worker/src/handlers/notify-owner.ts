@@ -1,12 +1,12 @@
 import { NewResponseEmail, sendEmail } from "@formline/email";
 import { appUrl, loadCompletedResponse } from "../answers";
 
-/** Emails the workspace owners about a completed response (toggle per form). */
+/** Emails the workspace (its notification address, else the owners) about a completed response. */
 export async function notifyOwner(responseId: string): Promise<void> {
   const response = await loadCompletedResponse(responseId);
   if (!response) return;
   const responsesUrl = `${appUrl()}/forms/${response.formId}/responses?response=${response.id}`;
-  for (const to of response.ownerEmails) {
+  for (const to of response.notifyEmails) {
     const result = await sendEmail({
       to,
       subject: `New response: ${response.form.title || "Untitled form"}`,

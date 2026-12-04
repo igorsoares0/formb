@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 
-export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
+export function LoginForm({ googleEnabled, next = "/" }: { googleEnabled: boolean; next?: string }) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -14,7 +14,7 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
     event.preventDefault();
     setError(null);
     setStatus("sending");
-    const { error: requestError } = await authClient.signIn.magicLink({ email, callbackURL: "/" });
+    const { error: requestError } = await authClient.signIn.magicLink({ email, callbackURL: next });
     if (requestError) {
       setStatus("idle");
       setError(requestError.message ?? "We couldn't send the link. Try again in a minute.");
@@ -44,7 +44,7 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
           <Button
             variant="secondary"
             className="w-full"
-            onClick={() => void authClient.signIn.social({ provider: "google", callbackURL: "/" })}
+            onClick={() => void authClient.signIn.social({ provider: "google", callbackURL: next })}
           >
             Continue with Google
           </Button>

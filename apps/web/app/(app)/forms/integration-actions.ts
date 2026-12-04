@@ -3,6 +3,8 @@
 import { randomBytes } from "node:crypto";
 import { db } from "@formline/db";
 import { BlockedDestinationError, QUEUES, assertDeliverableUrl, enqueue } from "@formline/jobs";
+import { revalidateTag } from "next/cache";
+import { publicFormTag } from "@/lib/public-forms";
 import { requireMember } from "@/lib/session";
 import type { ActionResult } from "./actions";
 
@@ -103,5 +105,16 @@ export async function sendTestWebhookAction(formId: string): Promise<ActionResul
   if (!webhook) return { ok: false, error: "Save a webhook URL first." };
   const delivery = await db.webhookDelivery.create({ data: { webhookId: webhook.id, test: true } });
   await enqueue(QUEUES.webhookDeliver, { deliveryId: delivery.id }, { singletonKey: `webhook:${delivery.id}:1` });
+  return { ok: true };
+}
+
+/** Pro: hide or show the "Made with Formline" badge on a form's public page. */
+export async function updateBadgeAction(formId: string, showBadge: boolean): Promise<ActionResult> {
+  const member = await requireMember();
+  if (!showBadge && member.workspace.plan !== "PRO") return { ok: false, error: "Removing the badge is part of Pro." };
+  const form = await member.db.form.findFirst({ where: { id: formId, deletedAt: null }, select: { slug: true } });
+  if (!form) return { ok: false, error: "Form not found." };
+  await member.db.form.update({ where: { id: formId }, data: { showBadge } });
+  revalidateTag(publicFormTag(form.slug), { expire: 0 });
   return { ok: true };
 }

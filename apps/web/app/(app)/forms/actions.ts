@@ -15,27 +15,14 @@ import {
 import { getTemplate } from "@formline/form-core/templates";
 import { requireMember } from "@/lib/session";
 import { publicFormTag } from "@/lib/public-forms";
-import { randomSlug } from "@/lib/slug";
+import { createFormRecord } from "@/lib/forms";
 
 export type ActionResult<T = undefined> =
   | ({ ok: true } & (T extends undefined ? object : { data: T }))
   | { ok: false; error: string; issues?: FormIssue[] };
 
 async function createForm(document: object, title: string) {
-  const member = await requireMember();
-  for (let attempt = 0; attempt < 5; attempt++) {
-    try {
-      const form = await member.db.form.create({
-        data: { workspaceId: member.workspace.id, slug: randomSlug(), title, draft: document },
-      });
-      return form.id;
-    } catch (error) {
-      // Retry only on a (very unlikely) slug collision.
-      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") continue;
-      throw error;
-    }
-  }
-  throw new Error("Could not allocate a unique slug");
+  return createFormRecord(await requireMember(), document, title);
 }
 
 export async function createFormAction(formData: FormData) {

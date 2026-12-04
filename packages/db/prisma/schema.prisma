@@ -94,9 +94,13 @@ model Workspace {
   id        String   @id @default(cuid())
   name      String
   /// Cached copy of the plan; Subscription is the source of truth.
-  plan      Plan     @default(FREE)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  plan              Plan      @default(FREE)
+  /// Where response notifications go; the owners' emails when empty.
+  notificationEmail String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  /// Set when the owner deletes their account; everything is purged 30 days later.
+  deletedAt         DateTime?
 
   members      Member[]
   invites      Invite[]
@@ -164,6 +168,8 @@ model Form {
   notifyOwner        Boolean    @default(true)
   /// Pro: email respondents a copy of their answers (needs an email block).
   confirmRespondent  Boolean    @default(false)
+  /// Pro can hide the "Made with Formline" badge; Free always shows it.
+  showBadge          Boolean    @default(true)
   createdAt          DateTime   @default(now())
   updatedAt          DateTime   @updatedAt
   /// Set when moved to the trash; purged after 30 days.
@@ -334,17 +340,31 @@ model Subscription {
   workspaceId          String             @unique
   paddleSubscriptionId String             @unique
   paddleCustomerId     String
+  priceId              String
   plan                 Plan
   interval             BillingInterval
   status               SubscriptionStatus
   currentPeriodEnd     DateTime
+  /// Canceled by the customer; stays Pro until currentPeriodEnd.
+  cancelAtPeriodEnd    Boolean            @default(false)
   founder              Boolean            @default(false)
+  /// occurred_at of the last applied Paddle event; older events are ignored.
+  lastEventAt          DateTime
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
   @@map("subscription")
+}
+
+/// Paddle webhook events already applied (deliveries can repeat).
+model PaddleEvent {
+  id         String   @id
+  type       String
+  receivedAt DateTime @default(now())
+
+  @@map("paddle_event")
 }
 
 model AiUsage {

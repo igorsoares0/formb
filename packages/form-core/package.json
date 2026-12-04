@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./themes": "./src/themes.ts",
     "./samples": "./src/samples.ts",
-    "./templates": "./src/templates.ts"
+    "./templates": "./src/templates.ts",
+    "./ai-draft": "./src/ai-draft.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
