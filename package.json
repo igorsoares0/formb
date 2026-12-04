@@ -1,26 +1,23 @@
 {
-  "name": "formb",
-  "version": "0.1.0",
+  "name": "formline",
   "private": true,
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
-  "dependencies": {
-    "next": "16.5.0",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
-  },
-  "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.0",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "dev": "pnpm --parallel --filter @formline/web --filter @formline/worker dev",
+    "build": "pnpm --filter @formline/web build",
+    "start": "pnpm --filter @formline/web start",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "test:e2e": "pnpm --filter @formline/web test:e2e",
+    "db:generate": "pnpm --filter @formline/db generate",
+    "db:migrate": "pnpm --filter @formline/db migrate",
+    "db:deploy": "pnpm --filter @formline/db deploy",
+    "db:seed": "pnpm --filter @formline/db seed",
+    "db:studio": "pnpm --filter @formline/db studio",
+    "worker": "pnpm --filter @formline/worker start"
   }
 }

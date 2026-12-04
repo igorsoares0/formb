@@ -1,0 +1,56 @@
+# Local development services. Production runs on Coolify (see the MVP spec).
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: formline
+      POSTGRES_PASSWORD: formline
+      POSTGRES_DB: formline
+    ports:
+      - "5436:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U formline"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  # S3-compatible stand-in for Cloudflare R2 (uploads). Console: http://localhost:9101
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: formline
+      MINIO_ROOT_PASSWORD: formline-dev-secret
+    ports:
+      - "9100:9000"
+      - "9101:9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  # Creates the buckets once MinIO is up: private (respondent files) and public (form media).
+  minio-init:
+    image: minio/mc:latest
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 formline formline-dev-secret &&
+      mc mb --ignore-existing local/formline-private local/formline-public local/formline-private-test local/formline-public-test &&
+      mc anonymous set download local/formline-public &&
+      mc anonymous set download local/formline-public-test
+      "
+
+volumes:
+  postgres-data:
+  minio-data:

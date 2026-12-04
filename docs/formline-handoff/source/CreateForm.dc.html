@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Formline — Start a new form</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Fraunces:opsz,wght@9..144,500&amp;family=Bricolage+Grotesque:wght@600&amp;family=Space+Grotesk:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF9F6;color:#1C1B19;font-family:Geist,ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#1E5B47}a:hover{color:#123D30}
+button{font:inherit;color:inherit;cursor:pointer}
+textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #1E5B47;outline-offset:2px}
+.start{display:flex;flex-direction:column;gap:14px;text-align:left;padding:18px;border:1px solid #DEDBD4;border-radius:10px;background:#FFFFFF;min-height:212px}
+.start:hover{border-color:#B9B2A5;background:#FFFFFF}
+.kbd{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;line-height:16px;padding:0 5px;border:1px solid #DAD7D0;border-radius:4px;color:#57534B;background:#FFFFFF}
+.btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:6px;border:1px solid #D0CDC5;background:#FFFFFF;font-weight:500;font-size:13px;white-space:nowrap}
+.btn-ink{background:#1C1B19;border-color:#1C1B19;color:#FFFFFF}
+</style>
+</helmet>
+<div style="position:relative;min-height:100vh;overflow:hidden">
+  <div aria-hidden="true" style="position:absolute;inset:0">
+    <dc-import name="Main" show-menu="{{ false }}" hint-size="100%,900px"></dc-import>
+  </div>
+  <div style="position:absolute;inset:0;background:rgba(36,32,26,.42)"></div>
+
+  <div role="dialog" aria-modal="true" aria-labelledby="new-title" style="position:relative;margin:72px auto 40px;width:min(940px,calc(100% - 32px));background:#F6F5F2;border-radius:14px;box-shadow:0 30px 80px -30px rgba(20,16,10,.55);overflow:hidden">
+    <div style="display:flex;align-items:flex-start;gap:16px;padding:28px 32px 4px">
+      <div style="flex:1">
+        <h2 id="new-title" style="margin:0;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:32px;letter-spacing:-0.015em">Start a new form</h2>
+        <p style="margin:6px 0 0;color:#57534B">Four ways in, all landing in the same editor. You can change everything after.</p>
+      </div>
+      <button aria-label="Close" style="width:32px;height:32px;border:0;background:none;border-radius:6px;display:grid;place-items:center;color:#57534B"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5"></path></svg></button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px;padding:22px 32px 0">
+      <button class="start">
+        <span style="display:flex;justify-content:space-between;width:100%"><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#6F6A60">01</span><span class="kbd">T</span></span>
+        <span aria-hidden="true" style="display:flex;gap:5px;height:58px;align-items:flex-end">
+          <span style="width:36px;height:50px;border-radius:3px;background:#EFE4D6;border:1px solid rgba(0,0,0,.07);display:flex;flex-direction:column;justify-content:center;padding:0 6px;gap:4px"><span style="font-family:Fraunces,serif;font-size:12px;color:#2A211B;line-height:1">Aa</span><span style="height:2px;width:16px;background:#A8461F"></span></span>
+          <span style="width:36px;height:58px;border-radius:3px;background:#16181D;display:flex;flex-direction:column;justify-content:center;padding:0 6px;gap:4px"><span style="font-family:Newsreader,serif;font-size:12px;color:#F1EBDD;line-height:1">Aa</span><span style="height:2px;width:16px;background:#E8C27A"></span></span>
+          <span style="width:36px;height:44px;border-radius:3px;background:#F7D9D3;display:flex;flex-direction:column;justify-content:center;padding:0 6px;gap:4px"><span style="font-family:'Bricolage Grotesque',sans-serif;font-size:12px;color:#2B3FD6;line-height:1">Aa</span><span style="height:2px;width:16px;background:#2B3FD6"></span></span>
+        </span>
+        <span><span style="display:block;font-weight:500;font-size:15px">Use a template</span><span style="display:block;margin-top:4px;font-size:12.5px;color:#57534B">20 ready forms, sorted for workshops &amp; events.</span></span>
+      </button>
+      <button class="start">
+        <span style="display:flex;justify-content:space-between;width:100%"><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#6F6A60">02</span><span class="kbd">G</span></span>
+        <span aria-hidden="true" style="display:flex;flex-direction:column;justify-content:flex-end;gap:6px;height:58px">
+          <span style="font-family:Newsreader,serif;font-style:italic;font-size:14px;color:#3D3932;line-height:1.25">“A sign-up for a two-day pottery workshop…”</span>
+          <span style="height:1px;background:#D0CDC5"></span>
+        </span>
+        <span><span style="display:block;font-weight:500;font-size:15px">Describe it</span><span style="display:block;margin-top:4px;font-size:12.5px;color:#57534B">Write a sentence; AI drafts the form. 46 of 50 left this month.</span></span>
+      </button>
+      <button class="start" aria-pressed="true" style="border-color:#1E5B47;box-shadow:0 0 0 1px #1E5B47;background:#FFFFFF">
+        <span style="display:flex;justify-content:space-between;width:100%"><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#1E5B47">03</span><span class="kbd">P</span></span>
+        <span aria-hidden="true" style="display:flex;flex-direction:column;justify-content:flex-end;gap:5px;height:58px">
+          <span style="height:2px;width:82%;background:#B9B2A5"></span><span style="height:2px;width:64%;background:#B9B2A5"></span><span style="height:2px;width:90%;background:#B9B2A5"></span><span style="height:2px;width:48%;background:#1E5B47"></span>
+        </span>
+        <span><span style="display:block;font-weight:500;font-size:15px">Paste questions</span><span style="display:block;margin-top:4px;font-size:12.5px;color:#57534B">From a doc, an email or an old form.</span></span>
+      </button>
+      <a href="Editor.dc.html" class="start" style="text-decoration:none;color:#1C1B19">
+        <span style="display:flex;justify-content:space-between;width:100%"><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#6F6A60">04</span><span class="kbd">B</span></span>
+        <span aria-hidden="true" style="display:flex;flex-direction:column;justify-content:flex-end;gap:8px;height:58px">
+          <span style="font-family:Newsreader,serif;font-size:15px;color:#3D3932;display:flex;align-items:center;gap:2px">Your first question<span style="width:1.5px;height:16px;background:#1E5B47"></span></span>
+          <span style="height:1px;background:#D0CDC5"></span>
+        </span>
+        <span><span style="display:block;font-weight:500;font-size:15px">Start blank</span><span style="display:block;margin-top:4px;font-size:12.5px;color:#57534B">Opens the editor with one question ready to type.</span></span>
+      </a>
+    </div>
+
+    <div style="margin:20px 32px 0;padding-top:20px;border-top:1px solid #E5E3DD;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:24px">
+      <label style="display:flex;flex-direction:column;gap:8px">
+        <span style="font-size:12.5px;font-weight:500">Paste your questions, one per line</span>
+        <textarea rows="9" style="resize:none;border:1px solid #1E5B47;box-shadow:0 0 0 3px rgba(30,91,71,.13);border-radius:8px;background:#FFFFFF;padding:12px 14px;font-size:13px;line-height:1.7;outline:none">Name
+Email address
+Have you used a pottery wheel before? (never / a few times / I have my own practice)
+Which weekend? March 7–8, March 21–22, April 4–5
+Are you bringing a friend? yes/no
+Anything we should know (allergies, access needs)?</textarea>
+      </label>
+      <div>
+        <div style="font-size:12.5px;font-weight:500;display:flex;justify-content:space-between"><span>We'll create 6 blocks</span><span style="font-weight:400;color:#6F6A60">Change any type in the editor</span></div>
+        <ol style="list-style:none;margin:8px 0 0;padding:0;border-top:1px solid #E5E3DD">
+          <sc-for list="{{ parsed }}" as="p" hint-placeholder-count="6">
+            <li style="display:grid;grid-template-columns:22px 34px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #E5E3DD;font-size:13px">
+              <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#6F6A60">{{ p.n }}</span>
+              <span style="height:22px;border-radius:5px;background:#EDEBE6;display:grid;place-items:center;font-family:'Geist Mono',monospace;font-size:10.5px;color:#3D3932">{{ p.glyph }}</span>
+              <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ p.title }}</span>
+              <span style="font-size:12px;color:#57534B">{{ p.type }}</span>
+            </li>
+          </sc-for>
+        </ol>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:12px;padding:20px 32px 24px;flex-wrap:wrap">
+      <span style="font-size:12.5px;color:#6F6A60;flex:1">Templates are sorted for <strong style="font-weight:500;color:#3D3932">Workshops &amp; events</strong>, from your answer at sign-up. <a href="#">Change</a></span>
+      <button class="btn" style="background:transparent;border-color:transparent">Cancel</button>
+      <a href="Editor.dc.html" class="btn btn-ink" style="text-decoration:none;color:#FFFFFF">Create form <span style="font-family:'Geist Mono',monospace;font-size:11px;opacity:.7">⌘↵</span></a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const parsed = [
+      ['Aa', 'Name', 'Short text'],
+      ['@', 'Email address', 'Email'],
+      ['◉', 'Have you used a pottery wheel before?', 'Choice · 3'],
+      ['◉', 'Which weekend?', 'Choice · 3'],
+      ['Y/N', 'Are you bringing a friend?', 'Yes / No'],
+      ['¶', 'Anything we should know?', 'Long text']
+    ].map((r, i) => ({ n: String(i + 1).padStart(2, '0'), glyph: r[0], title: r[1], type: r[2] }));
+    return { parsed };
+  }
+}
+</script>
+</body>
+</html>

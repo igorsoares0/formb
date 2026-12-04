@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FA6B5"/>
+      <stop offset="0.38" stop-color="#D9C4B0"/>
+      <stop offset="0.62" stop-color="#F2CFA8"/>
+      <stop offset="1" stop-color="#F6DDBE"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0.68" cy="0.55" r="0.35">
+      <stop offset="0" stop-color="#FFF1D6" stop-opacity="1"/>
+      <stop offset="0.12" stop-color="#FFE3B8" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#F6DDBE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F4E2CC" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#F4E2CC" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#F4E2CC" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#sky)"/>
+  <rect width="1600" height="1000" fill="url(#sun)"/>
+  <circle cx="1088" cy="552" r="34" fill="#FFF4DF"/>
+  <path d="M0 560 C140 520 260 540 380 505 C520 465 610 500 720 480 C860 455 960 520 1100 500 C1240 480 1340 430 1460 455 C1530 470 1570 480 1600 476 L1600 1000 L0 1000Z" fill="#C9B3A6"/>
+  <rect y="500" width="1600" height="110" fill="url(#mist)"/>
+  <path d="M0 630 C120 600 230 560 360 585 C470 606 560 560 690 552 C820 544 900 600 1040 590 C1180 580 1250 540 1380 548 C1480 554 1550 580 1600 572 L1600 1000 L0 1000Z" fill="#9A9C9A"/>
+  <rect y="590" width="1600" height="100" fill="url(#mist)" opacity="0.8"/>
+  <path d="M0 700 C150 660 270 690 400 650 C540 607 640 660 780 640 C900 623 1000 690 1150 672 C1290 655 1390 618 1500 640 C1550 650 1580 660 1600 655 L1600 1000 L0 1000Z" fill="#6E7F7A"/>
+  <rect y="660" width="1600" height="90" fill="url(#mist)" opacity="0.55"/>
+  <path d="M0 790 C130 750 240 770 360 735 C500 694 600 748 740 728 C880 708 960 770 1120 755 C1260 742 1370 700 1480 718 C1540 728 1580 742 1600 738 L1600 1000 L0 1000Z" fill="#46594F"/>
+  <path d="M0 880 C160 840 300 870 460 838 C620 806 760 860 920 846 C1080 832 1200 790 1360 812 C1480 828 1560 850 1600 846 L1600 1000 L0 1000Z" fill="#2A3830"/>
+  <g fill="#1E2A23">
+    <path d="M1180 860 l14 -70 l14 70z M1210 866 l10 -48 l10 48z M1236 862 l12 -60 l12 60z M1262 868 l9 -40 l9 40z"/>
+    <path d="M140 900 l12 -58 l12 58z M164 905 l9 -40 l9 40z M188 902 l11 -52 l11 52z"/>
+  </g>
+  <path d="M1328 812 h22 v-26 l11 -8 l11 8 v26 h4" stroke="#1E2A23" stroke-width="3" fill="none"/>
+  <path d="M1350 786 v-30" stroke="#1E2A23" stroke-width="5"/>
+  <path d="M1350 752 c-6 -18 10 -26 2 -46 c-4 -10 6 -20 0 -32" stroke="#E9DCCB" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.55"/>
+</svg>

@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@import "./formline-tokens.css";
+
+/* Colours used by the design that the token file leaves untokenised. */
+@theme {
+  --color-menu-hover: #f2f1ec;
+  --color-quiet-hover: #eceae5;
+  --color-body: #3d3932;
+  --color-separator: #eae8e3;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+/* Editor canvas: in-place editing on top of the renderer's themed styles. */
+.ed-text {
+  display: block;
+  width: 100%;
+  resize: none;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  padding: 2px 4px;
+  margin-left: -4px;
+  border-radius: 4px;
+  outline: 1.5px solid transparent;
+  field-sizing: content;
+}
+.ed-text:hover {
+  outline-color: color-mix(in srgb, var(--color-green) 35%, transparent);
+}
+.ed-text:focus {
+  outline: 1.5px solid var(--color-green);
+}
+.ed-text::placeholder {
+  color: color-mix(in srgb, currentColor 40%, transparent);
+}
+.ed-inert {
+  pointer-events: none;
+  user-select: none;
+}

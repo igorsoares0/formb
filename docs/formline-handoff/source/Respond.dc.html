@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A weekend at the wheel — Studio Marlowe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Newsreader:opsz,wght@6..72,500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#EFE4D6}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+.r-root{container-type:inline-size;min-height:100vh;height:100%;background:#EFE4D6;color:#2A211B;font-family:Geist,ui-sans-serif,system-ui,sans-serif;display:flex;flex-direction:column;position:relative;-webkit-font-smoothing:antialiased}
+.r-root :focus-visible{outline:2px solid #2A211B;outline-offset:3px}
+.r-top{display:flex;align-items:center;justify-content:space-between;padding:26px 48px 0}
+.r-body{flex:1;display:flex;min-height:0}
+.r-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:32px 64px 32px 12%;min-width:0}
+.r-media{flex:0 0 40%;margin:24px 24px 24px 0;border-radius:8px;background:repeating-linear-gradient(135deg,#D9C3A9 0 12px,#CDB495 12px 13px);display:flex;align-items:flex-end;padding:16px}
+.r-mediatop{display:none}
+.r-num{display:flex;align-items:center;gap:8px;font-family:"Geist Mono",monospace;font-size:13px;color:#A8461F;margin-bottom:16px}
+.r-title{margin:0;font-family:Fraunces,Georgia,serif;font-weight:400;font-size:40px;line-height:1.12;letter-spacing:-0.015em;max-width:640px;text-wrap:balance}
+.r-hero{margin:0;font-family:Fraunces,Georgia,serif;font-weight:400;font-size:80px;line-height:.98;letter-spacing:-0.035em;text-wrap:balance}
+.r-desc{margin:12px 0 0;font-size:17px;line-height:1.5;color:#6E5B4C;max-width:560px}
+.r-opts{display:flex;flex-direction:column;gap:10px;margin-top:28px;max-width:420px}
+.r-opt{display:flex;align-items:center;gap:14px;min-height:54px;padding:10px 16px;border-radius:6px;border:1px solid rgba(168,70,31,.42);background:rgba(255,255,255,.35);font-size:17px;text-align:left;width:100%;transition:background .15s,border-color .15s}
+.r-opt:hover{background:rgba(255,255,255,.6);border-color:#A8461F}
+.r-key{width:26px;height:26px;border-radius:4px;border:1px solid rgba(168,70,31,.5);display:grid;place-items:center;font-family:"Geist Mono",monospace;font-size:12px;color:#A8461F;flex:none;background:#F6EEE3}
+.r-sel{border-color:#A8461F;background:rgba(168,70,31,.1)}
+.r-sel .r-key{background:#A8461F;border-color:#A8461F;color:#fff}
+.r-input{width:100%;max-width:560px;border:0;border-bottom:1.5px solid rgba(42,33,27,.35);background:transparent;font-size:26px;padding:10px 0;font-family:Geist,sans-serif;outline:none;margin-top:28px}
+.r-input:focus{border-bottom-color:#A8461F}
+.r-okrow{display:flex;align-items:center;gap:14px;margin-top:28px}
+.r-ok{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;padding:0 22px;border:0;border-radius:6px;background:#A8461F;color:#fff;font-size:16px;font-weight:500}
+.r-ok:hover{background:#923B19}
+.r-hint{font-size:13px;color:#6E5B4C}
+.r-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 48px 26px}
+.r-arrows{display:flex;gap:4px}
+.r-arrow{width:40px;height:40px;border-radius:6px;border:0;background:#A8461F;color:#fff;display:grid;place-items:center}
+.r-arrow[disabled]{background:rgba(168,70,31,.35);cursor:default}
+.r-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:5px;background:rgba(42,33,27,.06);font-size:12px;color:#4A3B30;text-decoration:none}
+.r-err{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:#9B2A1A}
+.r-in{animation:rin .38s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rin{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.r-in{animation:none}}
+.r-mfoot{display:none}
+.r-end{font-size:64px}
+@container (max-width:680px){
+  .r-end{font-size:40px;line-height:1.05}
+  .r-top{padding:16px 20px 0}
+  .r-media{display:none}
+  .r-mediatop{display:flex;height:200px;margin:12px 16px 0;border-radius:8px;background:repeating-linear-gradient(135deg,#D9C3A9 0 12px,#CDB495 12px 13px);align-items:flex-end;padding:12px}
+  .r-main{justify-content:flex-start;padding:36px 22px 24px}
+  .r-title{font-size:29px;line-height:1.15}
+  .r-hero{font-size:50px;line-height:1}
+  .r-desc{font-size:16px}
+  .r-opts{max-width:none;margin-top:24px}
+  .r-opt{min-height:56px;font-size:16.5px}
+  .r-input{font-size:21px}
+  .r-hint{display:none}
+  .r-okrow .r-ok{width:100%;height:54px;font-size:17px}
+  .r-foot{display:none}
+  .r-mfoot{display:flex;align-items:center;gap:10px;padding:10px 16px 22px;border-top:1px solid rgba(42,33,27,.12);background:#EFE4D6}
+  .r-mfoot .r-arrow{width:46px;height:46px}
+}
+</style>
+</helmet>
+<div class="r-root" style="{{ rootStyle }}">
+  <div aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:3px;background:rgba(168,70,31,.15)"><div style="{{ progressStyle }}"></div></div>
+
+  <sc-if value="{{ testMode }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;height:34px;background:#1C1B19;color:#F5F2EB;font-size:12.5px;font-family:Geist,sans-serif">
+      <span style="width:7px;height:7px;border-radius:50%;background:#F0B35A"></span>Test mode. This response won't be counted. <span style="text-decoration:underline;text-underline-offset:3px">Restart</span>
+    </div>
+  </sc-if>
+
+  <div class="r-top">
+    <span style="display:flex;align-items:center;gap:10px">
+      <span aria-hidden="true" style="width:30px;height:30px;border-radius:50%;border:1.3px solid #2A211B;display:grid;place-items:center;font-family:Fraunces,serif;font-size:12px">SM</span>
+      <span style="font-family:Fraunces,serif;font-size:16px">Studio Marlowe</span>
+    </span>
+    <span style="font-family:'Geist Mono',monospace;font-size:12px;color:#6E5B4C">{{ counter }}</span>
+  </div>
+
+  <sc-if value="{{ s.welcome }}" hint-placeholder-val="{{ false }}">
+    <div class="r-mediatop" role="img" aria-label="Photo placeholder: the studio's wheel room"><span style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#5B4636;background:rgba(239,228,214,.85);padding:3px 7px;border-radius:3px">IMAGE · wheel-room.jpg</span></div>
+  </sc-if>
+
+  <div class="r-body">
+    <div class="r-main">
+
+      <sc-if value="{{ s.welcome }}" hint-placeholder-val="{{ false }}">
+        <div class="r-in">
+          <div style="font-family:'Geist Mono',monospace;font-size:12px;letter-spacing:.08em;color:#A8461F;margin-bottom:22px">MARCH &amp; APRIL WEEKENDS · 8 SEATS EACH</div>
+          <h1 class="r-hero">A weekend at the wheel</h1>
+          <p class="r-desc" style="margin-top:22px">Two days of wheel-throwing for beginners and returning potters. Clay, glazes and two firings are included. You'll take home three to five pieces.</p>
+          <div class="r-okrow" style="margin-top:34px">
+            <button class="r-ok" onClick="{{ next }}">Save my spot</button>
+            <span class="r-hint">press <strong style="font-weight:600">Enter ↵</strong> · about 2 minutes</span>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ s.email }}" hint-placeholder-val="{{ false }}">
+        <div class="r-in">
+          <div class="r-num">02 <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M9 4.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></div>
+          <label for="r-email"><h2 class="r-title">Where should we send the details, Ana?<span style="color:#A8461F">*</span></h2></label>
+          <p class="r-desc">Your booking confirmation and a packing list go here. Nothing else, promise.</p>
+          <input id="r-email" class="r-input" type="email" value="{{ emailVal }}" aria-invalid="{{ showError }}" aria-describedby="r-email-err" style="{{ inputStyle }}">
+          <sc-if value="{{ showError }}" hint-placeholder-val="{{ false }}">
+            <div id="r-email-err" class="r-err" role="alert"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.5" fill="none"></circle><path d="M8 4.5v4.2M8 11v.2" stroke="currentColor" stroke-width="1.6"></path></svg>That email looks unfinished. Try something like ana@example.com</div>
+          </sc-if>
+          <div class="r-okrow"><button class="r-ok" onClick="{{ next }}">OK <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7.5" stroke="#fff" stroke-width="1.8" fill="none"></path></svg></button><span class="r-hint">press <strong style="font-weight:600">Enter ↵</strong></span></div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ s.experience }}" hint-placeholder-val="{{ true }}">
+        <div class="r-in">
+          <div class="r-num">03 <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M9 4.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></div>
+          <h2 class="r-title" id="q-exp">Have you thrown on a wheel before?</h2>
+          <p class="r-desc">No wrong answers. We group each weekend by experience.</p>
+          <div class="r-opts" role="radiogroup" aria-labelledby="q-exp">
+            <sc-for list="{{ expOpts }}" as="o" hint-placeholder-count="3">
+              <button class="{{ o.cls }}" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}"><span class="r-key">{{ o.k }}</span><span style="flex:1">{{ o.label }}</span><span style="font-size:13px;color:#6E5B4C">{{ o.note }}</span></button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ s.friend }}" hint-placeholder-val="{{ false }}">
+        <div class="r-in">
+          <div class="r-num">05 <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M9 4.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></div>
+          <h2 class="r-title" id="q-friend">Bringing a friend along?</h2>
+          <p class="r-desc">Friends pay $150 instead of $180, and you'll share a wheel station.</p>
+          <div class="r-opts" role="radiogroup" aria-labelledby="q-friend" style="flex-direction:row;max-width:340px">
+            <sc-for list="{{ friendOpts }}" as="o" hint-placeholder-count="2">
+              <button class="{{ o.cls }}" role="radio" aria-checked="{{ o.on }}" onClick="{{ o.pick }}"><span class="r-key">{{ o.k }}</span>{{ o.label }}</button>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ s.ending }}" hint-placeholder-val="{{ false }}">
+        <div class="r-in">
+          <div aria-hidden="true" style="width:56px;height:56px;border-radius:50%;background:#A8461F;display:grid;place-items:center;margin-bottom:28px"><svg width="24" height="24" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7.5" stroke="#fff" stroke-width="1.6" fill="none"></path></svg></div>
+          <h1 class="r-hero r-end">See you at the wheel, Ana.</h1>
+          <p class="r-desc" style="margin-top:20px">You're down for <strong style="font-weight:600;color:#2A211B">March 21–22</strong>, with a friend. We've sent the details to ana.ribeiro@gmail.com. Your total is <strong style="font-weight:600;color:#2A211B">$330</strong>, paid at the studio on the first morning.</p>
+          <div style="margin-top:30px;padding-top:18px;border-top:1px solid rgba(42,33,27,.15);max-width:560px;font-size:14px;color:#6E5B4C">Studio Marlowe · 14 Ropewalk Lane · Questions? Reply to the email.</div>
+        </div>
+      </sc-if>
+
+    </div>
+    <sc-if value="{{ showMedia }}" hint-placeholder-val="{{ true }}">
+      <div class="r-media" role="img" aria-label="Photo placeholder: hands shaping clay on a wheel"><span style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#5B4636;background:rgba(239,228,214,.85);padding:3px 7px;border-radius:3px">IMAGE · {{ mediaName }}</span></div>
+    </sc-if>
+  </div>
+
+  <div class="r-foot">
+    <a href="#" class="r-badge"><svg width="13" height="13" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h7M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"></path><circle cx="14.5" cy="10" r="2.4" fill="currentColor"></circle></svg>Made with <span style="font-family:Newsreader,serif;font-size:13.5px;font-weight:500">Formline</span></a>
+    <div style="display:flex;align-items:center;gap:16px">
+      <a href="#" style="font-size:12px;color:#6E5B4C">Report this form</a>
+      <sc-if value="{{ showArrows }}" hint-placeholder-val="{{ true }}">
+        <div class="r-arrows">
+          <button class="r-arrow" aria-label="Previous question" onClick="{{ prev }}" disabled="{{ prevDisabled }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10l4.5-4.5 4.5 4.5" stroke="currentColor" stroke-width="1.6" fill="none"></path></svg></button>
+          <button class="r-arrow" aria-label="Next question" onClick="{{ next }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5 4.5-4.5" stroke="currentColor" stroke-width="1.6" fill="none"></path></svg></button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+
+  <sc-if value="{{ showArrows }}" hint-placeholder-val="{{ true }}">
+    <div class="r-mfoot">
+      <span style="font-family:'Geist Mono',monospace;font-size:12px;color:#6E5B4C;flex:1">{{ counter }}</span>
+      <button class="r-arrow" aria-label="Previous question" onClick="{{ prev }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10l4.5-4.5 4.5 4.5" stroke="currentColor" stroke-width="1.6" fill="none"></path></svg></button>
+      <button class="r-arrow" aria-label="Next question" onClick="{{ next }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5 4.5-4.5" stroke="currentColor" stroke-width="1.6" fill="none"></path></svg></button>
+    </div>
+  </sc-if>
+  <sc-if value="{{ showMobileBadge }}" hint-placeholder-val="{{ false }}">
+    <div class="r-mfoot" style="justify-content:center;border-top:0">
+      <a href="#" class="r-badge"><svg width="13" height="13" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h7M3 15h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"></path><circle cx="14.5" cy="10" r="2.4" fill="currentColor"></circle></svg>Made with <span style="font-family:Newsreader,serif;font-size:13.5px;font-weight:500">Formline</span></a>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"screen":{"editor":"enum","options":["welcome","email","experience","friend","ending"],"default":"experience"},"showError":{"editor":"boolean","default":false},"testMode":{"editor":"boolean","default":false},"frameHeight":{"editor":null,"default":"100vh"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { step: null, exp: null, friend: null };
+  }
+  renderVals() {
+    const steps = ['welcome', 'email', 'experience', 'friend', 'ending'];
+    const start = steps.indexOf(this.props.screen ?? 'experience');
+    const step = this.state.step ?? (start < 0 ? 2 : start);
+    const name = steps[step];
+    const go = (n) => this.setState({ step: Math.max(0, Math.min(steps.length - 1, n)) });
+    const later = (fn) => { clearTimeout(this._t); this._t = setTimeout(fn, 400); };
+    const s = {}; steps.forEach(k => { s[k] = k === name; });
+    const showError = (this.props.showError ?? false) && name === 'email';
+    const qIndex = { email: 2, experience: 3, friend: 5 }[name];
+    const pct = name === 'welcome' ? 0 : name === 'ending' ? 100 : Math.round((qIndex - 1) / 7 * 100);
+    const exp = this.state.exp;
+    const expOpts = [['A', 'Never, complete beginner', ''], ['B', 'A few times', ''], ['C', 'I have my own practice', '']].map((o, i) => ({
+      k: o[0], label: o[1], note: o[2], on: exp === i ? 'true' : 'false',
+      cls: exp === i ? 'r-opt r-sel' : 'r-opt',
+      pick: () => { this.setState({ exp: i }); later(() => go(3)); }
+    }));
+    const fr = this.state.friend;
+    const friendOpts = [['Y', 'Yes'], ['N', 'No']].map((o, i) => ({
+      k: o[0], label: o[1], on: fr === i ? 'true' : 'false',
+      cls: fr === i ? 'r-opt r-sel' : 'r-opt',
+      pick: () => { this.setState({ friend: i }); later(() => go(4)); }
+    }));
+    const isQ = !!qIndex;
+    return {
+      rootStyle: 'min-height:' + (this.props.frameHeight ?? '100vh') + ';height:' + (this.props.frameHeight ?? 'auto'),
+      s, showError, testMode: this.props.testMode ?? false,
+      emailVal: showError ? 'ana.ribeiro@gmail' : 'ana.ribeiro@gmail.com',
+      inputStyle: showError ? 'border-bottom-color:#9B2A1A' : '',
+      counter: isQ ? (qIndex + ' of 7') : '',
+      progressStyle: 'height:3px;background:#A8461F;transition:width .4s;width:' + pct + '%',
+      expOpts, friendOpts,
+      next: () => go(step + 1), prev: () => go(step - 1), prevDisabled: step <= 1,
+      showArrows: isQ, showMobileBadge: !isQ,
+      showMedia: name !== 'ending',
+      mediaName: name === 'welcome' ? 'wheel-room.jpg' : 'hands-on-wheel.jpg'
+    };
+  }
+}
+</script>
+</body>
+</html>

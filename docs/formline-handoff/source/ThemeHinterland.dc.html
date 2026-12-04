@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Formline theme — Hinterland</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF9F6}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+.lab{font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6F6A60}
+.cap{font-family:"Geist Mono",monospace;font-size:11.5px;color:#6F6A60;margin-top:10px}
+.h-frame{position:relative;overflow:hidden;background:#121815;color:#FBF5EA;font-family:Geist,sans-serif}
+.h-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.h-q{margin:0;font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:-0.01em;line-height:1.05}
+.h-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px;border-radius:8px;border:1px solid rgba(251,245,234,.38);background:rgba(18,24,21,.5);text-align:left;font-size:16.5px;color:#FBF5EA}
+.h-key{width:24px;height:24px;border-radius:5px;border:1px solid rgba(251,245,234,.5);display:grid;place-items:center;font-family:"Geist Mono",monospace;font-size:11px;flex:none}
+.h-on{border-color:#F3C98B;background:rgba(243,201,139,.18)}
+.h-on .h-key{background:#F3C98B;border-color:#F3C98B;color:#1E1A14}
+.h-btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border:0;border-radius:8px;background:#F3C98B;color:#1E1A14;font-size:15.5px;font-weight:600}
+.h-in{width:100%;border:0;border-bottom:1.5px solid rgba(251,245,234,.6);background:transparent;font-size:22px;padding:8px 0;outline:none;color:#FBF5EA}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:12px 0;border-top:1px solid #E5E3DD;font-size:13.5px;color:#1C1B19;font-family:Geist,sans-serif}
+.row span:first-child{color:#6F6A60}
+.ui{font-family:Geist,sans-serif;color:#1C1B19}
+</style>
+</helmet>
+<div style="width:1440px;padding:80px 96px;background:#FAF9F6;color:#1C1B19;font-family:Geist,sans-serif">
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:72px;align-items:start">
+    <div>
+      <div style="display:flex;gap:12px;align-items:center"><span class="lab">Theme 09 · image</span><span style="font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:#1E5B47;border:1px solid #1E5B47;border-radius:3px;padding:1px 5px">PRO</span></div>
+      <h1 style="margin:18px 0 0;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:124px;line-height:.88;letter-spacing:-0.03em">Hinterland</h1>
+      <p style="margin:28px 0 0;max-width:520px;font-size:17px;line-height:1.55;color:#3D3932">The form sits on a photograph. A dark wash rises from the text side, so the image stays visible where the words aren't. Instrument Serif and warm cream type read like a travel poster, and one sand-coloured accent picks up the light in the picture. On a phone the photo moves to the top and the wash comes up from below.</p>
+      <p style="margin:16px 0 0;max-width:520px;font-size:14px;color:#57534B">Works for: retreats and travel, venues, events, hiring pages, anything with a strong photo.</p>
+    </div>
+    <div style="padding-top:8px">
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">
+        <sc-for list="{{ colors }}" as="c" hint-placeholder-count="6">
+          <div><div style="{{ c.sw }}"></div><div style="font-size:11.5px;margin-top:6px">{{ c.name }}</div><div style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#6F6A60">{{ c.hex }}</div></div>
+        </sc-for>
+      </div>
+      <div style="margin-top:22px">
+        <div class="row"><span>Titles</span><span style="font-family:'Instrument Serif',serif;font-size:19px">Instrument Serif, roman &amp; italic</span></div>
+        <div class="row"><span>Text</span><span>Geist Regular / Semibold</span></div>
+        <div class="row"><span>Fields</span><span>Underline in cream; choices on a dark tint</span></div>
+        <div class="row"><span>Corners</span><span>Rounded · 8px</span></div>
+        <div class="row"><span>Background</span><span>Image + directional wash, 72%</span></div>
+        <div class="row"><span>Wash</span><span>From the left on desktop, from the bottom on mobile</span></div>
+        <div class="row" style="border-bottom:1px solid #E5E3DD"><span>Media</span><span>Per-question images turn off; the background is the image</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:40px;margin-top:72px;align-items:flex-start">
+    <figure style="margin:0">
+      <div class="h-frame" style="width:880px;height:560px;border-radius:4px">
+        <img class="h-img" src="/_blob/d7ad48920d9c1fadc557435284b048fb" alt="Misty ridges at dawn with a wood kiln smoking in the valley" style="object-position:70% 60%">
+        <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,24,21,.84) 0%,rgba(18,24,21,.72) 42%,rgba(18,24,21,.18) 72%,rgba(18,24,21,0) 100%)"></div>
+        <div style="position:relative;height:100%;display:flex;flex-direction:column;padding:30px 44px;width:520px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#E3D9C8"><span style="font-family:'Instrument Serif',serif;font-size:17px;color:#FBF5EA">Studio Marlowe</span><span style="font-family:'Geist Mono',monospace">2 of 6</span></div>
+          <div style="height:2px;background:rgba(251,245,234,.2);margin-top:12px;border-radius:1px"><div style="width:33%;height:2px;background:#F3C98B"></div></div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+            <h2 class="h-q" id="hq" style="font-size:44px">Have you fired a wood kiln before?</h2>
+            <p style="margin:10px 0 0;font-size:15.5px;color:#E3D9C8">Shifts run through the night. We pair first-timers with someone who has.</p>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:24px;max-width:400px" role="radiogroup" aria-labelledby="hq">
+              <button class="h-opt" role="radio" aria-checked="false"><span class="h-key">A</span>Never</button>
+              <button class="h-opt h-on" role="radio" aria-checked="true"><span class="h-key">B</span>Once or twice, as crew</button>
+              <button class="h-opt" role="radio" aria-checked="false"><span class="h-key">C</span>I've led a firing</button>
+            </div>
+          </div>
+          <div style="font-size:12px;color:#E3D9C8">Made with Formline</div>
+        </div>
+      </div>
+      <figcaption class="cap">Desktop · wash from the left, picture stays clear on the right</figcaption>
+    </figure>
+
+    <figure style="margin:0">
+      <div class="h-frame" style="width:300px;height:560px;border-radius:24px">
+        <img class="h-img" src="/_blob/d7ad48920d9c1fadc557435284b048fb" alt="" style="height:62%;object-position:72% 70%">
+        <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,24,21,0) 18%,rgba(18,24,21,.7) 44%,#121815 60%)"></div>
+        <div style="position:relative;height:100%;display:flex;flex-direction:column;padding:18px 20px 22px">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:#FBF5EA;text-shadow:0 1px 6px rgba(18,24,21,.6)"><span style="font-family:'Instrument Serif',serif;font-size:15px">Studio Marlowe</span><span style="font-family:'Geist Mono',monospace">4 of 6</span></div>
+          <div style="flex:1"></div>
+          <label for="hm-why"><h2 class="h-q" style="font-size:31px">Why this retreat, this year?</h2></label>
+          <p style="margin:8px 0 0;font-size:13.5px;color:#E3D9C8">A few sentences is plenty.</p>
+          <textarea id="hm-why" rows="3" style="margin-top:14px;width:100%;resize:none;border:0;border-bottom:1.5px solid #F3C98B;background:transparent;color:#FBF5EA;font:inherit;font-size:15.5px;line-height:1.45;outline:none;padding:4px 0">I've thrown for six years and want to understand what ash does to a glaze</textarea>
+          <button class="h-btn" style="margin-top:18px;width:100%;justify-content:center;height:52px">Continue</button>
+        </div>
+      </div>
+      <figcaption class="cap">Mobile · photo on top, wash from below</figcaption>
+    </figure>
+  </div>
+
+  <div style="display:flex;gap:40px;margin-top:48px;align-items:flex-start">
+    <figure style="margin:0">
+      <div class="h-frame" style="width:600px;height:380px;border-radius:4px">
+        <img class="h-img" src="/_blob/d7ad48920d9c1fadc557435284b048fb" alt="" style="object-position:60% 55%">
+        <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,24,21,.8) 0%,rgba(18,24,21,.55) 55%,rgba(18,24,21,.05) 100%)"></div>
+        <div style="position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 44px">
+          <span style="font-family:'Geist Mono',monospace;font-size:11.5px;letter-spacing:.08em;color:#F3C98B">ANAGAMA RETREAT · MAY 12–16 · 10 PLACES</span>
+          <h2 class="h-q" style="font-size:64px;margin-top:12px">Five days,<br><em>one fire.</em></h2>
+          <div style="margin-top:22px;display:flex;align-items:center;gap:14px"><button class="h-btn">Apply</button><span style="font-size:13px;color:#E3D9C8">about 4 minutes</span></div>
+        </div>
+      </div>
+      <figcaption class="cap">Welcome</figcaption>
+    </figure>
+    <figure style="margin:0">
+      <div class="h-frame" style="width:580px;height:380px;border-radius:4px">
+        <img class="h-img" src="/_blob/d7ad48920d9c1fadc557435284b048fb" alt="" style="object-position:72% 85%">
+        <div style="position:absolute;inset:0;background:rgba(18,24,21,.74)"></div>
+        <div style="position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 56px">
+          <h2 class="h-q" style="font-size:52px"><em>Thank you, Noor.</em></h2>
+          <p style="margin:14px 0 0;font-size:15.5px;line-height:1.55;color:#E3D9C8;max-width:400px">Applications close March 31. We'll write to you by April 2 either way.</p>
+          <span style="margin-top:22px;font-size:12px;color:#E3D9C8">Made with Formline</span>
+        </div>
+      </div>
+      <figcaption class="cap">Ending · even wash for centred text</figcaption>
+    </figure>
+  </div>
+
+  <div class="ui" style="margin-top:48px;display:grid;grid-template-columns:360px minmax(0,1fr);gap:48px;align-items:start;padding-top:32px;border-top:1px solid #DEDBD4">
+    <div>
+      <div class="lab">Customising the image · in the editor</div>
+      <p style="margin:10px 0 0;font-size:13.5px;color:#57534B">Uploading a photo is the only step most people need. The focal point decides what stays in frame on a phone. The wash has a floor: Formline won't let it drop below what keeps text at AA on that photo.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;padding:20px;background:#F6F5F2;border:1px solid #E5E3DD;border-radius:8px">
+      <div>
+        <div style="position:relative;height:140px;border-radius:6px;overflow:hidden">
+          <img src="/_blob/d7ad48920d9c1fadc557435284b048fb" alt="Background image with focal point marker" style="width:100%;height:100%;object-fit:cover">
+          <span aria-hidden="true" style="position:absolute;left:68%;top:58%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)"></span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:#57534B"><span>kiln-dawn.jpg · 2.4 MB</span><button style="border:0;background:none;color:#1E5B47;font-size:12px;padding:0">Replace</button></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <label style="display:flex;flex-direction:column;gap:8px">
+          <span style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:500">Wash strength<span style="font-family:'Geist Mono',monospace;font-weight:400;color:#57534B">72%</span></span>
+          <span style="position:relative;height:16px;display:block">
+            <span style="position:absolute;left:0;right:0;top:7px;height:2px;background:#DAD7D0"></span>
+            <span style="position:absolute;left:0;width:72%;top:7px;height:2px;background:#1C1B19"></span>
+            <span style="position:absolute;left:0;width:48%;top:5px;height:6px;background:repeating-linear-gradient(90deg,#C7851A 0 3px,transparent 3px 6px)" title="Below 48% text fails AA"></span>
+            <span style="position:absolute;left:72%;top:0;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;border:1.5px solid #1C1B19"></span>
+          </span>
+          <span style="font-size:11.5px;color:#6F6A60">Text contrast 12.6:1 · the dashed stretch is locked</span>
+        </label>
+        <div>
+          <div style="font-size:12.5px;font-weight:500;margin-bottom:8px">Wash comes from</div>
+          <div style="display:flex;gap:2px;padding:2px;background:#EDEBE6;border-radius:7px;width:max-content" role="radiogroup" aria-label="Wash direction">
+            <button role="radio" aria-checked="true" style="height:27px;padding:0 10px;border:0;border-radius:5px;background:#fff;box-shadow:0 1px 2px rgba(40,32,20,.12);font-size:12.5px;font-weight:500">Text side</button>
+            <button role="radio" aria-checked="false" style="height:27px;padding:0 10px;border:0;border-radius:5px;background:none;font-size:12.5px;color:#57534B">Even</button>
+          </div>
+        </div>
+        <div style="font-size:12.5px;color:#57534B">Focal point: drag the ring on the thumbnail.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const colors = [['Wash', '#121815'], ['Text', '#FBF5EA'], ['Muted', '#E3D9C8'], ['Accent', '#F3C98B'], ['On accent', '#1E1A14'], ['Line', '#7B7A70']]
+      .map(c => ({ name: c[0], hex: c[1], sw: 'height:56px;background:' + c[1] + ';border:1px solid rgba(28,27,25,.14)' }));
+    return { colors };
+  }
+}
+</script>
+</body>
+</html>

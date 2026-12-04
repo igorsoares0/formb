@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Formline — Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF9F6;color:#1C1B19;font-family:Geist,ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#1E5B47}a:hover{color:#123D30}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #1E5B47;outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:6px;border:1px solid #D0CDC5;background:#FFFFFF;font-weight:500;font-size:13px;white-space:nowrap}
+.btn:hover{background:#F2F1EC}
+.btn-ink{background:#1C1B19;border-color:#1C1B19;color:#FFFFFF}
+.field{height:36px;border:1px solid #DAD7D0;border-radius:6px;background:#FFFFFF;padding:0 10px;width:100%;font-size:13.5px}
+.sec{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;padding:36px 0;border-top:1px solid #DEDBD4}
+.h{margin:0;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:24px;letter-spacing:-0.01em}
+.sub{margin:6px 0 0;font-size:13px;color:#57534B}
+.member{display:grid;grid-template-columns:32px minmax(0,1fr) 120px 32px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #E8E6E1}
+.meter{height:4px;background:#E5E3DD;border-radius:2px;position:relative;margin-top:8px}
+@media (max-width:760px){.sec{grid-template-columns:minmax(0,1fr);gap:16px}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#FAF9F6">
+  <header style="display:flex;align-items:center;gap:16px;height:56px;padding:0 24px;border-bottom:1px solid #E5E3DD;flex-wrap:wrap">
+    <a href="Main.dc.html" style="display:flex;align-items:center;gap:9px;text-decoration:none;color:#1C1B19" aria-label="Formline home">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h7M3 15h14" stroke="#1C1B19" stroke-width="1.6" stroke-linecap="round" fill="none"></path><circle cx="14.5" cy="10" r="2.2" fill="#1E5B47"></circle></svg>
+      <span style="font-family:Newsreader,Georgia,serif;font-size:21px;font-weight:500;letter-spacing:-0.015em">Formline</span>
+    </a>
+    <span style="color:#D0CDC5;font-size:18px" aria-hidden="true">/</span>
+    <span style="font-weight:500">Studio Marlowe</span>
+    <nav style="display:flex;gap:22px;margin-left:12px" aria-label="Main">
+      <a href="Main.dc.html" style="color:#57534B;text-decoration:none;padding:17px 0 16px">Forms</a>
+      <a href="#" aria-current="page" style="color:#1C1B19;text-decoration:none;font-weight:500;padding:17px 0 16px;border-bottom:1.5px solid #1C1B19">Settings</a>
+    </nav>
+    <div style="flex:1"></div>
+    <button aria-label="Account: Marina Okafor" style="width:30px;height:30px;border-radius:50%;border:0;background:#D9CFBE;font-size:12px;font-weight:600;color:#3B352C">MO</button>
+  </header>
+
+  <main style="max-width:1040px;margin:0 auto;padding:56px 32px 80px">
+    <h1 style="margin:0 0 36px;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:44px;line-height:1.05;letter-spacing:-0.02em">Settings</h1>
+
+    <section class="sec">
+      <div><h2 class="h">Workspace</h2><p class="sub">Everything here belongs to the workspace, not to a person.</p></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:20px">
+        <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12.5px;font-weight:500">Name</span><input class="field" value="Studio Marlowe"></label>
+        <label style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12.5px;font-weight:500">Send response emails to</span><input class="field" value="hello@marlowe.studio"><span style="font-size:12px;color:#6F6A60">Turn them off per form in its settings.</span></label>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div><h2 class="h">Members</h2><p class="sub">Members create, edit, publish and read responses. Only you see billing.</p></div>
+      <div>
+        <div style="display:flex;gap:8px">
+          <label style="flex:1"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Invite by email</span><input class="field" placeholder="name@company.com"></label>
+          <button class="btn btn-ink">Send invite</button>
+        </div>
+        <div style="font-size:12px;color:#6F6A60;margin-top:8px">You can invite 1 more person on Pro · invites expire after 7 days</div>
+        <div style="margin-top:14px;border-top:1px solid #E8E6E1">
+          <div class="member"><span style="width:32px;height:32px;border-radius:50%;background:#D9CFBE;display:grid;place-items:center;font-size:12px;font-weight:600;color:#3B352C">MO</span><span><span style="display:block;font-weight:500">Marina Okafor <span style="font-weight:400;color:#6F6A60">(you)</span></span><span style="font-size:12.5px;color:#6F6A60">marina@marlowe.studio</span></span><span style="font-size:13px;color:#57534B">Owner</span><span></span></div>
+          <div class="member"><span style="width:32px;height:32px;border-radius:50%;background:#CFD9D3;display:grid;place-items:center;font-size:12px;font-weight:600;color:#2B3B33">TL</span><span><span style="display:block;font-weight:500">Theo Lindqvist</span><span style="font-size:12.5px;color:#6F6A60">theo@marlowe.studio · joined Oct 2</span></span><span style="font-size:13px;color:#57534B">Member</span><button aria-label="Remove Theo" style="width:30px;height:30px;border:0;background:none;border-radius:6px;color:#57534B"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.1" fill="currentColor"></circle><circle cx="8" cy="8" r="1.1" fill="currentColor"></circle><circle cx="12.5" cy="8" r="1.1" fill="currentColor"></circle></svg></button></div>
+          <div class="member"><span style="width:32px;height:32px;border-radius:50%;border:1.3px dashed #A9A397"></span><span><span style="display:block;font-weight:500;color:#57534B">jun.park@marlowe.studio</span><span style="font-size:12.5px;color:#6F6A60">Invited 2 days ago · <a href="#">Resend</a></span></span><span style="font-size:13px;color:#8A847A">Pending</span><button aria-label="Revoke invite" style="width:30px;height:30px;border:0;background:none;border-radius:6px;color:#57534B"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5"></path></svg></button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div><h2 class="h">Plan &amp; billing</h2><p class="sub">Billed to the workspace through Paddle, who handle tax and invoices.</p></div>
+      <div>
+        <div style="display:flex;align-items:flex-start;gap:24px;padding-bottom:22px;border-bottom:1px solid #E8E6E1;flex-wrap:wrap">
+          <div style="flex:1 1 300px">
+            <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><span style="font-family:Newsreader,Georgia,serif;font-size:34px;line-height:1">Pro</span><span style="font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:#1E5B47;border:1px solid #1E5B47;border-radius:3px;padding:1px 5px">FOUNDER</span></div>
+            <p style="margin:10px 0 0;color:#3D3932">$15 a month, kept for as long as this subscription stays active. Renews <strong style="font-weight:500">January 4, 2027</strong> on Visa ending 4417.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn">Update card</button>
+            <button class="btn">Invoices</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:28px;padding:22px 0;border-bottom:1px solid #E8E6E1">
+          <div><div style="display:flex;justify-content:space-between;font-size:13px"><span>Responses</span><span style="font-family:'Geist Mono',monospace;font-size:12px">1,462</span></div><div style="font-size:12px;color:#1E5B47;margin-top:8px">Unlimited, on every plan</div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:13px"><span>AI drafts this month</span><span style="font-family:'Geist Mono',monospace;font-size:12px">4 / 50</span></div><div class="meter"><span style="position:absolute;left:0;top:0;bottom:0;width:8%;background:#1C1B19;border-radius:2px"></span></div><div style="font-size:12px;color:#6F6A60;margin-top:6px">Resets January 1</div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:13px"><span>File storage</span><span style="font-family:'Geist Mono',monospace;font-size:12px">3.2 / 50 GB</span></div><div class="meter"><span style="position:absolute;left:0;top:0;bottom:0;width:6.4%;background:#1C1B19;border-radius:2px"></span></div><div style="font-size:12px;color:#6F6A60;margin-top:6px">Up to 1 GB per upload</div></div>
+        </div>
+        <div style="padding-top:18px;font-size:13px;color:#57534B;display:flex;gap:16px;flex-wrap:wrap">
+          <span>If you cancel, Pro stays until January 4. After that you keep every form and response; the Formline badge returns and Pro themes switch to Paper.</span>
+          <a href="#" style="color:#57534B">Cancel subscription</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div><h2 class="h">Delete account</h2></div>
+      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+        <p style="margin:0;flex:1 1 320px;font-size:13px;color:#57534B">Removes the workspace, its 7 forms and every response within 30 days, backups included. Export CSVs first if you need them.</p>
+        <button class="btn" style="color:#A3261B;border-color:#E5C3BC">Delete account…</button>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1460}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

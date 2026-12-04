@@ -1,0 +1,345 @@
+"use client";
+
+import { useRef } from "react";
+import {
+  BLOCK_META,
+  getMessages,
+  isInputBlock,
+  newId,
+  type Block,
+  type FormDocument,
+} from "@formline/form-core";
+import { Field, Media, themeRootProps } from "@formline/renderer";
+import { Menu } from "@/components/ui/menu";
+import { Switch } from "@/components/ui/switch";
+import { AutoTextarea } from "./auto-textarea";
+import { useEditor } from "./context";
+import { CopyIcon, PlusIcon, TrashIcon } from "./icons";
+
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+/** Inserts a recall token at the caret of a textarea and reports the new value. */
+function RecallMenu({ doc, upTo, target, onInsert }: { doc: FormDocument; upTo: number; target: React.RefObject<HTMLTextAreaElement | null>; onInsert: (value: string) => void }) {
+  const sources = [
+    ...doc.blocks.slice(0, Math.max(0, upTo)).filter(isInputBlock).map((b) => ({ label: b.title || b.id, token: `{{field:${b.id}}}` })),
+    ...doc.variables.map((v) => ({ label: `Variable: ${v.name || v.id}`, token: `{{var:${v.id}}}` })),
+    ...doc.hiddenFields.map((h) => ({ label: `Hidden: ${h}`, token: `{{hidden:${h}}}` })),
+  ];
+  if (sources.length === 0) return null;
+  return (
+    <Menu
+      label="Insert an earlier answer"
+      align="start"
+      triggerClassName="rounded-control px-2 py-1 font-sans text-caption text-ink-2 hover:bg-quiet-hover"
+      trigger={<>@ Recall</>}
+      items={sources.map((s) => ({
+        label: s.label.slice(0, 40),
+        onSelect: () => {
+          const el = target.current;
+          const value = el?.value ?? "";
+          const at = el?.selectionStart ?? value.length;
+          onInsert(value.slice(0, at) + s.token + value.slice(el?.selectionEnd ?? at));
+          requestAnimationFrame(() => el?.focus());
+        },
+      }))}
+    />
+  );
+}
+
+function OptionsEditor({ block }: { block: Extract<Block, { type: "multiple_choice" | "dropdown" }> }) {
+  const updateBlock = useEditor((s) => s.updateBlock);
+  const lastInput = useRef<HTMLInputElement | null>(null);
+  const add = () => {
+    updateBlock(block.id, (b) => {
+      if (b.type === "multiple_choice" || b.type === "dropdown") b.options.push({ id: newId(), label: `Option ${b.options.length + 1}` });
+    });
+    requestAnimationFrame(() => lastInput.current?.select());
+  };
+  return (
+    <div className="fl-field">
+      <div className="fl-opts" style={block.type === "dropdown" ? { maxWidth: 560 } : undefined}>
+        {block.options.map((option, i) => (
+          <div key={option.id} className="fl-opt" style={{ cursor: "text" }}>
+            {block.type === "multiple_choice" ? (
+              <span className="fl-key" aria-hidden="true">
+                {LETTERS[i]}
+              </span>
+            ) : null}
+            <input
+              ref={i === block.options.length - 1 ? lastInput : undefined}
+              aria-label={`Option ${i + 1}`}
+              className="fl-opt-label min-w-0 bg-transparent outline-none"
+              value={option.label}
+              onChange={(e) =>
+                updateBlock(
+                  block.id,
+                  (b) => {
+                    if (b.type === "multiple_choice" || b.type === "dropdown") b.options[i]!.label = e.target.value;
+                  },
+                  `option:${option.id}`,
+                )
+              }
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  add();
+                }
+              }}
+            />
+            {block.options.length > 1 ? (
+              <button
+                type="button"
+                aria-label={`Remove option ${i + 1}`}
+                className="opacity-50 hover:opacity-100"
+                onClick={() =>
+                  updateBlock(block.id, (b) => {
+                    if (b.type === "multiple_choice" || b.type === "dropdown") b.options.splice(i, 1);
+                  })
+                }
+              >
+                ×
+              </button>
+            ) : null}
+          </div>
+        ))}
+        <button type="button" className="fl-opt" style={{ borderStyle: "dashed", opacity: 0.75 }} onClick={add}>
+          <PlusIcon size={14} /> Add option
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function BlockEditor({ block, index }: { block: Block; index: number }) {
+  const doc = useEditor((s) => s.doc);
+  const updateBlock = useEditor((s) => s.updateBlock);
+  const titleRef = useRef<HTMLTextAreaElement>(null);
+  const messages = getMessages(doc.settings.locale);
+  const isLast = index === doc.blocks.length - 1;
+  const mediaAbove = block.media && (block.mediaPosition ?? doc.theme.mediaPosition) !== "none";
+
+  return (
+    <>
+      {block.media && mediaAbove ? (
+        <div className="fl-media-above">
+          <Media media={block.media} />
+        </div>
+      ) : null}
+      <div className="fl-num" aria-hidden="true">
+        {String(index + 1).padStart(2, "0")} →
+      </div>
+      <div className="fl-title">
+        <AutoTextarea
+          ref={titleRef}
+          aria-label="Question"
+          placeholder="Your question here"
+          value={block.title}
+          onChange={(e) => updateBlock(block.id, (b) => void (b.title = e.target.value), `title:${block.id}`)}
+        />
+      </div>
+      <div className="mt-1 flex">
+        <RecallMenu doc={doc} upTo={index} target={titleRef} onInsert={(value) => updateBlock(block.id, (b) => void (b.title = value))} />
+      </div>
+      <div className="fl-desc">
+        <AutoTextarea
+          aria-label="Description"
+          placeholder="Description (optional)"
+          value={block.description ?? ""}
+          onChange={(e) => updateBlock(block.id, (b) => void (b.description = e.target.value || undefined), `desc:${block.id}`)}
+        />
+      </div>
+      {block.type === "multiple_choice" || block.type === "dropdown" ? (
+        <OptionsEditor block={block} />
+      ) : block.type === "statement" ? null : (
+        <div className="ed-inert" inert>
+          <Field
+            block={block}
+            value={undefined}
+            onChange={() => {}}
+            messages={messages}
+            layout="conversational"
+            active={false}
+            ids={{ input: `ed-${block.id}`, label: `ed-${block.id}-l`, error: `ed-${block.id}-e` }}
+          />
+        </div>
+      )}
+      <div className="fl-okrow">
+        {block.type === "statement" ? (
+          <span className="fl-ok">
+            <input
+              aria-label="Button label"
+              className="bg-transparent text-center outline-none"
+              style={{ width: `${Math.max(6, (block.buttonLabel ?? "").length + 1)}ch` }}
+              value={block.buttonLabel ?? ""}
+              placeholder="Continue"
+              onChange={(e) => updateBlock(block.id, (b) => void (b.type === "statement" && (b.buttonLabel = e.target.value || undefined)), `btn:${block.id}`)}
+            />
+          </span>
+        ) : (
+          <>
+            <span className="fl-ok ed-inert">{isLast ? messages.submit : `${messages.ok} ✓`}</span>
+            <span className="fl-hint ed-inert">
+              <strong>{messages.pressEnter}</strong>
+            </span>
+          </>
+        )}
+      </div>
+    </>
+  );
+}
+
+function WelcomeEditor() {
+  const welcome = useEditor((s) => s.doc.welcome);
+  const apply = useEditor((s) => s.apply);
+  if (!welcome) return null;
+  return (
+    <>
+      <div className="fl-hero">
+        <AutoTextarea aria-label="Welcome title" placeholder="Welcome title" value={welcome.title} onChange={(e) => apply((d) => void (d.welcome && (d.welcome.title = e.target.value)), "welcome:title")} />
+      </div>
+      <div className="fl-desc" style={{ marginTop: 22 }}>
+        <AutoTextarea
+          aria-label="Welcome description"
+          placeholder="A sentence about the form (optional)"
+          value={welcome.description ?? ""}
+          onChange={(e) => apply((d) => void (d.welcome && (d.welcome.description = e.target.value || undefined)), "welcome:desc")}
+        />
+      </div>
+      <div className="fl-okrow" style={{ marginTop: 34 }}>
+        <span className="fl-ok">
+          <input
+            aria-label="Start button label"
+            className="bg-transparent text-center outline-none"
+            style={{ width: `${Math.max(5, welcome.buttonLabel.length + 1)}ch` }}
+            value={welcome.buttonLabel}
+            onChange={(e) => apply((d) => void (d.welcome && (d.welcome.buttonLabel = e.target.value)), "welcome:btn")}
+          />
+        </span>
+      </div>
+    </>
+  );
+}
+
+function EndingEditor({ id }: { id: string }) {
+  const ending = useEditor((s) => s.doc.endings.find((e) => e.id === id));
+  const doc = useEditor((s) => s.doc);
+  const updateEnding = useEditor((s) => s.updateEnding);
+  const titleRef = useRef<HTMLTextAreaElement>(null);
+  if (!ending) return null;
+  return (
+    <>
+      <div className="fl-check" aria-hidden="true">
+        ✓
+      </div>
+      <div className="fl-hero" data-ending="">
+        <AutoTextarea ref={titleRef} aria-label="Ending title" placeholder="Thanks for your response" value={ending.title} onChange={(e) => updateEnding(id, (x) => void (x.title = e.target.value), `ending:${id}`)} />
+      </div>
+      <div className="mt-1 flex">
+        <RecallMenu doc={doc} upTo={doc.blocks.length} target={titleRef} onInsert={(value) => updateEnding(id, (x) => void (x.title = value))} />
+      </div>
+      <div className="fl-desc" style={{ marginTop: 20 }}>
+        <AutoTextarea
+          aria-label="Ending description"
+          placeholder="Add a message (optional)"
+          value={ending.description ?? ""}
+          onChange={(e) => updateEnding(id, (x) => void (x.description = e.target.value || undefined), `ending-desc:${id}`)}
+        />
+      </div>
+    </>
+  );
+}
+
+function BlockToolbar({ block }: { block: Block }) {
+  const changeType = useEditor((s) => s.changeType);
+  const updateBlock = useEditor((s) => s.updateBlock);
+  const duplicate = useEditor((s) => s.duplicate);
+  const removeBlock = useEditor((s) => s.removeBlock);
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-2 self-center rounded-menu border border-rule-strong bg-surface px-2 py-1.5 shadow-float">
+      <label className="sr-only" htmlFor="block-type">
+        Block type
+      </label>
+      <select id="block-type" value={block.type} onChange={(e) => changeType(block.id, e.target.value as Block["type"])} className="h-7 rounded-control bg-transparent px-1 text-ui hover:bg-quiet-hover">
+        {BLOCK_META.map((m) => (
+          <option key={m.type} value={m.type}>
+            {m.label}
+          </option>
+        ))}
+      </select>
+      {block.type !== "statement" ? (
+        <span className="flex items-center gap-2.5 border-l border-rule pr-1 pl-3 text-ui">
+          <span aria-hidden="true">Required</span>
+          <Switch label="Required" checked={block.required} onChange={(v) => updateBlock(block.id, (b) => void (b.required = v))} />
+        </span>
+      ) : null}
+      <span className="flex border-l border-rule pl-1">
+        <button type="button" aria-label="Duplicate block" title="Duplicate (⌘D)" className="grid size-7 place-items-center rounded-control text-ink-2 hover:bg-quiet-hover" onClick={() => duplicate(block.id)}>
+          <CopyIcon />
+        </button>
+        <button type="button" aria-label="Delete block" title="Delete (⌘⌫)" className="grid size-7 place-items-center rounded-control text-ink-2 hover:bg-quiet-hover hover:text-error" onClick={() => removeBlock(block.id)}>
+          <TrashIcon />
+        </button>
+      </span>
+    </div>
+  );
+}
+
+export function Canvas({ device, onAddBlock }: { device: "desktop" | "mobile"; onAddBlock: () => void }) {
+  const doc = useEditor((s) => s.doc);
+  const selection = useEditor((s) => s.selection);
+  const select = useEditor((s) => s.select);
+  const root = themeRootProps(doc.theme);
+  const blockIndex = selection?.kind === "block" ? doc.blocks.findIndex((b) => b.id === selection.id) : -1;
+  const block = blockIndex >= 0 ? doc.blocks[blockIndex] : undefined;
+  const sideMedia = block?.media && ["left", "right"].includes(block.mediaPosition ?? doc.theme.mediaPosition) ? (block.mediaPosition ?? doc.theme.mediaPosition) : null;
+
+  return (
+    <section aria-label="Canvas" className="flex min-h-0 min-w-0 flex-1 flex-col items-center overflow-auto bg-sunken px-8 pt-7 pb-5">
+      <div className="flex w-full flex-col" style={{ maxWidth: device === "mobile" ? 390 : 880 }}>
+        {block ? <BlockToolbar block={block} /> : <div className="h-[46px]" />}
+        <div
+          {...root}
+          className={`${root.className} overflow-hidden rounded-card shadow-float`}
+          style={{ ...root.style, minHeight: device === "mobile" ? 700 : 520 }}
+          lang={doc.settings.locale}
+        >
+          <div className="fl-body" data-media={sideMedia ?? undefined}>
+            <div className="fl-main" style={{ padding: device === "mobile" ? "36px 22px 24px" : "48px 56px 40px 8%" }}>
+              <div className="fl-step">
+                {selection?.kind === "welcome" ? <WelcomeEditor /> : null}
+                {selection?.kind === "ending" ? <EndingEditor id={selection.id} /> : null}
+                {block ? <BlockEditor key={block.id} block={block} index={blockIndex} /> : null}
+                {!selection ? <p className="fl-desc">Add a block to start.</p> : null}
+              </div>
+            </div>
+            {sideMedia && block?.media ? (
+              <div className="fl-media" style={{ minHeight: 360 }}>
+                <Media media={block.media} />
+              </div>
+            ) : null}
+          </div>
+        </div>
+        <div className="mt-3 flex items-center justify-between text-caption text-ink-2">
+          {block ? (
+            <span className="flex items-center gap-1">
+              <button type="button" aria-label="Previous block" disabled={blockIndex <= 0} className="grid size-6 place-items-center rounded-control hover:bg-quiet-hover disabled:opacity-40" onClick={() => select({ kind: "block", id: doc.blocks[blockIndex - 1]!.id })}>
+                ‹
+              </button>
+              <span className="font-mono tabular">
+                {blockIndex + 1} of {doc.blocks.length}
+              </span>
+              <button type="button" aria-label="Next block" disabled={blockIndex >= doc.blocks.length - 1} className="grid size-6 place-items-center rounded-control hover:bg-quiet-hover disabled:opacity-40" onClick={() => select({ kind: "block", id: doc.blocks[blockIndex + 1]!.id })}>
+                ›
+              </button>
+            </span>
+          ) : (
+            <span />
+          )}
+          <button type="button" onClick={onAddBlock} className="hover:text-ink">
+            Type <kbd className="rounded-[4px] border border-field-line bg-surface px-1 font-mono text-[10.5px]">/</kbd> anywhere to add a block
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

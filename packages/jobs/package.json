@@ -1,0 +1,25 @@
+{
+  "name": "@formline/jobs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@formline/db": "workspace:*",
+    "@formline/form-core": "workspace:*",
+    "ipaddr.js": "^2.5.0",
+    "pg-boss": "12.41.0",
+    "undici": "^8.14.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^5.9.3",
+    "vitest": "5.1.2"
+  }
+}

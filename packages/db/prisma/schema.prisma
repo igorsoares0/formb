@@ -1,0 +1,381 @@
+// Formline data model. See docs/spec "Modelo de dados".
+// Every customer record belongs to a workspace; queries go through the
+// workspace-isolation extension in src/isolation.ts.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/* ------------------------------------------------------------------ */
+/* Accounts (Better Auth core tables + workspace membership)           */
+/* ------------------------------------------------------------------ */
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  /// Set when the owner asks to delete the account; data is purged within 30 days.
+  deletedAt     DateTime?
+
+  sessions    Session[]
+  accounts    Account[]
+  memberships Member[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+enum MemberRole {
+  OWNER
+  MEMBER
+}
+
+model Workspace {
+  id        String   @id @default(cuid())
+  name      String
+  /// Cached copy of the plan; Subscription is the source of truth.
+  plan      Plan     @default(FREE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members      Member[]
+  invites      Invite[]
+  forms        Form[]
+  files        File[]
+  subscription Subscription?
+  aiUsage      AiUsage[]
+
+  @@map("workspace")
+}
+
+model Member {
+  id          String     @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        MemberRole @default(MEMBER)
+  createdAt   DateTime   @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+  @@map("member")
+}
+
+model Invite {
+  id          String   @id @default(cuid())
+  workspaceId String
+  email       String
+  token       String   @unique
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@map("invite")
+}
+
+/* ------------------------------------------------------------------ */
+/* Forms and responses                                                 */
+/* ------------------------------------------------------------------ */
+
+enum FormStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+
+model Form {
+  id                 String     @id @default(cuid())
+  workspaceId        String
+  /// Globally unique; random by default, editable by the owner.
+  slug               String     @unique
+  title              String
+  /// Editable form document (form-core schema).
+  draft              Json
+  /// Incremented on every draft save; compared with the published version's revision.
+  draftRevision      Int        @default(0)
+  status             FormStatus @default(DRAFT)
+  publishedVersionId String?    @unique
+  closesAt           DateTime?
+  responseLimit      Int?
+  notifyOwner        Boolean    @default(true)
+  /// Pro: email respondents a copy of their answers (needs an email block).
+  confirmRespondent  Boolean    @default(false)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  /// Set when moved to the trash; purged after 30 days.
+  deletedAt          DateTime?
+
+  workspace        Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  publishedVersion FormVersion?  @relation("PublishedVersion", fields: [publishedVersionId], references: [id])
+  versions         FormVersion[] @relation("FormVersions")
+  responses        Response[]
+  webhook          Webhook?
+  abuseReports     AbuseReport[]
+  visits           FormVisit[]
+
+  @@index([workspaceId, deletedAt])
+  @@map("form")
+}
+
+/// Immutable snapshot of a form, created on publish.
+model FormVersion {
+  id            String   @id @default(cuid())
+  formId        String
+  number        Int
+  schema        Json
+  /// The draft revision this version was published from.
+  draftRevision Int
+  publishedAt   DateTime @default(now())
+
+  form        Form       @relation("FormVersions", fields: [formId], references: [id], onDelete: Cascade)
+  publishedOf Form?      @relation("PublishedVersion")
+  responses   Response[]
+
+  @@unique([formId, number])
+  @@map("form_version")
+}
+
+enum ResponseStatus {
+  PARTIAL
+  COMPLETED
+}
+
+model Response {
+  id          String         @id @default(cuid())
+  formId      String
+  versionId   String
+  status      ResponseStatus @default(PARTIAL)
+  answers     Json           @default("{}")
+  variables   Json           @default("{}")
+  hidden      Json           @default("{}")
+  endingId    String?
+  /// Last block the respondent reached (partials and the drop-off funnel).
+  lastBlockId String?
+  startedAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  completedAt DateTime?
+  /// SHA-256 of the IP with a server secret; the raw IP is never stored.
+  ipHash      String?
+  userAgent   String?
+
+  form       Form              @relation(fields: [formId], references: [id], onDelete: Cascade)
+  version    FormVersion       @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  files      File[]
+  deliveries WebhookDelivery[]
+
+  @@index([formId, completedAt])
+  @@index([formId, status, startedAt])
+  @@map("response")
+}
+
+model File {
+  id          String   @id @default(cuid())
+  workspaceId String
+  responseId  String?
+  /// Object key in the private bucket.
+  key         String   @unique
+  name        String
+  size        Int
+  mime        String
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  response  Response? @relation(fields: [responseId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([responseId])
+  @@map("file")
+}
+
+/// Daily page views of a public form, for the drop-off funnel (Pro).
+model FormVisit {
+  formId String
+  day    DateTime @db.Date
+  visits Int      @default(0)
+
+  form Form @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@id([formId, day])
+  @@map("form_visit")
+}
+
+/* ------------------------------------------------------------------ */
+/* Integrations                                                        */
+/* ------------------------------------------------------------------ */
+
+model Webhook {
+  id        String   @id @default(cuid())
+  formId    String   @unique
+  url       String
+  secret    String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  form       Form              @relation(fields: [formId], references: [id], onDelete: Cascade)
+  deliveries WebhookDelivery[]
+
+  @@map("webhook")
+}
+
+enum DeliveryStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
+model WebhookDelivery {
+  id             String         @id @default(cuid())
+  webhookId      String
+  responseId     String?
+  status         DeliveryStatus @default(PENDING)
+  attempts       Int            @default(0)
+  lastStatusCode Int?
+  /// Short reason for the last failure (timeout, DNS, blocked address…).
+  error          String?
+  durationMs     Int?
+  /// Sent from "Send test"; carries sample data instead of a response.
+  test           Boolean        @default(false)
+  nextAttemptAt  DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  webhook  Webhook   @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+  response Response? @relation(fields: [responseId], references: [id], onDelete: SetNull)
+
+  @@index([webhookId, createdAt])
+  @@map("webhook_delivery")
+}
+
+/* ------------------------------------------------------------------ */
+/* Billing, quotas, abuse                                              */
+/* ------------------------------------------------------------------ */
+
+enum BillingInterval {
+  MONTH
+  YEAR
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  TRIALING
+  PAST_DUE
+  PAUSED
+  CANCELED
+}
+
+/// Source of truth for the plan inside the app; updated only by Paddle webhooks.
+model Subscription {
+  id                   String             @id @default(cuid())
+  workspaceId          String             @unique
+  paddleSubscriptionId String             @unique
+  paddleCustomerId     String
+  plan                 Plan
+  interval             BillingInterval
+  status               SubscriptionStatus
+  currentPeriodEnd     DateTime
+  founder              Boolean            @default(false)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("subscription")
+}
+
+model AiUsage {
+  id          String @id @default(cuid())
+  workspaceId String
+  /// First day of the month, "YYYY-MM".
+  month       String
+  generations Int    @default(0)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, month])
+  @@map("ai_usage")
+}
+
+enum AbuseReportStatus {
+  OPEN
+  REVIEWED
+  ACTIONED
+}
+
+model AbuseReport {
+  id        String            @id @default(cuid())
+  formId    String
+  reason    String
+  details   String?
+  status    AbuseReportStatus @default(OPEN)
+  createdAt DateTime          @default(now())
+
+  form Form @relation(fields: [formId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@map("abuse_report")
+}

@@ -1,0 +1,58 @@
+import type { FormDocument } from "./schema";
+import { getThemePreset } from "./themes";
+import type { FormIssue } from "./validate-form";
+
+export type PlanId = "FREE" | "PRO";
+
+export interface PlanLimits {
+  proThemes: boolean;
+  customTheme: boolean;
+  removeBadge: boolean;
+  uploadMbPerFile: number;
+  storageGb: number;
+  members: number;
+  aiGenerationsPerMonth: number;
+  partialResponses: boolean;
+}
+
+/** Numbers from the MVP spec ("Planos, limites e cobrança"). */
+export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
+  FREE: { proThemes: false, customTheme: false, removeBadge: false, uploadMbPerFile: 10, storageGb: 1, members: 1, aiGenerationsPerMonth: 5, partialResponses: false },
+  PRO: { proThemes: true, customTheme: true, removeBadge: true, uploadMbPerFile: 1024, storageGb: 50, members: 3, aiGenerationsPerMonth: 50, partialResponses: true },
+};
+
+/** True when the form's theme differs from the curated preset it is based on. */
+export function isThemeCustomized(form: FormDocument): boolean {
+  const preset = getThemePreset(form.theme.id);
+  if (!preset) return true;
+  const { default: _d, proposed: _p, note: _n, ...base } = preset;
+  const { logo: _logo, ...theme } = form.theme;
+  return JSON.stringify(sortKeys(theme)) !== JSON.stringify(sortKeys(base)) || Boolean(form.theme.logo);
+}
+
+function sortKeys(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sortKeys);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>)
+        .filter(([, v]) => v !== undefined)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([k, v]) => [k, sortKeys(v)]),
+    );
+  }
+  return value;
+}
+
+/** Features the form uses that the plan does not include. */
+export function checkPlanFeatures(form: FormDocument, plan: PlanId): FormIssue[] {
+  const limits = PLAN_LIMITS[plan];
+  const issues: FormIssue[] = [];
+  const preset = getThemePreset(form.theme.id);
+  if (!limits.proThemes && (preset?.tier ?? form.theme.tier) === "pro") {
+    issues.push({ path: "theme.id", message: `The ${form.theme.id} theme is part of Pro.` });
+  }
+  if (!limits.customTheme && isThemeCustomized(form)) {
+    issues.push({ path: "theme", message: "Custom colours, fonts and logos are part of Pro." });
+  }
+  return issues;
+}

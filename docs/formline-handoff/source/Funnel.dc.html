@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Formline — Funnel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF9F6;color:#1C1B19;font-family:Geist,ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#1E5B47}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid #1E5B47;outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:6px;border:1px solid #D0CDC5;background:#FFFFFF;font-weight:400;font-size:13px;white-space:nowrap}
+.ib{width:30px;height:30px;display:inline-grid;place-items:center;border-radius:6px;border:0;background:transparent;color:#57534B}
+.stat{flex:1 1 160px;padding:18px 0;border-top:1px solid #1C1B19}
+.frow{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr) 64px 72px;gap:18px;align-items:center;padding:10px 0;border-bottom:1px solid #E8E6E1}
+@media (max-width:760px){.frow{grid-template-columns:minmax(0,1fr) 56px 60px}.fbar{display:none}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#FAF9F6">
+  <header style="display:flex;align-items:center;gap:10px;height:52px;padding:0 12px 0 10px;border-bottom:1px solid #E5E3DD;background:#F6F5F2;flex-wrap:wrap">
+    <a href="Main.dc.html" class="ib" aria-label="Back to forms"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></a>
+    <span style="font-family:Newsreader,Georgia,serif;font-size:18px;white-space:nowrap">Weekend wheel-throwing workshop</span>
+    <nav style="display:flex;gap:2px;margin-left:18px" aria-label="Form sections">
+      <a href="Editor.dc.html" style="padding:6px 10px;border-radius:6px;color:#57534B;text-decoration:none;font-size:13px">Edit</a>
+      <a href="EditorPublish.dc.html" style="padding:6px 10px;border-radius:6px;color:#57534B;text-decoration:none;font-size:13px">Share</a>
+      <a href="Responses.dc.html" aria-current="page" style="padding:6px 10px;border-radius:6px;background:#EDEBE6;color:#1C1B19;text-decoration:none;font-size:13px;font-weight:500">Responses <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#6F6A60">142</span></a>
+    </nav>
+  </header>
+
+  <main style="max-width:1040px;margin:0 auto;padding:24px 32px 64px">
+    <div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap">
+      <div style="display:flex;gap:22px" role="tablist">
+        <a href="Responses.dc.html" role="tab" aria-selected="false" style="padding:0 0 12px;font-family:Newsreader,Georgia,serif;font-size:26px;letter-spacing:-0.01em;color:#8A847A;text-decoration:none">Responses</a>
+        <button role="tab" aria-selected="true" style="border:0;background:none;padding:0 0 12px;font-family:Newsreader,Georgia,serif;font-size:26px;letter-spacing:-0.01em;border-bottom:1.5px solid #1C1B19">Funnel</button>
+      </div>
+      <span style="font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:#1E5B47;border:1px solid #1E5B47;border-radius:3px;padding:1px 5px;margin-bottom:18px">PRO</span>
+      <div style="flex:1"></div>
+      <button class="btn" style="margin-bottom:10px">Last 30 days <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></button>
+    </div>
+
+    <div style="display:flex;gap:32px;margin-top:20px;flex-wrap:wrap">
+      <div class="stat"><div style="font-size:12.5px;color:#57534B">Visits</div><div style="font-family:Newsreader,Georgia,serif;font-size:40px;line-height:1.1;margin-top:4px">412</div></div>
+      <div class="stat"><div style="font-size:12.5px;color:#57534B">Started</div><div style="font-family:Newsreader,Georgia,serif;font-size:40px;line-height:1.1;margin-top:4px">179 <span style="font-family:Geist,sans-serif;font-size:14px;color:#57534B">43%</span></div></div>
+      <div class="stat"><div style="font-size:12.5px;color:#57534B">Completed</div><div style="font-family:Newsreader,Georgia,serif;font-size:40px;line-height:1.1;margin-top:4px">142 <span style="font-family:Geist,sans-serif;font-size:14px;color:#57534B">79% of starts</span></div></div>
+      <div class="stat"><div style="font-size:12.5px;color:#57534B">Median time</div><div style="font-family:Newsreader,Georgia,serif;font-size:40px;line-height:1.1;margin-top:4px">1:52</div></div>
+    </div>
+
+    <div style="margin-top:36px">
+      <div class="frow" style="font-size:11.5px;color:#6F6A60;padding-bottom:8px;border-bottom:1px solid #DEDBD4"><span>Step</span><span class="fbar">Still here</span><span style="text-align:right">People</span><span style="text-align:right">Left here</span></div>
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="10">
+        <div class="frow" style="{{ s.rowStyle }}">
+          <span style="display:flex;gap:8px;align-items:baseline;min-width:0"><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#6F6A60;width:20px;flex:none">{{ s.n }}</span><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px">{{ s.label }}</span></span>
+          <span class="fbar" aria-hidden="true" style="height:18px;background:#EDEBE6;border-radius:2px;position:relative"><span style="{{ s.bar }}"></span></span>
+          <span style="text-align:right;font-family:'Geist Mono',monospace;font-size:13px">{{ s.count }}</span>
+          <span style="{{ s.dropStyle }}">{{ s.drop }}</span>
+        </div>
+      </sc-for>
+      <p style="margin:16px 0 0;font-size:12.5px;color:#6F6A60">Block 06 only appears for people bringing a friend, so it's measured against those 74 people. Partial responses (37) are in the Responses tab under Partial.</p>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = [
+      ['', 'Opened the form', 412, ''],
+      ['', 'Pressed “Save my spot”', 179, '233'],
+      ['01', "What's your name?", 176, '3'],
+      ['02', 'Where should we send the details?', 170, '6'],
+      ['03', 'Have you thrown on a wheel before?', 168, '2'],
+      ['04', 'Which weekends could work for you?', 151, '17'],
+      ['05', 'Bringing a friend along?', 149, '2'],
+      ['06', "Your friend's name · 74 shown", 72, '2'],
+      ['07', 'Anything we should know?', 145, '4'],
+      ['✓', 'Submitted', 142, '3']
+    ];
+    const max = 412;
+    const steps = S.map((s, i) => {
+      const worst = s[0] === '04';
+      return {
+        n: s[0], label: s[1], count: String(s[2]), drop: s[3] ? '−' + s[3] : '',
+        rowStyle: worst ? 'background:#F6EBD3;margin:0 -12px;padding-left:12px;padding-right:12px;border-radius:4px' : '',
+        bar: 'position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:' + (s[0] === '✓' ? '#1E5B47' : '#1C1B19') + ';width:' + (s[2] / max * 100).toFixed(1) + '%' + (s[0] === '06' ? ';opacity:.35' : ''),
+        dropStyle: 'text-align:right;font-family:"Geist Mono",monospace;font-size:13px;' + (worst ? 'color:#6B4600;font-weight:500' : 'color:#57534B')
+      };
+    });
+    return { steps };
+  }
+}
+</script>
+</body>
+</html>

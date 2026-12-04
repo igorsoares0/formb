@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Formline — Responses</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF9F6;color:#1C1B19;font-family:Geist,ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#1E5B47}a:hover{color:#123D30}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #1E5B47;outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:6px;border:1px solid #D0CDC5;background:#FFFFFF;font-weight:500;font-size:13px;white-space:nowrap}
+.btn:hover{background:#F2F1EC}
+.btn-accent{background:#1E5B47;border-color:#1E5B47;color:#fff}
+.ib{width:30px;height:30px;display:inline-grid;place-items:center;border-radius:6px;border:0;background:transparent;color:#57534B}
+.ib:hover{background:#ECEAE5;color:#1C1B19}
+.cb{width:15px;height:15px;border-radius:4px;border:1.3px solid #A9A397;background:#FFFFFF;display:inline-grid;place-items:center;flex:none}
+.cb-on{background:#1C1B19;border-color:#1C1B19}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{position:sticky;top:0;background:#FAF9F6;text-align:left;font-weight:500;font-size:12px;color:#57534B;padding:10px 14px;border-bottom:1px solid #DEDBD4;white-space:nowrap}
+td{padding:0 14px;height:44px;border-bottom:1px solid #E8E6E1;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+tbody tr:hover{background:#F1F0EC}
+.qn{font-family:"Geist Mono",monospace;font-size:10.5px;color:#6F6A60;margin-right:5px}
+.dt{font-family:"Geist Mono",monospace;font-size:10.5px;letter-spacing:.07em;color:#6F6A60}
+</style>
+</helmet>
+<div style="height:100vh;min-height:760px;display:flex;flex-direction:column;background:#FAF9F6">
+  <header style="display:flex;align-items:center;gap:10px;height:52px;padding:0 12px 0 10px;border-bottom:1px solid #E5E3DD;background:#F6F5F2;flex-wrap:wrap">
+    <a href="Main.dc.html" class="ib" aria-label="Back to forms"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></a>
+    <span style="font-family:Newsreader,Georgia,serif;font-size:18px;white-space:nowrap">Weekend wheel-throwing workshop</span>
+    <nav style="display:flex;gap:2px;margin-left:18px" aria-label="Form sections">
+      <a href="Editor.dc.html" style="padding:6px 10px;border-radius:6px;color:#57534B;text-decoration:none;font-size:13px">Edit</a>
+      <a href="EditorPublish.dc.html" style="padding:6px 10px;border-radius:6px;color:#57534B;text-decoration:none;font-size:13px">Share</a>
+      <a href="#" aria-current="page" style="padding:6px 10px;border-radius:6px;background:#EDEBE6;color:#1C1B19;text-decoration:none;font-size:13px;font-weight:500">Responses <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#6F6A60">142</span></a>
+    </nav>
+    <div style="flex:1"></div>
+    <span style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:#1E5B47"><span style="width:7px;height:7px;border-radius:50%;background:#1E5B47"></span>Live · formline.to/wheel-weekend</span>
+  </header>
+
+  <div style="flex:1;display:flex;min-height:0;flex-wrap:wrap">
+    <section style="flex:999 1 560px;min-width:0;display:flex;flex-direction:column;min-height:0">
+      <div style="display:flex;align-items:flex-end;gap:16px;padding:24px 24px 0;flex-wrap:wrap">
+        <div style="display:flex;gap:22px" role="tablist">
+          <button role="tab" aria-selected="true" style="border:0;background:none;padding:0 0 12px;font-family:Newsreader,Georgia,serif;font-size:26px;letter-spacing:-0.01em;border-bottom:1.5px solid #1C1B19">Responses</button>
+          <a href="Funnel.dc.html" role="tab" aria-selected="false" style="padding:0 0 12px;font-family:Newsreader,Georgia,serif;font-size:26px;letter-spacing:-0.01em;color:#8A847A;text-decoration:none">Funnel</a>
+        </div>
+        <div style="flex:1"></div>
+        <label style="position:relative;display:block;margin-bottom:10px">
+          <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search responses</span>
+          <svg style="position:absolute;left:10px;top:9px" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="#6F6A60" stroke-width="1.5" fill="none"></circle><path d="M10.5 10.5L14 14" stroke="#6F6A60" stroke-width="1.5"></path></svg>
+          <input placeholder="Search answers" style="height:32px;width:200px;border:1px solid #DAD7D0;border-radius:6px;background:#FFFFFF;padding:0 10px 0 31px;font-size:13px">
+        </label>
+        <button class="btn" style="margin-bottom:10px">Export CSV</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;padding:12px 24px;border-top:1px solid #E5E3DD;flex-wrap:wrap">
+        <button class="btn" style="font-weight:400"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3" fill="none"></rect><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" stroke="currentColor" stroke-width="1.3"></path></svg>Last 30 days<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></button>
+        <div style="display:flex;gap:2px;padding:2px;background:#EDEBE6;border-radius:7px" role="radiogroup" aria-label="Status">
+          <button role="radio" aria-checked="true" style="height:27px;padding:0 10px;border:0;border-radius:5px;background:#FFFFFF;box-shadow:0 1px 2px rgba(40,32,20,.12);font-size:12.5px;font-weight:500">Completed <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#6F6A60">142</span></button>
+          <button role="radio" aria-checked="false" style="height:27px;padding:0 10px;border:0;border-radius:5px;background:none;font-size:12.5px;color:#57534B">Partial <span style="font-family:'Geist Mono',monospace;font-size:11px">37</span></button>
+          <button role="radio" aria-checked="false" style="height:27px;padding:0 10px;border:0;border-radius:5px;background:none;font-size:12.5px;color:#57534B">All</button>
+        </div>
+        <div style="flex:1"></div>
+        <div style="display:flex;align-items:center;gap:12px;padding:0 4px 0 12px;height:32px;border-radius:6px;background:#1C1B19;color:#FAF9F6;font-size:12.5px">
+          2 selected
+          <button style="border:0;background:none;color:#FAF9F6;font-size:12.5px;padding:0 4px">Export</button>
+          <button style="border:0;background:none;color:#F7B9AE;font-size:12.5px;padding:0 4px">Delete</button>
+          <button aria-label="Clear selection" style="border:0;background:none;color:#B9B2A5;width:26px;height:26px;display:grid;place-items:center"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6"></path></svg></button>
+        </div>
+      </div>
+      <div style="flex:1;min-height:0;overflow:auto;border-top:1px solid #E5E3DD">
+        <table>
+          <thead><tr>
+            <th style="width:40px;padding-right:0"><span class="cb" aria-label="Select all" role="checkbox" aria-checked="mixed"><span style="width:7px;height:1.5px;background:#1C1B19"></span></span></th>
+            <th>Submitted</th><th><span class="qn">01</span>Name</th><th><span class="qn">02</span>Email</th><th><span class="qn">03</span>Experience</th><th><span class="qn">04</span>Weekends</th><th><span class="qn">05</span>Friend</th><th><span class="qn">07</span>Notes</th><th>utm_source</th>
+          </tr></thead>
+          <tbody>
+            <sc-for list="{{ rows }}" as="r" hint-placeholder-count="12">
+              <tr style="{{ r.trStyle }}">
+                <td style="padding-right:0"><span class="{{ r.cbClass }}" role="checkbox" aria-checked="{{ r.checked }}"><sc-if value="{{ r.sel }}" hint-placeholder-val="{{ false }}"><svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 5.2l2 2 4-4.4" stroke="#fff" stroke-width="1.7" fill="none"></path></svg></sc-if></span></td>
+                <td style="font-family:'Geist Mono',monospace;font-size:12px;color:#57534B">{{ r.when }}</td>
+                <td style="font-weight:500">{{ r.name }}</td>
+                <td style="color:#3D3932">{{ r.email }}</td>
+                <td>{{ r.exp }}</td>
+                <td>{{ r.weekend }}</td>
+                <td>{{ r.friend }}</td>
+                <td style="color:#57534B;max-width:200px">{{ r.notes }}</td>
+                <td style="font-family:'Geist Mono',monospace;font-size:12px;color:#57534B">{{ r.utm }}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-top:1px solid #E5E3DD;font-size:12.5px;color:#6F6A60">
+        <span>1–50 of 142 completed</span>
+        <div style="display:flex;gap:4px"><button class="btn" disabled style="height:28px;color:#A9A397">Previous</button><button class="btn" style="height:28px">Next</button></div>
+      </div>
+    </section>
+
+    <aside style="flex:0 0 380px;border-left:1px solid #E5E3DD;background:#F6F5F2;display:flex;flex-direction:column;min-height:0" aria-label="Response detail">
+      <div style="display:flex;align-items:center;gap:6px;padding:12px 12px 12px 22px;border-bottom:1px solid #E5E3DD">
+        <span class="dt" style="flex:1">RESPONSE 139 OF 142</span>
+        <button class="ib" aria-label="Previous response (K)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 10l4.5-4.5 4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></button>
+        <button class="ib" aria-label="Next response (J)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5 4.5-4.5" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></button>
+        <button class="ib" aria-label="Close detail"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5"></path></svg></button>
+      </div>
+      <div style="flex:1;overflow:auto;padding:22px">
+        <h2 style="margin:0;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:28px;letter-spacing:-0.01em">Ana Ribeiro</h2>
+        <div style="margin-top:6px;display:flex;gap:8px;align-items:center;font-size:12.5px;color:#57534B;flex-wrap:wrap"><span style="display:flex;align-items:center;gap:6px;color:#1E5B47"><span style="width:7px;height:7px;border-radius:50%;background:#1E5B47"></span>Completed</span>· Dec 3, 18:42 · 1 min 48 s</div>
+        <dl style="margin:18px 0 0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 12px;font-size:12.5px">
+          <dt style="color:#6F6A60">Ending</dt><dd style="margin:0">See you at the wheel</dd>
+          <dt style="color:#6F6A60">Device</dt><dd style="margin:0">iPhone · Safari 18</dd>
+          <dt style="color:#6F6A60">Version</dt><dd style="margin:0">v4, published Dec 1</dd>
+        </dl>
+        <ol style="list-style:none;margin:22px 0 0;padding:0;border-top:1px solid #E5E3DD">
+          <sc-for list="{{ detail }}" as="d" hint-placeholder-count="7">
+            <li style="padding:12px 0;border-bottom:1px solid #E5E3DD">
+              <div style="font-size:12px;color:#6F6A60"><span class="qn">{{ d.n }}</span>{{ d.q }}</div>
+              <div style="margin-top:3px;font-size:14px">{{ d.a }}</div>
+            </li>
+          </sc-for>
+        </ol>
+        <div style="margin-top:20px" class="dt">VARIABLES &amp; HIDDEN FIELDS</div>
+        <dl style="margin:8px 0 0;display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 12px;font-size:12.5px;font-family:'Geist Mono',monospace">
+          <dt style="color:#6F6A60">price</dt><dd style="margin:0">330</dd>
+          <dt style="color:#6F6A60">utm_source</dt><dd style="margin:0">instagram</dd>
+        </dl>
+      </div>
+      <div style="display:flex;gap:8px;padding:12px 22px;border-top:1px solid #E5E3DD">
+        <a href="mailto:ana.ribeiro@gmail.com" class="btn" style="text-decoration:none;color:#1C1B19">Reply by email</a>
+        <span style="flex:1"></span>
+        <button class="btn" style="color:#A3261B;border-color:#E5C3BC">Delete</button>
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const R = [
+      ['Today 14:06', 'Kenji Watanabe', 'kenji.w@fastmail.com', 'A few times', 'Apr 4–5', 'No', '—', 'newsletter'],
+      ['Today 11:52', 'Priya Nair', 'priya.nair@outlook.com', 'Never', 'Mar 7–8, Mar 21–22', 'Yes', 'Left-handed, if that matters', 'instagram'],
+      ['Dec 3 18:42', 'Ana Ribeiro', 'ana.ribeiro@gmail.com', 'Never', 'Mar 21–22', 'Yes', 'Mild latex allergy', 'instagram'],
+      ['Dec 3 09:15', 'Tomás Ferreira', 'tomas@ferreira.pt', 'Own practice', 'Apr 4–5', 'No', 'Bringing my own tools', '—'],
+      ['Dec 2 21:30', 'Hannah Becker', 'h.becker@posteo.de', 'Never', 'Mar 7–8', 'No', '—', 'google'],
+      ['Dec 2 16:04', 'Olu Adeyemi', 'olu.adeyemi@gmail.com', 'A few times', 'Mar 21–22, Apr 4–5', 'Yes', 'Step-free access please', 'instagram'],
+      ['Dec 2 08:47', 'Grace Liu', 'grace@liu.studio', 'Own practice', 'Mar 7–8', 'No', '—', 'friend'],
+      ['Dec 1 19:22', 'Mateo Rossi', 'mateo.rossi@proton.me', 'Never', 'Apr 4–5', 'Yes', 'Vegetarian lunch?', 'instagram'],
+      ['Dec 1 12:10', 'Sofia Lindgren', 'sofia.l@icloud.com', 'A few times', 'Mar 21–22', 'No', '—', 'newsletter'],
+      ['Nov 30 17:58', 'Daniel Mensah', 'dmensah@gmail.com', 'Never', 'Mar 7–8, Apr 4–5', 'No', 'Gift from my partner', 'google'],
+      ['Nov 30 10:33', 'Yuki Tanaka', 'yuki.t@me.com', 'A few times', 'Apr 4–5', 'Yes', '—', 'instagram'],
+      ['Nov 29 22:41', 'Chloé Martin', 'chloe.martin@free.fr', 'Never', 'Mar 21–22', 'No', 'Arriving Saturday 10:30', 'friend']
+    ];
+    const selected = [1, 2];
+    const rows = R.map((r, i) => {
+      const sel = selected.includes(i);
+      return {
+        when: r[0], name: r[1], email: r[2], exp: r[3], weekend: r[4], friend: r[5], notes: r[6], utm: r[7],
+        sel, checked: sel ? 'true' : 'false', cbClass: sel ? 'cb cb-on' : 'cb',
+        trStyle: i === 2 ? 'background:#E3EDE7' : (sel ? 'background:#F1F0EC' : '')
+      };
+    });
+    const detail = [
+      ['01', "What's your name?", 'Ana Ribeiro'],
+      ['02', 'Where should we send the details?', 'ana.ribeiro@gmail.com'],
+      ['03', 'Have you thrown on a wheel before?', 'Never, complete beginner'],
+      ['04', 'Which weekends could work for you?', 'Sat–Sun, March 21–22'],
+      ['05', 'Bringing a friend along?', 'Yes'],
+      ['06', "Your friend's name", 'Marta Ribeiro'],
+      ['07', 'Anything we should know?', 'Mild latex allergy, so I may need nitrile gloves.']
+    ].map(d => ({ n: d[0], q: d[1], a: d[2] }));
+    return { rows, detail };
+  }
+}
+</script>
+</body>
+</html>

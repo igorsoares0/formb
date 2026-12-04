@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Formline theme — Paper</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF9F6}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+.lab{font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6F6A60}
+.cap{font-family:"Geist Mono",monospace;font-size:11.5px;color:#6F6A60;margin-top:10px}
+.p-frame{background:#F7F3EA;color:#1C1B19;font-family:Geist,sans-serif;border:1px solid rgba(28,27,25,.12);overflow:hidden;position:relative}
+.p-sc{font-family:Geist,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#5E5A52}
+.p-q{margin:0;font-family:Newsreader,Georgia,serif;font-weight:400;letter-spacing:-0.01em;line-height:1.15}
+.p-opt{display:grid;grid-template-columns:28px minmax(0,1fr) 16px;align-items:center;gap:6px;width:100%;min-height:50px;padding:0 4px;border:0;border-bottom:1px solid rgba(28,27,25,.16);background:none;text-align:left;font-size:17px}
+.p-opt:first-child{border-top:1px solid rgba(28,27,25,.16)}
+.p-let{font-family:Newsreader,serif;font-style:italic;font-size:17px;color:#5E5A52}
+.p-box{width:13px;height:13px;border:1.2px solid #1C1B19}
+.p-on{color:#1E5B47}
+.p-on .p-let{color:#1E5B47}
+.p-on .p-box{background:#1E5B47;border-color:#1E5B47}
+.p-btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;border:0;border-radius:2px;background:#1E5B47;color:#fff;font-size:15px;font-weight:500}
+.p-in{width:100%;border:0;border-bottom:1px solid #1C1B19;background:transparent;font-family:Newsreader,serif;font-size:24px;padding:8px 0;outline:none}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:12px 0;border-top:1px solid #E5E3DD;font-size:13.5px;color:#1C1B19;font-family:Geist,sans-serif}
+.row span:first-child{color:#6F6A60}
+</style>
+</helmet>
+<div style="width:1440px;padding:80px 96px;background:#FAF9F6;color:#1C1B19;font-family:Geist,sans-serif">
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:72px;align-items:start">
+    <div>
+      <div style="display:flex;gap:12px;align-items:center"><span class="lab">Theme 01</span><span style="font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:#57534B;border:1px solid #D0CDC5;border-radius:3px;padding:1px 5px">FREE · DEFAULT</span></div>
+      <h1 style="margin:18px 0 0;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:120px;line-height:.9;letter-spacing:-0.04em">Paper</h1>
+      <p style="margin:28px 0 0;max-width:520px;font-size:17px;line-height:1.55;color:#3D3932">A printed questionnaire handed across a counter. Serif questions, ruled answer lines, italic letters in the margin and a single green tick. It's quiet enough for a client intake and warm enough for an RSVP, which makes it the theme every new form starts in.</p>
+      <p style="margin:16px 0 0;max-width:520px;font-size:14px;color:#57534B">Works for: wholesale and client enquiries, applications, RSVPs, research screeners.</p>
+    </div>
+    <div style="padding-top:8px">
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">
+        <sc-for list="{{ colors }}" as="c" hint-placeholder-count="6">
+          <div><div style="{{ c.sw }}"></div><div style="font-size:11.5px;margin-top:6px">{{ c.name }}</div><div style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#6F6A60">{{ c.hex }}</div></div>
+        </sc-for>
+      </div>
+      <div style="margin-top:22px">
+        <div class="row"><span>Titles</span><span style="font-family:Newsreader,serif;font-size:17px">Newsreader Regular, italic for letters</span></div>
+        <div class="row"><span>Text</span><span>Geist Regular / Medium</span></div>
+        <div class="row"><span>Fields</span><span>Underline, 1px ink</span></div>
+        <div class="row"><span>Choices</span><span>Ruled list, no boxes; tick square when chosen</span></div>
+        <div class="row"><span>Corners</span><span>Sharp · 2px</span></div>
+        <div class="row"><span>Background</span><span>Flat colour</span></div>
+        <div class="row" style="border-bottom:1px solid #E5E3DD"><span>Media</span><span>Above the question, full width</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:40px;margin-top:72px;align-items:flex-start">
+    <figure style="margin:0">
+      <div class="p-frame" style="width:880px;height:560px;display:flex;flex-direction:column">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:22px 36px;border-bottom:1px solid rgba(28,27,25,.14)">
+          <span style="font-family:Newsreader,serif;font-style:italic;font-size:16px">Studio Marlowe</span>
+          <span class="p-sc">Wholesale enquiry</span>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;justify-content:center;width:540px;margin:0 auto">
+          <span class="p-sc">Question 3 of 7</span>
+          <h2 class="p-q" style="font-size:36px;margin-top:14px">Which lines would you like to stock?</h2>
+          <p style="margin:10px 0 0;font-size:15px;color:#5E5A52">Choose any. Minimums apply per line.</p>
+          <div style="margin-top:24px" role="group" aria-label="Lines">
+            <button class="p-opt p-on" aria-pressed="true"><span class="p-let">a.</span>Speckled tableware<span class="p-box"></span></button>
+            <button class="p-opt" aria-pressed="false"><span class="p-let">b.</span>Ash-glaze bowls<span class="p-box"></span></button>
+            <button class="p-opt p-on" aria-pressed="true"><span class="p-let">c.</span>Bud vases<span class="p-box"></span></button>
+          </div>
+          <div style="display:flex;align-items:center;gap:16px;margin-top:28px"><button class="p-btn">Continue</button><span style="font-size:13px;color:#5E5A52">or press Enter</span></div>
+        </div>
+        <div style="height:1px;background:rgba(28,27,25,.14)"><div style="width:37%;height:1px;background:#1C1B19"></div></div>
+        <div style="display:flex;justify-content:space-between;padding:12px 36px;font-size:12px;color:#5E5A52"><span>Made with Formline</span><span style="font-family:Newsreader,serif;font-style:italic">3 / 7</span></div>
+      </div>
+      <figcaption class="cap">Desktop · conversational · multiple choice, two chosen</figcaption>
+    </figure>
+
+    <figure style="margin:0">
+      <div class="p-frame" style="width:300px;height:560px;border-radius:24px;display:flex;flex-direction:column">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:18px 20px 14px;border-bottom:1px solid rgba(28,27,25,.14)"><span style="font-family:Newsreader,serif;font-style:italic;font-size:14px">Studio Marlowe</span><span style="font-family:Newsreader,serif;font-style:italic;font-size:13px;color:#5E5A52">4 / 7</span></div>
+        <div style="padding:30px 20px 0;flex:1">
+          <span class="p-sc" style="font-size:10px">Question 4 of 7</span>
+          <label for="pm-shop"><h2 class="p-q" style="font-size:25px;margin-top:10px">What's the name of your shop?</h2></label>
+          <input id="pm-shop" class="p-in" value="Hearth &amp; Hand" style="margin-top:22px;font-size:21px;border-bottom:1.5px solid #1E5B47">
+          <p style="margin:10px 0 0;font-size:12.5px;color:#5E5A52">As it appears on invoices.</p>
+        </div>
+        <div style="padding:14px 16px 20px;border-top:1px solid rgba(28,27,25,.14)"><button class="p-btn" style="width:100%;justify-content:center;height:50px">Continue</button></div>
+      </div>
+      <figcaption class="cap">Mobile · short text, focused</figcaption>
+    </figure>
+  </div>
+
+  <div style="display:flex;gap:40px;margin-top:48px;align-items:flex-start">
+    <figure style="margin:0">
+      <div class="p-frame" style="width:600px;height:380px;display:flex;flex-direction:column">
+        <div aria-hidden="true" style="height:130px;background:repeating-linear-gradient(90deg,#E9E2D3 0 18px,#E2DACA 18px 19px);display:flex;align-items:flex-end;padding:10px 14px"><span style="font-family:'Geist Mono',monospace;font-size:10px;color:#5E5A52;background:rgba(247,243,234,.9);padding:2px 6px">IMAGE · shelf-of-bowls.jpg · above</span></div>
+        <div style="padding:28px 40px;flex:1;display:flex;flex-direction:column;justify-content:center">
+          <span class="p-sc">Trade only · replies in 2 working days</span>
+          <h2 class="p-q" style="font-size:44px;margin-top:10px;letter-spacing:-0.025em">Stock Studio Marlowe</h2>
+          <div style="margin-top:20px"><button class="p-btn">Begin enquiry</button></div>
+        </div>
+      </div>
+      <figcaption class="cap">Welcome · media above</figcaption>
+    </figure>
+    <figure style="margin:0">
+      <div class="p-frame" style="width:580px;height:380px;display:flex;flex-direction:column;justify-content:center;padding:0 56px">
+        <span aria-hidden="true" style="font-family:Newsreader,serif;font-size:40px;color:#1E5B47;line-height:1">✓</span>
+        <h2 class="p-q" style="font-size:40px;margin-top:14px;font-style:italic">Thank you, Lena.</h2>
+        <p style="margin:12px 0 0;font-size:15px;line-height:1.55;color:#5E5A52;max-width:420px">We've got your enquiry for Hearth &amp; Hand. A price list and minimums will reach lena@hearthandhand.co within two working days.</p>
+        <div style="margin-top:24px;padding-top:14px;border-top:1px solid rgba(28,27,25,.14);font-size:12px;color:#5E5A52">Made with Formline</div>
+      </div>
+      <figcaption class="cap">Ending</figcaption>
+    </figure>
+  </div>
+
+  <div style="margin-top:48px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding:32px;background:#F7F3EA;border:1px solid rgba(28,27,25,.12)">
+    <div><div class="lab" style="margin-bottom:14px">Field · rest</div><div style="border-bottom:1px solid #1C1B19;font-family:Newsreader,serif;font-size:20px;color:#6F6A60;padding:6px 0">Type your answer</div></div>
+    <div><div class="lab" style="margin-bottom:14px">Field · focus</div><div style="border-bottom:1.5px solid #1E5B47;font-family:Newsreader,serif;font-size:20px;padding:6px 0">Hearth &amp; Hand<span style="display:inline-block;width:1.5px;height:20px;background:#1C1B19;vertical-align:-3px;margin-left:1px"></span></div></div>
+    <div><div class="lab" style="margin-bottom:14px">Field · error</div><div style="border-bottom:1.5px solid #A3261B;font-family:Newsreader,serif;font-size:20px;padding:6px 0">lena@hearth</div><div style="font-size:13px;color:#A3261B;margin-top:8px">Add the end of the address, e.g. .co</div></div>
+    <div><div class="lab" style="margin-bottom:14px">Rating · scale</div><div style="display:flex;gap:0;border:1px solid #1C1B19"><sc-for list="{{ scale }}" as="s" hint-placeholder-count="5"><span style="{{ s.style }}">{{ s.v }}</span></sc-for></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const colors = [['Ground', '#F7F3EA'], ['Text', '#1C1B19'], ['Muted', '#5E5A52'], ['Accent', '#1E5B47'], ['On accent', '#FFFFFF'], ['Surface', '#FFFDF8']]
+      .map(c => ({ name: c[0], hex: c[1], sw: 'height:56px;background:' + c[1] + ';border:1px solid rgba(28,27,25,.14)' }));
+    const scale = [1, 2, 3, 4, 5].map(v => ({
+      v: String(v),
+      style: 'flex:1;height:44px;display:grid;place-items:center;font-family:Newsreader,serif;font-size:18px;' + (v < 5 ? 'border-right:1px solid #1C1B19;' : '') + (v === 4 ? 'background:#1E5B47;color:#fff' : '')
+    }));
+    return { colors, scale };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+import { QUEUES, getBoss, type ResponseJob, type WebhookJob } from "@formline/jobs";
+import { closeScheduledForms, purgeDeleted } from "./handlers/maintenance";
+import { notifyOwner } from "./handlers/notify-owner";
+import { respondentConfirmation } from "./handlers/respondent-confirmation";
+import { deliverWebhook } from "./handlers/webhook-deliver";
+
+/**
+ * The worker: consumes the pg-boss queues kept in Postgres. Runs next to the web app
+ * (same code base, second process), as in the spec's architecture.
+ */
+/** Logs a failed job before pg-boss records it for retry, so failures are never silent. */
+function logged<T>(queue: string, handler: (jobs: T) => Promise<void>) {
+  return async (jobs: T) => {
+    try {
+      await handler(jobs);
+    } catch (error) {
+      console.error(`[${queue}] job failed`, error);
+      throw error;
+    }
+  };
+}
+
+async function main() {
+  const boss = await getBoss();
+
+  await boss.work<ResponseJob>(QUEUES.notifyOwner, logged(QUEUES.notifyOwner, async (jobs) => {
+    for (const job of jobs) await notifyOwner(job.data.responseId);
+  }));
+  await boss.work<ResponseJob>(QUEUES.respondentConfirmation, logged(QUEUES.respondentConfirmation, async (jobs) => {
+    for (const job of jobs) await respondentConfirmation(job.data.responseId);
+  }));
+  await boss.work<WebhookJob>(QUEUES.webhookDeliver, { batchSize: 5 }, logged(QUEUES.webhookDeliver, async (jobs) => {
+    await Promise.all(jobs.map((job) => deliverWebhook(job.data.deliveryId)));
+  }));
+  await boss.work(QUEUES.closeScheduledForms, logged(QUEUES.closeScheduledForms, async () => {
+    const closed = await closeScheduledForms();
+    if (closed > 0) console.info(`[close-scheduled-forms] closed ${closed} form(s)`);
+  }));
+  await boss.work(QUEUES.purgeDeleted, logged(QUEUES.purgeDeleted, async () => {
+    const purged = await purgeDeleted();
+    if (purged > 0) console.info(`[purge-deleted] deleted ${purged} form(s)`);
+  }));
+
+  await boss.schedule(QUEUES.closeScheduledForms, "*/5 * * * *");
+  await boss.schedule(QUEUES.purgeDeleted, "30 3 * * *");
+
+  console.info("Formline worker started.");
+
+  const shutdown = async (signal: string) => {
+    console.info(`${signal} received, finishing current jobs…`);
+    await boss.stop({ graceful: true, timeout: 20_000 });
+    process.exit(0);
+  };
+  process.on("SIGTERM", () => void shutdown("SIGTERM"));
+  process.on("SIGINT", () => void shutdown("SIGINT"));
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

@@ -1,0 +1,91 @@
+/* Formline — app design tokens (Tailwind CSS v4)
+   Source: Formline design canvas, "Foundations & components".
+   App chrome only. Form themes live in themes.json and never use these. */
+
+@theme inline {
+  /* Neutrals */
+  --color-paper: #FAF9F6;        /* page ground */
+  --color-panel: #F6F5F2;        /* toolbars, side panels, dialogs */
+  --color-surface: #FFFFFF;      /* inputs, menus, popovers */
+  --color-sunken: #EDEBE6;       /* editor canvas well, segmented track, chips */
+  --color-hover: #F1F0EC;        /* row + menu hover */
+  --color-rule: #E5E3DD;         /* hairlines */
+  --color-rule-strong: #DEDBD4;  /* popover borders, section rules */
+  --color-field-line: #DAD7D0;   /* input borders */
+  --color-control-line: #D0CDC5; /* button borders */
+
+  /* Ink */
+  --color-ink: #1C1B19;
+  --color-ink-hover: #34322E;
+  --color-ink-2: #57534B;
+  --color-ink-3: #6F6A60;
+  --color-ink-disabled: #B9B2A5;
+
+  /* Accent: selected, live, primary publish, focus */
+  --color-green: #1E5B47;
+  --color-green-hover: #174A3A;
+  --color-green-tint: #E3EDE7;
+
+  /* Status */
+  --color-pending: #C7851A;      /* unpublished-changes dot only */
+  --color-warning: #8A5A00;
+  --color-warning-tint: #F6EBD3;
+  --color-error: #A3261B;
+  --color-error-tint: #F8E3DE;
+  --color-error-line: #E5C3BC;
+
+  /* Type */
+  --font-serif: var(--font-newsreader), Georgia, serif;
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --text-page: 44px;
+  --text-page--line-height: 1.05;
+  --text-page--letter-spacing: -0.02em;
+  --text-dialog: 32px;
+  --text-dialog--line-height: 1.15;
+  --text-section: 26px;
+  --text-section--line-height: 1.15;
+  --text-title: 15px;
+  --text-body: 14px;
+  --text-body--line-height: 1.45;
+  --text-ui: 13px;
+  --text-caption: 12.5px;
+  --text-label: 11px;
+
+  /* Radius */
+  --radius-control: 6px;
+  --radius-menu: 9px;
+  --radius-card: 10px;
+  --radius-modal: 14px;
+
+  /* Elevation (floating things only) */
+  --shadow-float: 0 12px 32px -12px rgba(40, 32, 20, 0.28);
+  --shadow-dialog: 0 30px 80px -30px rgba(20, 16, 10, 0.55);
+  --shadow-segment: 0 1px 2px rgba(40, 32, 20, 0.12);
+  --color-scrim: rgba(36, 32, 26, 0.42);
+
+  /* Layout */
+  --spacing: 4px;
+  --container-forms: 1120px;
+  --container-settings: 1040px;
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+@layer components {
+  .input-focus:focus { outline: none; border-color: var(--color-green); box-shadow: 0 0 0 3px rgba(30, 91, 71, 0.15); }
+}
+
+/* Motion */
+:root {
+  --ease-out-soft: cubic-bezier(.2, .7, .2, 1);
+  --dur-menu: 120ms;
+  --dur-dialog: 180ms;
+  --dur-question: 380ms;
+  --auto-advance: 400ms;
+}

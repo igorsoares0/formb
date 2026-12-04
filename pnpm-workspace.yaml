@@ -1,0 +1,16 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Packages allowed to run install scripts (pnpm 10 blocks them by default).
+onlyBuiltDependencies:
+  - "@prisma/client"
+  - "@prisma/engines"
+  - prisma
+  - esbuild
+  - sharp
+  - unrs-resolver
+
+# Keep the package store in the Linux home. A global pnpm config inherited from Windows
+# points at a C:\ path, which pnpm on WSL would otherwise create inside the repository.
+storeDir: ~/.local/share/pnpm/store

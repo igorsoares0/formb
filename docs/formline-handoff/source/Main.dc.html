@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Formline — Forms</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Fraunces:opsz,wght@9..144,500&amp;family=Bricolage+Grotesque:wght@600&amp;family=Space+Grotesk:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF9F6;color:#1C1B19;font-family:Geist,ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#1E5B47}a:hover{color:#123D30}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #1E5B47;outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:6px;border:1px solid #D0CDC5;background:#FFFFFF;font-weight:500;font-size:13px;white-space:nowrap}
+.btn:hover{background:#F2F1EC}
+.btn-ink{background:#1C1B19;border-color:#1C1B19;color:#FFFFFF}.btn-ink:hover{background:#34322E}
+.icon-btn{width:32px;height:32px;display:inline-grid;place-items:center;border-radius:6px;border:0;background:transparent;color:#57534B}
+.icon-btn:hover{background:#ECEAE5;color:#1C1B19}
+.kbd{font-family:"Geist Mono",ui-monospace,monospace;font-size:11px;line-height:16px;padding:0 5px;border:1px solid #DAD7D0;border-radius:4px;color:#57534B;background:#FFFFFF}
+.tab{border:0;background:none;padding:10px 0;font-size:13px;color:#57534B;border-bottom:1.5px solid transparent}
+.tab:hover{color:#1C1B19}
+.formrow{display:grid;grid-template-columns:40px minmax(0,1fr) 128px 96px 120px 76px;gap:20px;align-items:center;padding:14px 12px;border-bottom:1px solid #E5E3DD;position:relative}
+.formrow:hover{background:#F1F0EC}
+.menuitem{display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 10px;border:0;background:none;border-radius:5px;font-size:13px;text-align:left}
+.menuitem:hover{background:#F2F1EC}
+@media (max-width:760px){.formrow{grid-template-columns:40px minmax(0,1fr) 76px}.hide-sm{display:none}}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#FAF9F6">
+  <header style="display:flex;align-items:center;gap:16px;height:56px;padding:0 24px;border-bottom:1px solid #E5E3DD;flex-wrap:wrap">
+    <a href="#" style="display:flex;align-items:center;gap:9px;text-decoration:none;color:#1C1B19" aria-label="Formline home">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h7M3 15h14" stroke="#1C1B19" stroke-width="1.6" stroke-linecap="round" fill="none"></path><circle cx="14.5" cy="10" r="2.2" fill="#1E5B47"></circle></svg>
+      <span style="font-family:Newsreader,Georgia,serif;font-size:21px;font-weight:500;letter-spacing:-0.015em">Formline</span>
+    </a>
+    <span style="color:#D0CDC5;font-size:18px" aria-hidden="true">/</span>
+    <button style="display:flex;align-items:center;gap:8px;border:0;background:none;padding:6px 8px;border-radius:6px;font-weight:500">
+      Studio Marlowe
+      <span style="font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:#1E5B47">PRO</span>
+      <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg>
+    </button>
+    <nav style="display:flex;gap:22px;margin-left:12px" aria-label="Main">
+      <a href="#" style="color:#1C1B19;text-decoration:none;font-weight:500;padding:17px 0 16px;border-bottom:1.5px solid #1C1B19">Forms</a>
+      <a href="#" style="color:#57534B;text-decoration:none;padding:17px 0 16px">Settings</a>
+    </nav>
+    <div style="flex:1"></div>
+    <button class="icon-btn" aria-label="Help"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.4" fill="none"></circle><path d="M6.3 6.3a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1M8 11.2v.1" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linecap="round"></path></svg></button>
+    <button aria-label="Account: Marina Okafor" style="width:30px;height:30px;border-radius:50%;border:0;background:#D9CFBE;font-size:12px;font-weight:600;color:#3B352C">MO</button>
+  </header>
+
+  <main style="max-width:1120px;margin:0 auto;padding:56px 32px 80px">
+    <div style="display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap">
+      <div style="flex:1 1 320px">
+        <h1 style="margin:0;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:44px;line-height:1.05;letter-spacing:-0.02em">Forms</h1>
+        <p style="margin:10px 0 0;color:#57534B">7 forms · 1,462 responses so far. Every plan collects unlimited responses.</p>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <label style="position:relative;display:block">
+          <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search forms</span>
+          <svg style="position:absolute;left:10px;top:10px" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="#6F6A60" stroke-width="1.5" fill="none"></circle><path d="M10.5 10.5L14 14" stroke="#6F6A60" stroke-width="1.5"></path></svg>
+          <input placeholder="Search forms" style="height:34px;width:220px;border:1px solid #DAD7D0;border-radius:6px;background:#FFFFFF;padding:0 34px 0 31px">
+          <span class="kbd" style="position:absolute;right:8px;top:8px">/</span>
+        </label>
+        <button class="btn">Last edited
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg>
+        </button>
+        <a href="CreateForm.dc.html" class="btn btn-ink" style="text-decoration:none;color:#FFFFFF">
+          <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.6"></path></svg>
+          New form
+        </a>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:24px;margin-top:36px;border-bottom:1px solid #E5E3DD" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" style="color:#1C1B19;font-weight:500;border-bottom-color:#1C1B19">All <span style="color:#6F6A60;font-weight:400">7</span></button>
+      <button class="tab" role="tab">Published <span style="color:#6F6A60">4</span></button>
+      <button class="tab" role="tab">Drafts <span style="color:#6F6A60">2</span></button>
+      <button class="tab" role="tab">Closed <span style="color:#6F6A60">1</span></button>
+    </div>
+
+    <div class="formrow" style="padding-top:12px;padding-bottom:8px;font-size:11.5px;color:#6F6A60;letter-spacing:.02em;border-bottom:1px solid #E5E3DD;background:none">
+      <span></span><span>Form</span><span class="hide-sm">Status</span><span class="hide-sm" style="text-align:right">Responses</span><span class="hide-sm">Last response</span><span></span>
+    </div>
+
+    <sc-for list="{{ forms }}" as="f" hint-placeholder-count="7">
+      <div class="formrow" style="{{ f.rowStyle }}">
+        <div aria-hidden="true" style="{{ f.thumb }}">
+          <span style="{{ f.thumbType }}">Aa</span>
+          <span style="{{ f.thumbLine }}"></span>
+        </div>
+        <div style="min-width:0">
+          <a href="Editor.dc.html" style="display:block;color:#1C1B19;text-decoration:none;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ f.title }}</a>
+          <div style="margin-top:3px;font-size:12.5px;color:#6F6A60;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="font-family:'Geist Mono',monospace;font-size:11.5px">{{ f.slug }}</span> · {{ f.edited }}</div>
+        </div>
+        <div class="hide-sm" style="display:flex;align-items:center;gap:8px;font-size:13px">
+          <span aria-hidden="true" style="{{ f.dot }}"></span>{{ f.status }}
+        </div>
+        <div class="hide-sm" style="text-align:right">
+          <div style="font-family:'Geist Mono',monospace;font-size:15px;font-variant-numeric:tabular-nums">{{ f.responses }}</div>
+          <div style="font-size:11.5px;color:#1E5B47;height:16px">{{ f.fresh }}</div>
+        </div>
+        <div class="hide-sm" style="font-size:13px;color:#57534B">{{ f.last }}</div>
+        <div style="display:flex;justify-content:flex-end;gap:2px">
+          <a href="Responses.dc.html" class="icon-btn" aria-label="Open responses"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v9h-11zM2.5 7h11M6.5 7v5.5" stroke="currentColor" stroke-width="1.3" fill="none"></path></svg></a>
+          <button class="icon-btn" aria-label="More actions" style="{{ f.moreStyle }}"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.2" fill="currentColor"></circle><circle cx="8" cy="8" r="1.2" fill="currentColor"></circle><circle cx="12.5" cy="8" r="1.2" fill="currentColor"></circle></svg></button>
+        </div>
+        <sc-if value="{{ f.menu }}" hint-placeholder-val="{{ false }}">
+          <div role="menu" style="position:absolute;right:12px;top:52px;z-index:5;width:220px;padding:5px;background:#FFFFFF;border:1px solid #DEDBD4;border-radius:9px;box-shadow:0 12px 32px -12px rgba(40,32,20,.28)">
+            <button class="menuitem" role="menuitem">Open responses <span style="flex:1"></span><span class="kbd">R</span></button>
+            <button class="menuitem" role="menuitem">Copy public link</button>
+            <button class="menuitem" role="menuitem">Rename</button>
+            <button class="menuitem" role="menuitem">Duplicate <span style="flex:1"></span><span class="kbd">⌘D</span></button>
+            <div style="height:1px;background:#EAE8E3;margin:5px 4px"></div>
+            <button class="menuitem" role="menuitem" style="color:#A3261B">Move to trash</button>
+          </div>
+        </sc-if>
+      </div>
+    </sc-for>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;font-size:13px;color:#6F6A60;flex-wrap:wrap;gap:8px">
+      <a href="#" style="color:#57534B;display:flex;align-items:center;gap:8px">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" stroke="currentColor" stroke-width="1.3" fill="none"></path></svg>
+        Trash · 2 forms</a>
+      <span>Forms in the trash are kept for 30 days.</span>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"showMenu":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const showMenu = this.props.showMenu ?? true;
+    const T = {
+      kiln: { bg: '#EFE4D6', fg: '#2A211B', ac: '#A8461F', font: "Fraunces,Georgia,serif" },
+      studio: { bg: '#FFFFFF', fg: '#111111', ac: '#111111', font: "Geist,sans-serif" },
+      paper: { bg: '#F7F3EA', fg: '#1C1B19', ac: '#1E5B47', font: "Newsreader,Georgia,serif" },
+      nocturne: { bg: '#16181D', fg: '#F1EBDD', ac: '#E8C27A', font: "Newsreader,Georgia,serif" },
+      riso: { bg: '#F7D9D3', fg: '#2B3FD6', ac: '#2B3FD6', font: "'Bricolage Grotesque',sans-serif" },
+      fern: { bg: '#DCE5D3', fg: '#22351F', ac: '#2F4A2A', font: "Fraunces,Georgia,serif" },
+      glacier: { bg: '#E6EDF2', fg: '#14263D', ac: '#1D4E89', font: "'Space Grotesk',sans-serif" }
+    };
+    const dots = {
+      Published: 'width:7px;height:7px;border-radius:50%;background:#1E5B47',
+      Draft: 'width:7px;height:7px;border-radius:50%;border:1.5px solid #8A847A',
+      Closed: 'width:7px;height:7px;background:#8A847A'
+    };
+    const rows = [
+      ['Weekend wheel-throwing workshop', 'formline.to/wheel-weekend', 'Edited 2 h ago', 'Published', '142', '9 new', '6 min ago', 'kiln'],
+      ['Client onboarding questionnaire', 'formline.to/marlowe-onboarding', 'Edited Nov 28 by Theo', 'Published', '38', '', 'Yesterday', 'studio'],
+      ['Spring collection feedback', 'formline.to/spring-feedback', 'Edited Nov 12', 'Published', '1,061', '24 new', '1 min ago', 'nocturne'],
+      ['Wholesale enquiry', 'formline.to/marlowe-wholesale', 'Edited Oct 30', 'Published', '21', '', '3 days ago', 'paper'],
+      ['Newsletter: what should we write about?', 'Not published yet', 'Edited 20 min ago', 'Draft', '—', '', '—', 'riso'],
+      ['Glaze-testing class — interest list', 'Not published yet', 'Edited Nov 25', 'Draft', '—', '', '—', 'glacier'],
+      ['Kiln-share waitlist', 'formline.to/kiln-share', 'Limit of 200 reached', 'Closed', '200', '', 'Nov 30', 'fern']
+    ];
+    const forms = rows.map((r, i) => {
+      const t = T[r[7]];
+      const menu = showMenu && i === 1;
+      return {
+        title: r[0], slug: r[1], edited: r[2], status: r[3], responses: r[4], fresh: r[5], last: r[6],
+        dot: dots[r[3]],
+        menu,
+        rowStyle: menu ? 'background:#F1F0EC' : '',
+        moreStyle: menu ? 'background:#E6E4DE;color:#1C1B19' : '',
+        thumb: 'width:40px;height:48px;border-radius:4px;border:1px solid rgba(0,0,0,.08);display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 7px;background:' + t.bg,
+        thumbType: 'font-family:' + t.font + ';font-size:15px;line-height:1;color:' + t.fg,
+        thumbLine: 'display:block;height:2px;width:20px;border-radius:1px;background:' + t.ac
+      };
+    });
+    return { forms };
+  }
+}
+</script>
+</body>
+</html>

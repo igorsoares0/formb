@@ -1,0 +1,165 @@
+"use client";
+
+import { FONTS, GALLERY_THEMES, getThemePreset, isThemeCustomized, themeToCssVars, type ThemePreset } from "@formline/form-core";
+import { Segmented } from "@/components/ui/segmented";
+import { Select } from "@/components/ui/select";
+import { useEditor } from "./context";
+import { FieldRow, ProBadge, Section, inputClass } from "./panel-ui";
+import { UploadButton } from "./upload-button";
+
+function ThemeCard({ preset, selected, locked, onPick }: { preset: ThemePreset; selected: boolean; locked: boolean; onPick: () => void }) {
+  const vars = themeToCssVars(preset);
+  return (
+    <button type="button" onClick={onPick} aria-pressed={selected} className="flex flex-col gap-1.5 text-left" aria-label={`${preset.id} theme${locked ? " (Pro)" : ""}`}>
+      <span
+        className={`flex h-[108px] w-full flex-col justify-between rounded-[7px] p-3 ${selected ? "outline-2 outline-offset-2 outline-green" : "outline-1 outline-rule"}`}
+        style={{ background: vars["--fl-bg"], color: vars["--fl-text"], outlineStyle: "solid" }}
+      >
+        <span style={{ fontFamily: vars["--fl-font-display"], fontSize: 22, lineHeight: 1 }}>Aa</span>
+        <span className="flex flex-col gap-1">
+          <span className="h-2 w-3/4" style={{ background: `color-mix(in srgb, ${vars["--fl-accent"]} 25%, transparent)`, borderRadius: preset.radius }} />
+          <span className="h-2 w-1/2" style={{ background: vars["--fl-accent"], borderRadius: preset.radius }} />
+        </span>
+      </span>
+      <span className="flex items-center justify-between text-caption">
+        <span className="capitalize">{preset.id}</span>
+        {locked ? <ProBadge /> : <span className="font-mono text-[10.5px] text-ink-3">{preset.tier === "free" ? "FREE" : ""}</span>}
+      </span>
+    </button>
+  );
+}
+
+const COLOR_FIELDS = [
+  ["background", "Background"],
+  ["text", "Text"],
+  ["secondary", "Secondary"],
+  ["accent", "Accent"],
+  ["accentText", "On accent"],
+  ["surface", "Surface"],
+] as const;
+
+export function ThemePanel({ isPro }: { isPro: boolean }) {
+  const theme = useEditor((s) => s.doc.theme);
+  const doc = useEditor((s) => s.doc);
+  const setThemePreset = useEditor((s) => s.setThemePreset);
+  const updateTheme = useEditor((s) => s.updateTheme);
+  const preset = getThemePreset(theme.id);
+  const customized = isThemeCustomized(doc);
+
+  return (
+    <>
+      <Section title="Theme" action={customized ? <button type="button" className="text-caption text-ink-2 hover:text-ink" onClick={() => setThemePreset(theme.id)}>Reset</button> : undefined}>
+        <div className="grid grid-cols-2 gap-3">
+          {GALLERY_THEMES.map((p) => (
+            <ThemeCard key={p.id} preset={p} selected={theme.id === p.id} locked={p.tier === "pro" && !isPro} onPick={() => setThemePreset(p.id)} />
+          ))}
+        </div>
+        {!isPro && preset?.tier === "pro" ? <p className="rounded-control bg-warning-tint px-2.5 py-2 text-caption text-warning">Pro theme: preview it freely; publishing needs Pro.</p> : null}
+      </Section>
+      <Section title={`Customise ${theme.id}`} action={isPro ? undefined : <ProBadge />}>
+        <fieldset disabled={!isPro} className="flex flex-col gap-3 disabled:opacity-60">
+          <div className="grid grid-cols-3 gap-2">
+            {COLOR_FIELDS.map(([key, label]) => (
+              <FieldRow key={key} label={label}>
+                {(id) => (
+                  <input
+                    id={id}
+                    type="color"
+                    className="h-8 w-full cursor-pointer rounded-control border border-field-line bg-surface p-0.5"
+                    value={/^#[0-9a-f]{6}$/i.test(theme.colors[key]) ? theme.colors[key] : "#000000"}
+                    onChange={(e) => updateTheme((t) => void (t.colors[key] = e.target.value), `color:${key}`)}
+                  />
+                )}
+              </FieldRow>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <FieldRow label="Titles">
+              {(id) => (
+                <Select id={id} value={theme.fonts.display} onChange={(e) => updateTheme((t) => void (t.fonts.display = e.target.value))}>
+                  {FONTS.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.label}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </FieldRow>
+            <FieldRow label="Text">
+              {(id) => (
+                <Select id={id} value={theme.fonts.body} onChange={(e) => updateTheme((t) => void (t.fonts.body = e.target.value))}>
+                  {FONTS.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.label}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </FieldRow>
+          </div>
+          <Segmented
+            label="Field style"
+            value={theme.fieldStyle}
+            onChange={(v) => updateTheme((t) => void (t.fieldStyle = v))}
+            options={[
+              { value: "underline", label: "Underline" },
+              { value: "outline", label: "Outline" },
+              { value: "filled", label: "Filled" },
+            ]}
+          />
+          <Segmented
+            label="Choice style"
+            value={theme.choiceStyle}
+            onChange={(v) => updateTheme((t) => void (t.choiceStyle = v))}
+            options={[
+              { value: "boxed", label: "Boxed" },
+              { value: "ruled", label: "Ruled" },
+              { value: "tinted", label: "Tinted" },
+            ]}
+          />
+          <FieldRow label={`Corners · ${theme.radius}px`}>
+            {(id) => <input id={id} type="range" min={0} max={16} value={theme.radius} onChange={(e) => updateTheme((t) => void (t.radius = Number(e.target.value)), "radius")} className="accent-green" />}
+          </FieldRow>
+          <FieldRow label="Background image">
+            {(id) => (
+              <div className="flex items-start gap-2">
+              <input
+                id={id}
+                className={inputClass}
+                placeholder="https://…"
+                value={theme.background.type === "image" ? (theme.background.image ?? "") : ""}
+                onChange={(e) =>
+                  updateTheme((t) => {
+                    const url = e.target.value.trim();
+                    if (url) t.background = { ...t.background, type: "image", image: url, overlay: t.background.overlay ?? { color: t.colors.background, opacity: 0.6, direction: "even" } };
+                    else t.background = { type: "color" };
+                  }, "bg-image")
+                }
+              />
+              {isPro ? (
+                <UploadButton
+                  accept="image/png,image/jpeg,image/webp,image/avif"
+                  onUploaded={(m) =>
+                    updateTheme((t) => {
+                      t.background = { ...t.background, type: "image", image: m.url, overlay: t.background.overlay ?? { color: t.colors.background, opacity: 0.6, direction: "even" } };
+                    })
+                  }
+                />
+              ) : null}
+              </div>
+            )}
+          </FieldRow>
+          <FieldRow label="Logo">
+            {(id) => (
+              <div className="flex items-start gap-2">
+                <input id={id} className={inputClass} placeholder="https://…" value={theme.logo ?? ""} onChange={(e) => updateTheme((t) => void (t.logo = e.target.value.trim() || undefined), "logo")} />
+                {isPro ? <UploadButton accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onUploaded={(m) => updateTheme((t) => void (t.logo = m.url))} /> : null}
+              </div>
+            )}
+          </FieldRow>
+        </fieldset>
+        {!isPro ? <p className="text-caption text-ink-2">Custom colours, fonts, backgrounds and a logo come with Pro.</p> : null}
+      </Section>
+    </>
+  );
+}

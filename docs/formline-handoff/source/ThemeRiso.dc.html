@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Formline theme — Riso</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF9F6}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit;color:inherit}
+.lab{font-family:"Geist Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6F6A60}
+.cap{font-family:"Geist Mono",monospace;font-size:11.5px;color:#6F6A60;margin-top:10px}
+.r-frame{background-color:#F7D9D3;background-image:radial-gradient(rgba(43,63,214,.09) .9px,transparent 1.1px);background-size:5px 5px;color:#2B3FD6;font-family:Geist,sans-serif;overflow:hidden;position:relative}
+.r-q{margin:0;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;letter-spacing:-0.03em;line-height:1}
+.r-mono{font-family:"Space Mono",monospace}
+.r-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 14px 0 8px;border:2px solid #2B3FD6;border-radius:0;background:#FCEDEA;text-align:left;font-size:17px;font-weight:500;color:#2B3FD6}
+.r-key{width:30px;height:30px;display:grid;place-items:center;background:#2B3FD6;color:#F7D9D3;font-family:"Space Mono",monospace;font-size:13px;font-weight:700;flex:none}
+.r-on{background:#2B3FD6;color:#F7D9D3;box-shadow:4px 4px 0 #FF5A36}
+.r-on .r-key{background:#F7D9D3;color:#2B3FD6}
+.r-btn{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 24px;border:0;border-radius:0;background:#2B3FD6;color:#F7D9D3;font-family:"Bricolage Grotesque",sans-serif;font-size:18px;font-weight:700;box-shadow:4px 4px 0 #FF5A36}
+.r-in{width:100%;border:2px solid #2B3FD6;border-radius:0;background:#FCEDEA;font-size:20px;padding:12px 14px;outline:none;color:#2B3FD6;font-weight:500}
+.seg{display:flex;gap:4px}
+.seg span{flex:1;height:8px;background:rgba(43,63,214,.18)}
+.seg span.f{background:#2B3FD6}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;padding:12px 0;border-top:1px solid #E5E3DD;font-size:13.5px;color:#1C1B19;font-family:Geist,sans-serif}
+.row span:first-child{color:#6F6A60}
+</style>
+</helmet>
+<div style="width:1440px;padding:80px 96px;background:#FAF9F6;color:#1C1B19;font-family:Geist,sans-serif">
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:72px;align-items:start">
+    <div>
+      <div style="display:flex;gap:12px;align-items:center"><span class="lab">Theme 05</span><span style="font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.06em;color:#1E5B47;border:1px solid #1E5B47;border-radius:3px;padding:1px 5px">PRO</span></div>
+      <h1 style="margin:18px 0 0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:124px;line-height:.85;letter-spacing:-0.05em;color:#2B3FD6;text-shadow:5px 4px 0 rgba(255,90,54,.55)">Riso</h1>
+      <p style="margin:28px 0 0;max-width:520px;font-size:17px;line-height:1.55;color:#3D3932">A two-ink risograph zine: blue on pink with fluorescent orange printed slightly off-register. Chunky grotesque, square boxes and hard offset shadows instead of soft ones. It's loud on purpose, and every text pairing still passes AA, because orange is only used where nothing has to be read.</p>
+      <p style="margin:16px 0 0;max-width:520px;font-size:14px;color:#57534B">Works for: newsletters, community sign-ups, event RSVPs, playful quizzes.</p>
+    </div>
+    <div style="padding-top:8px">
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px">
+        <sc-for list="{{ colors }}" as="c" hint-placeholder-count="6">
+          <div><div style="{{ c.sw }}"></div><div style="font-size:11.5px;margin-top:6px">{{ c.name }}</div><div style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#6F6A60">{{ c.hex }}</div></div>
+        </sc-for>
+      </div>
+      <div style="margin-top:22px">
+        <div class="row"><span>Titles</span><span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;letter-spacing:-0.02em">Bricolage Grotesque Bold</span></div>
+        <div class="row"><span>Text · keys</span><span>Geist Medium · <span style="font-family:'Space Mono',monospace">Space Mono</span></span></div>
+        <div class="row"><span>Fields</span><span>Outline, 2px blue, on a lighter pink</span></div>
+        <div class="row"><span>Choices</span><span>Boxed; chosen = solid blue + 4px orange offset</span></div>
+        <div class="row"><span>Corners</span><span>Square · 0px</span></div>
+        <div class="row"><span>Background</span><span>Colour with a printed dot grain</span></div>
+        <div class="row" style="border-bottom:1px solid #E5E3DD"><span>Media</span><span>Left, edge to edge</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:40px;margin-top:72px;align-items:flex-start">
+    <figure style="margin:0">
+      <div class="r-frame" style="width:880px;height:560px;display:flex">
+        <div role="img" aria-label="Riso print placeholder: overlapping blue and orange shapes" style="flex:0 0 330px;position:relative;background:#F3CFC7;overflow:hidden">
+          <span style="position:absolute;width:250px;height:250px;border-radius:50%;background:#2B3FD6;left:-40px;top:70px;mix-blend-mode:multiply;opacity:.9"></span>
+          <span style="position:absolute;width:210px;height:210px;border-radius:50%;background:#FF5A36;left:90px;top:200px;mix-blend-mode:multiply;opacity:.85"></span>
+          <span style="position:absolute;width:120px;height:300px;background:#FF5A36;right:-20px;top:-40px;transform:rotate(18deg);mix-blend-mode:multiply;opacity:.7"></span>
+          <span style="position:absolute;left:12px;bottom:12px;font-family:'Geist Mono',monospace;font-size:10px;color:#2B3FD6;background:rgba(247,217,211,.9);padding:2px 6px">IMAGE · zine-cover.png · left</span>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;padding:34px 48px 30px 48px;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="r-mono" style="font-size:12px;font-weight:700">THE KILN LETTER</span><span class="r-mono" style="font-size:12px">03/06</span></div>
+          <div class="seg" style="margin-top:12px" aria-hidden="true"><span class="f"></span><span class="f"></span><span class="f"></span><span></span><span></span><span></span></div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+            <h2 class="r-q" style="font-size:46px">What should we write about?</h2>
+            <p style="margin:12px 0 0;font-size:16px;font-weight:500;color:#3A3F99">Pick up to three. We'll plan the spring issues around the top picks.</p>
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:24px" role="group" aria-label="Topics">
+              <button class="r-opt r-on" aria-pressed="true"><span class="r-key">A</span>Glaze recipes</button>
+              <button class="r-opt" aria-pressed="false"><span class="r-key">B</span>Studio visits</button>
+              <button class="r-opt r-on" aria-pressed="true"><span class="r-key">C</span>Firing failures</button>
+              <button class="r-opt" aria-pressed="false"><span class="r-key">D</span>Tool reviews</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:18px"><button class="r-btn">Next →</button><span class="r-mono" style="font-size:12px;color:#3A3F99">2 of 3 picked</span></div>
+        </div>
+      </div>
+      <figcaption class="cap">Desktop · conversational · multiple choice, max 3</figcaption>
+    </figure>
+
+    <figure style="margin:0">
+      <div class="r-frame" style="width:300px;height:560px;border-radius:24px;display:flex;flex-direction:column">
+        <div style="padding:20px 20px 0">
+          <div style="display:flex;justify-content:space-between"><span class="r-mono" style="font-size:11px;font-weight:700">THE KILN LETTER</span><span class="r-mono" style="font-size:11px">05/06</span></div>
+          <div class="seg" style="margin-top:10px" aria-hidden="true"><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span class="f"></span><span></span></div>
+        </div>
+        <div style="padding:34px 20px 0;flex:1">
+          <label for="rm-mail"><h2 class="r-q" style="font-size:32px">Where do we post it?</h2></label>
+          <input id="rm-mail" class="r-in" value="sam@riverhouse" aria-invalid="true" aria-describedby="rm-err" style="margin-top:22px;font-size:17px;border-color:#B4231A;box-shadow:4px 4px 0 #FF5A36">
+          <div id="rm-err" style="margin-top:12px;padding:8px 10px;background:#B4231A;color:#FCEDEA;font-size:13px;font-weight:500">Almost. Add the end, like .com</div>
+        </div>
+        <div style="padding:14px 16px 22px"><button class="r-btn" style="width:100%;justify-content:center;height:54px">Next →</button></div>
+      </div>
+      <figcaption class="cap">Mobile · email, validation error</figcaption>
+    </figure>
+  </div>
+
+  <div style="display:flex;gap:40px;margin-top:48px;align-items:flex-start">
+    <figure style="margin:0">
+      <div class="r-frame" style="width:600px;height:380px;display:flex;flex-direction:column;justify-content:center;padding:0 48px">
+        <span aria-hidden="true" style="position:absolute;width:180px;height:180px;border-radius:50%;background:#FF5A36;opacity:.8;mix-blend-mode:multiply;right:-30px;top:-40px"></span>
+        <span class="r-mono" style="font-size:12px;font-weight:700;position:relative">MONTHLY · FREE · NO SPAM</span>
+        <h2 class="r-q" style="font-size:72px;margin-top:12px;position:relative;text-shadow:4px 3px 0 rgba(255,90,54,.5)">The Kiln Letter</h2>
+        <p style="margin:14px 0 0;font-size:16px;font-weight:500;color:#3A3F99;max-width:400px;position:relative">News from the studio, once a month. Help us choose what goes in.</p>
+        <div style="margin-top:22px;position:relative"><button class="r-btn">Let's go</button></div>
+      </div>
+      <figcaption class="cap">Welcome</figcaption>
+    </figure>
+    <figure style="margin:0">
+      <div class="r-frame" style="width:580px;height:380px;display:flex;flex-direction:column;justify-content:center;padding:0 48px;background-color:#2B3FD6;background-image:radial-gradient(rgba(247,217,211,.12) .9px,transparent 1.1px);color:#F7D9D3">
+        <h2 class="r-q" style="font-size:80px;text-shadow:5px 4px 0 rgba(255,90,54,.7)">You're in.</h2>
+        <p style="margin:16px 0 0;font-size:16px;font-weight:500;max-width:400px">The first issue lands on March 1. It'll be about glaze recipes, since that's what most of you picked.</p>
+        <span class="r-mono" style="margin-top:22px;font-size:11px;opacity:.85">MADE WITH FORMLINE</span>
+      </div>
+      <figcaption class="cap">Ending · the theme inverts for the finish</figcaption>
+    </figure>
+  </div>
+
+  <div style="margin-top:48px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;padding:32px" class="r-frame">
+    <div><div class="r-mono" style="font-size:11px;margin-bottom:14px">FIELD · REST</div><div style="border:2px solid #2B3FD6;background:#FCEDEA;padding:10px 12px;font-size:16px;color:#3A3F99">Type here</div></div>
+    <div><div class="r-mono" style="font-size:11px;margin-bottom:14px">FIELD · FOCUS</div><div style="border:2px solid #2B3FD6;background:#FCEDEA;padding:10px 12px;font-size:16px;font-weight:500;box-shadow:4px 4px 0 #FF5A36">Riverhouse Café</div></div>
+    <div><div class="r-mono" style="font-size:11px;margin-bottom:14px">SCALE · 1–5</div><div style="display:flex;gap:6px"><sc-for list="{{ scale }}" as="s" hint-placeholder-count="5"><span style="{{ s.style }}">{{ s.v }}</span></sc-for></div></div>
+    <div><div class="r-mono" style="font-size:11px;margin-bottom:14px">YES / NO</div><div style="display:flex;gap:8px"><span class="r-opt r-on" style="width:auto;min-height:44px;padding-right:16px"><span class="r-key" style="width:26px;height:26px">Y</span>Yes</span><span class="r-opt" style="width:auto;min-height:44px;padding-right:16px"><span class="r-key" style="width:26px;height:26px">N</span>No</span></div></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const colors = [['Ground', '#F7D9D3'], ['Text', '#2B3FD6'], ['Muted', '#3A3F99'], ['Accent', '#2B3FD6'], ['On accent', '#F7D9D3'], ['Overprint', '#FF5A36']]
+      .map(c => ({ name: c[0], hex: c[1], sw: 'height:56px;background:' + c[1] + ';border:1px solid rgba(28,27,25,.12)' }));
+    const scale = [1, 2, 3, 4, 5].map(v => ({
+      v: String(v),
+      style: 'flex:1;height:44px;display:grid;place-items:center;font-family:"Space Mono",monospace;font-weight:700;font-size:15px;border:2px solid #2B3FD6;' + (v === 5 ? 'background:#2B3FD6;color:#F7D9D3;box-shadow:3px 3px 0 #FF5A36' : 'background:#FCEDEA')
+    }));
+    return { colors, scale };
+  }
+}
+</script>
+</body>
+</html>

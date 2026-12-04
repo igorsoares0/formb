@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Formline — Editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500&amp;family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&amp;family=Bricolage+Grotesque:wght@500;600&amp;family=Space+Grotesk:wght@500&amp;family=DM+Serif+Display&amp;family=Archivo:wght@500;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF9F6;color:#1C1B19;font-family:Geist,ui-sans-serif,system-ui,sans-serif;font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#1E5B47}a:hover{color:#123D30}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #1E5B47;outline-offset:2px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:6px;border:1px solid #D0CDC5;background:#FFFFFF;font-weight:500;font-size:13px;white-space:nowrap}
+.btn:hover{background:#F2F1EC}
+.btn-ink{background:#1C1B19;border-color:#1C1B19;color:#FFFFFF}
+.btn-accent{background:#1E5B47;border-color:#1E5B47;color:#fff}.btn-accent:hover{background:#174A3A}
+.ib{width:30px;height:30px;display:inline-grid;place-items:center;border-radius:6px;border:0;background:transparent;color:#57534B}
+.ib:hover{background:#ECEAE5;color:#1C1B19}
+.kbd{font-family:"Geist Mono",ui-monospace,monospace;font-size:10.5px;line-height:16px;padding:0 5px;border:1px solid #DAD7D0;border-radius:4px;color:#57534B;background:#FFFFFF}
+.lbl{font-size:12px;font-weight:500;color:#3D3932}
+.cap{font-size:11.5px;color:#6F6A60}
+.sect{padding:16px 18px;border-bottom:1px solid #E5E3DD;display:flex;flex-direction:column;gap:10px}
+.field{height:32px;border:1px solid #DAD7D0;border-radius:6px;background:#FFFFFF;padding:0 9px;width:100%;font-size:13px}
+.blk{display:grid;grid-template-columns:14px 22px 26px minmax(0,1fr) auto;gap:6px;align-items:center;height:36px;padding:0 10px 0 4px;border-radius:6px;font-size:13px;border:0;background:none;width:100%;text-align:left}
+.blk:hover{background:#EEECE7}
+.chip{height:22px;border-radius:5px;background:#EDEBE6;display:grid;place-items:center;font-family:"Geist Mono",monospace;font-size:10px;color:#3D3932}
+.tog{width:28px;height:16px;border-radius:8px;position:relative;display:inline-block;flex:none}
+.tok{border:0;background:none;padding:0 1px;font:inherit;font-weight:500;color:#1C1B19;border-bottom:1px dashed #8A847A;border-radius:0}
+.tok:hover{background:#EDEBE6}
+.cmd{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;height:34px;padding:0 8px;border-radius:6px;border:0;background:none;width:100%;text-align:left;font-size:13px}
+.cmd:hover{background:#F2F1EC}
+.tcard{display:flex;flex-direction:column;gap:7px;border:0;background:none;padding:0;text-align:left}
+.k-opt{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border-radius:6px;border:1px solid rgba(168,70,31,.4);background:rgba(255,255,255,.35);font-size:16px;color:#2A211B;text-align:left;width:100%}
+.k-key{width:24px;height:24px;border-radius:4px;border:1px solid rgba(168,70,31,.5);display:grid;place-items:center;font-family:"Geist Mono",monospace;font-size:11px;color:#A8461F;flex:none;background:#F6EEE3}
+</style>
+</helmet>
+<div style="height:100vh;min-height:760px;display:flex;flex-direction:column;background:#FAF9F6;position:relative;overflow:hidden">
+
+  <!-- Toolbar -->
+  <header style="display:flex;align-items:center;gap:10px;height:52px;padding:0 12px 0 10px;border-bottom:1px solid #E5E3DD;flex-wrap:wrap;background:#F6F5F2">
+    <a href="Main.dc.html" class="ib" aria-label="Back to forms"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></a>
+    <div style="display:flex;align-items:baseline;gap:10px;min-width:0">
+      <span style="font-family:Newsreader,Georgia,serif;font-size:18px;white-space:nowrap">Weekend wheel-throwing workshop</span>
+      <span style="display:flex;align-items:center;gap:5px;font-size:12px;color:#6F6A60;white-space:nowrap"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7.5" stroke="#1E5B47" stroke-width="1.8" fill="none"></path></svg>Saved</span>
+    </div>
+    <nav style="display:flex;gap:2px;margin-left:18px" aria-label="Form sections">
+      <a href="#" style="padding:6px 10px;border-radius:6px;background:#EDEBE6;color:#1C1B19;text-decoration:none;font-size:13px;font-weight:500">Edit</a>
+      <a href="EditorPublish.dc.html" style="padding:6px 10px;border-radius:6px;color:#57534B;text-decoration:none;font-size:13px">Share</a>
+      <a href="Responses.dc.html" style="padding:6px 10px;border-radius:6px;color:#57534B;text-decoration:none;font-size:13px">Responses <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#6F6A60">142</span></a>
+    </nav>
+    <div style="flex:1"></div>
+    <div style="display:flex;gap:2px">
+      <button class="ib" aria-label="Undo (⌘Z)"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5L2.5 6.5l3 3M2.5 6.5h7a3.5 3.5 0 0 1 0 7H7" stroke="currentColor" stroke-width="1.4" fill="none"></path></svg></button>
+      <button class="ib" aria-label="Redo (⇧⌘Z)" style="color:#B9B2A5"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 3.5l3 3-3 3M13.5 6.5h-7a3.5 3.5 0 0 0 0 7H9" stroke="currentColor" stroke-width="1.4" fill="none"></path></svg></button>
+    </div>
+    <span style="width:1px;height:20px;background:#DEDBD4"></span>
+    <button class="btn" style="{{ themeBtn }}" aria-pressed="{{ isTheme }}">
+      <span aria-hidden="true" style="width:16px;height:16px;border-radius:4px;background:#EFE4D6;border:1px solid rgba(0,0,0,.12);display:grid;place-items:center"><span style="width:8px;height:2px;background:#A8461F"></span></span>
+      Kiln
+    </button>
+    <div style="display:flex;gap:2px;padding:2px;background:#EDEBE6;border-radius:7px" role="radiogroup" aria-label="Form mode">
+      <button role="radio" aria-checked="true" style="height:28px;padding:0 10px;border:0;border-radius:5px;background:#FFFFFF;box-shadow:0 1px 2px rgba(40,32,20,.12);font-size:12.5px;font-weight:500">Conversational</button>
+      <button role="radio" aria-checked="false" style="height:28px;padding:0 10px;border:0;border-radius:5px;background:none;font-size:12.5px;color:#57534B">Classic</button>
+    </div>
+    <div style="display:flex;gap:2px;padding:2px;background:#EDEBE6;border-radius:7px" role="radiogroup" aria-label="Canvas device">
+      <button role="radio" aria-checked="true" aria-label="Desktop" style="width:30px;height:28px;border:0;border-radius:5px;background:#FFFFFF;box-shadow:0 1px 2px rgba(40,32,20,.12);display:grid;place-items:center"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v8H2zM6 14h4" stroke="currentColor" stroke-width="1.3" fill="none"></path></svg></button>
+      <button role="radio" aria-checked="false" aria-label="Mobile" style="width:30px;height:28px;border:0;border-radius:5px;background:none;display:grid;place-items:center;color:#57534B"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5" stroke="currentColor" stroke-width="1.3" fill="none"></rect></svg></button>
+    </div>
+    <a href="Preview.dc.html" class="btn" style="text-decoration:none;color:#1C1B19"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3v10l8-5z" stroke="currentColor" stroke-width="1.4" fill="none" stroke-linejoin="round"></path></svg>Test</a>
+    <a href="EditorPublish.dc.html" class="btn btn-accent" style="text-decoration:none;color:#fff">
+      Publish
+      <span style="display:flex;align-items:center;gap:5px;padding-left:9px;margin-left:1px;border-left:1px solid rgba(255,255,255,.3);font-weight:400;font-size:12px;color:#D7EAE1"><span style="width:6px;height:6px;border-radius:50%;background:#F0B35A"></span>3 changes</span>
+    </a>
+  </header>
+
+  <div style="flex:1;display:flex;min-height:0;flex-wrap:wrap">
+
+    <!-- Block list -->
+    <aside style="flex:0 0 252px;border-right:1px solid #E5E3DD;display:flex;flex-direction:column;min-height:0;background:#FAF9F6" aria-label="Blocks">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 12px 8px 16px">
+        <span style="font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.07em;color:#6F6A60">BLOCKS · 8</span>
+        <button class="ib" aria-label="Add block (/)" style="width:26px;height:26px"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5"></path></svg></button>
+      </div>
+      <div style="padding:0 8px;display:flex;flex-direction:column;gap:1px;overflow:auto;flex:1">
+        <button class="blk"><span></span><span></span><span class="chip">▭</span><span style="color:#57534B">Welcome</span><span></span></button>
+        <sc-for list="{{ blocks }}" as="b" hint-placeholder-count="8">
+          <button class="blk" style="{{ b.row }}" aria-current="{{ b.current }}">
+            <span aria-hidden="true" style="{{ b.handle }}">⋮⋮</span>
+            <span style="{{ b.num }}">{{ b.n }}</span>
+            <span class="chip" style="{{ b.chipStyle }}">{{ b.glyph }}</span>
+            <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.title }}</span>
+            <span style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#1E5B47" title="Has logic">{{ b.logic }}</span>
+          </button>
+        </sc-for>
+        <sc-if value="{{ isSlash }}" hint-placeholder-val="{{ false }}">
+          <div style="margin:2px 0;height:36px;border-radius:6px;border:1px dashed #1E5B47;background:#E3EDE7;display:flex;align-items:center;gap:8px;padding:0 10px 0 22px;font-size:13px;color:#1E5B47"><span style="font-family:'Geist Mono',monospace;font-size:11px">08</span>New block…</div>
+        </sc-if>
+        <div style="padding:16px 8px 6px;font-family:'Geist Mono',monospace;font-size:10.5px;letter-spacing:.07em;color:#6F6A60">ENDINGS · 2</div>
+        <button class="blk"><span></span><span></span><span class="chip">✓</span><span>See you at the wheel</span><span></span></button>
+        <button class="blk"><span></span><span></span><span class="chip">✓</span><span>You're on the waitlist</span><span></span></button>
+      </div>
+      <div style="border-top:1px solid #E5E3DD;padding:10px 12px;display:flex;flex-direction:column;gap:2px">
+        <button class="blk" style="grid-template-columns:22px minmax(0,1fr) auto;padding-left:6px"><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#57534B">x</span><span>Variables</span><span class="cap">price</span></button>
+        <button class="blk" style="grid-template-columns:22px minmax(0,1fr) auto;padding-left:6px"><span style="font-family:'Geist Mono',monospace;font-size:11px;color:#57534B">?=</span><span>Hidden fields</span><span class="cap">utm_source</span></button>
+      </div>
+    </aside>
+
+    <!-- Canvas -->
+    <main style="flex:999 1 560px;min-width:0;background:#EDEBE6;display:flex;flex-direction:column;align-items:center;padding:28px 32px 20px;gap:14px;position:relative">
+
+      <sc-if value="{{ showToolbar }}" hint-placeholder-val="{{ true }}">
+        <div style="align-self:center;display:flex;align-items:center;gap:4px;padding:4px;background:#FFFFFF;border:1px solid #DEDBD4;border-radius:8px;box-shadow:0 8px 20px -12px rgba(40,32,20,.3)" role="toolbar" aria-label="Block tools">
+          <button style="display:flex;align-items:center;gap:7px;height:28px;padding:0 8px;border:0;background:none;border-radius:5px;font-size:12.5px"><span class="chip" style="width:24px">{{ cur.glyph }}</span>{{ cur.type }}<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></button>
+          <span style="width:1px;height:18px;background:#E5E3DD"></span>
+          <label style="display:flex;align-items:center;gap:7px;height:28px;padding:0 8px;font-size:12.5px">Required<span class="tog" style="background:#1E5B47"><span style="position:absolute;top:2px;left:14px;width:12px;height:12px;border-radius:50%;background:#fff"></span></span></label>
+          <span style="width:1px;height:18px;background:#E5E3DD"></span>
+          <button class="ib" style="width:28px;height:28px" aria-label="Add media"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5" stroke="currentColor" stroke-width="1.3" fill="none"></rect><path d="M2.5 11l3.5-3.5 3 3 2-2 2.5 2.5" stroke="currentColor" stroke-width="1.3" fill="none"></path></svg></button>
+          <button class="ib" style="width:28px;height:28px" aria-label="Duplicate (⌘D)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.3" fill="none"></rect><path d="M3 10.5V3.8c0-.4.4-.8.8-.8h6.7" stroke="currentColor" stroke-width="1.3" fill="none"></path></svg></button>
+          <button class="ib" style="width:28px;height:28px" aria-label="Delete (⌫)"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" stroke="currentColor" stroke-width="1.3" fill="none"></path></svg></button>
+        </div>
+      </sc-if>
+
+      <!-- The form, rendered in its theme -->
+      <div style="width:100%;max-width:880px;flex:1;min-height:0;max-height:600px;border-radius:10px;background:#EFE4D6;border:1px solid rgba(42,33,27,.1);box-shadow:0 1px 0 rgba(255,255,255,.6) inset;display:flex;overflow:hidden;position:relative">
+        <div style="position:absolute;left:0;right:0;top:0;height:3px;background:rgba(168,70,31,.15)"><div style="width:44%;height:3px;background:#A8461F"></div></div>
+        <div style="flex:1 1 55%;display:flex;flex-direction:column;justify-content:center;padding:48px 44px 48px 56px;gap:18px;min-width:0">
+
+          <sc-if value="{{ selWeekend }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;gap:18px">
+              <div style="display:flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:13px;color:#A8461F">04 <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M9 4.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></div>
+              <div style="position:relative">
+                <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:400;font-size:34px;line-height:1.12;letter-spacing:-0.015em;color:#2A211B;outline:1.5px solid #1E5B47;outline-offset:6px;border-radius:2px">Which weekends could work for you, <span style="font-family:Geist,sans-serif;font-size:17px;font-weight:500;padding:2px 8px;border-radius:4px;background:rgba(168,70,31,.12);color:#8E3A19;vertical-align:5px">@ name</span>?<span style="display:inline-block;width:1.5px;height:30px;background:#2A211B;vertical-align:-4px;margin-left:2px"></span></h2>
+                <span style="position:absolute;top:-30px;right:-7px;font-family:'Geist Mono',monospace;font-size:10px;padding:1px 6px;border-radius:3px;background:#1E5B47;color:#fff">Editing title</span>
+              </div>
+              <p style="margin:0;font-size:15px;color:#6E5B4C">Pick up to two. We'll confirm one by email within a day.</p>
+              <div style="display:flex;flex-direction:column;gap:8px;max-width:380px;margin-top:6px">
+                <button class="k-opt"><span class="k-key">A</span>Sat–Sun, March 7–8</button>
+                <button class="k-opt" style="border-color:#A8461F;background:rgba(168,70,31,.09)"><span class="k-key" style="background:#A8461F;color:#fff;border-color:#A8461F">B</span>Sat–Sun, March 21–22<svg style="margin-left:auto" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7.5" stroke="#A8461F" stroke-width="1.8" fill="none"></path></svg></button>
+                <button class="k-opt"><span class="k-key">C</span>Sat–Sun, April 4–5</button>
+                <button style="align-self:flex-start;border:0;background:none;color:#8A6E5A;font-size:14px;padding:6px 2px;display:flex;align-items:center;gap:8px"><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5"></path></svg>Add option</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ selFriend }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:18px">
+              <div style="display:flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:13px;color:#A8461F">05 <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M9 4.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></div>
+              <h2 style="margin:0;font-family:Fraunces,Georgia,serif;font-weight:400;font-size:34px;line-height:1.12;letter-spacing:-0.015em;color:#2A211B">Bringing a friend along?</h2>
+              <p style="margin:0;font-size:15px;color:#6E5B4C">Friends pay $150 instead of $180, and you'll share a wheel station.</p>
+              <div style="display:flex;gap:8px;margin-top:6px">
+                <button class="k-opt" style="width:150px"><span class="k-key">Y</span>Yes</button>
+                <button class="k-opt" style="width:150px"><span class="k-key">N</span>No</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#1E5B47;font-family:'Geist Mono',monospace"><span style="padding:2px 7px;border:1px solid rgba(30,91,71,.4);border-radius:4px;background:rgba(255,255,255,.5)">↳ If No, skip to 07</span><span style="padding:2px 7px;border:1px solid rgba(30,91,71,.4);border-radius:4px;background:rgba(255,255,255,.5)">If Yes, price + 150</span></div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ isSlash }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;gap:18px;position:relative">
+              <div style="display:flex;align-items:center;gap:8px;font-family:'Geist Mono',monospace;font-size:13px;color:#A8461F">08 <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9M9 4.5L12.5 8 9 11.5" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></div>
+              <div style="font-family:Fraunces,Georgia,serif;font-size:34px;line-height:1.12;color:#2A211B;display:flex;align-items:center">/rat<span style="width:1.5px;height:30px;background:#2A211B;margin-left:2px"></span></div>
+            </div>
+          </sc-if>
+
+          <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
+            <span style="display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:6px;background:#A8461F;color:#fff;font-size:15px;font-weight:500">OK<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7.5" stroke="#fff" stroke-width="1.8" fill="none"></path></svg></span>
+            <span style="font-size:12.5px;color:#6E5B4C">press <strong style="font-weight:600">Enter ↵</strong></span>
+          </div>
+        </div>
+        <div style="flex:0 1 40%;margin:20px 20px 20px 0;border-radius:6px;background:repeating-linear-gradient(135deg,#D9C3A9 0 10px,#CDB495 10px 11px);display:flex;align-items:flex-end;padding:14px;min-width:200px" role="img" aria-label="Image placeholder: hands shaping clay on a wheel">
+          <span style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#5B4636;background:rgba(239,228,214,.85);padding:3px 7px;border-radius:3px">IMAGE · hands-on-wheel.jpg · right</span>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:14px;font-size:12.5px;color:#57534B">
+        <button class="ib" aria-label="Previous block"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5L5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></button>
+        <span style="font-family:'Geist Mono',monospace">{{ cur.pos }}</span>
+        <button class="ib" aria-label="Next block"><svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></button>
+        <span style="width:1px;height:16px;background:#D0CDC5"></span>
+        <span>Type <span class="kbd">/</span> anywhere to add a block</span>
+      </div>
+
+      <!-- Slash menu -->
+      <sc-if value="{{ isSlash }}" hint-placeholder-val="{{ false }}">
+        <div role="dialog" aria-label="Insert block" style="position:absolute;left:calc(50% - 384px);top:344px;width:560px;display:flex;background:#FFFFFF;border:1px solid #DEDBD4;border-radius:11px;box-shadow:0 24px 48px -20px rgba(40,32,20,.4);overflow:hidden;z-index:6">
+          <div style="flex:0 0 300px;border-right:1px solid #EEECE7;display:flex;flex-direction:column">
+            <label style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #EEECE7">
+              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6" stroke="#6F6A60" stroke-width="1.5" fill="none"></circle><path d="M10.5 10.5L14 14" stroke="#6F6A60" stroke-width="1.5"></path></svg>
+              <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search blocks</span>
+              <input value="rat" style="border:0;background:none;outline:none;flex:1;font-size:13px">
+              <span class="cap">2 of 14</span>
+            </label>
+            <div style="padding:6px" role="listbox">
+              <div style="padding:6px 8px 4px;font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.07em;color:#6F6A60">OPINION</div>
+              <button class="cmd" role="option" aria-selected="true" style="background:#E3EDE7"><span class="chip" style="background:#1E5B47;color:#fff">★</span><span><mark style="background:none;color:#1E5B47;font-weight:600">Rat</mark>ing</span><span class="kbd">↵</span></button>
+              <button class="cmd" role="option" aria-selected="false"><span class="chip">0–10</span><span>Scale / NPS <span class="cap">· “rate from 0 to 10”</span></span><span></span></button>
+              <div style="padding:10px 8px 4px;font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.07em;color:#6F6A60">ALSO TRY</div>
+              <button class="cmd" role="option" aria-selected="false" style="color:#57534B"><span class="chip">◉</span><span>Multiple choice</span><span></span></button>
+              <button class="cmd" role="option" aria-selected="false" style="color:#57534B"><span class="chip">Y/N</span><span>Yes / No</span><span></span></button>
+            </div>
+            <div style="margin-top:auto;display:flex;gap:12px;padding:9px 12px;border-top:1px solid #EEECE7;font-size:11.5px;color:#6F6A60"><span><span class="kbd">↑↓</span> move</span><span><span class="kbd">↵</span> insert</span><span><span class="kbd">esc</span> close</span></div>
+          </div>
+          <div style="flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;background:#F6F5F2">
+            <div style="font-family:'Geist Mono',monospace;font-size:10px;letter-spacing:.07em;color:#6F6A60">PREVIEW</div>
+            <div style="border-radius:7px;background:#EFE4D6;padding:16px 14px;display:flex;flex-direction:column;gap:12px" aria-hidden="true">
+              <span style="font-family:Fraunces,serif;font-size:15px;color:#2A211B;line-height:1.2">How would you rate the session?</span>
+              <span style="display:flex;gap:6px;color:#A8461F;font-size:20px;letter-spacing:2px">★★★★<span style="color:rgba(168,70,31,.3)">★</span></span>
+            </div>
+            <p style="margin:0;font-size:12.5px;color:#57534B">3 to 10 steps with stars, hearts or thumbs. Saves a whole number; respondents can tap or press <span class="kbd">1</span>–<span class="kbd">5</span>.</p>
+          </div>
+        </div>
+      </sc-if>
+    </main>
+
+    <!-- Right panel: block properties -->
+    <sc-if value="{{ isBlock }}" hint-placeholder-val="{{ true }}">
+      <aside style="flex:0 0 304px;border-left:1px solid #E5E3DD;background:#F6F5F2;display:flex;flex-direction:column;min-height:0;overflow:auto" aria-label="Block properties">
+        <div style="display:flex;gap:18px;padding:0 18px;border-bottom:1px solid #E5E3DD" role="tablist">
+          <button role="tab" aria-selected="true" style="border:0;background:none;padding:14px 0 12px;font-size:13px;font-weight:500;border-bottom:1.5px solid #1C1B19">Block</button>
+          <a href="EditorLogic.dc.html" role="tab" aria-selected="false" style="padding:14px 0 12px;font-size:13px;color:#57534B;text-decoration:none">Logic</a>
+        </div>
+        <div class="sect">
+          <div style="display:flex;align-items:center;gap:8px"><span class="chip" style="width:26px">◉</span><span style="font-weight:500;font-size:13px">Multiple choice</span><span style="flex:1"></span><span class="cap">Block 04</span></div>
+          <label style="display:flex;flex-direction:column;gap:6px"><span class="lbl">Description</span>
+            <textarea rows="2" style="resize:none;border:1px solid #DAD7D0;border-radius:6px;background:#FFFFFF;padding:7px 9px;font-size:13px;line-height:1.4">Pick up to two. We'll confirm one by email within a day.</textarea></label>
+          <div class="cap" style="display:flex;align-items:center;gap:6px">Title is edited on the canvas. Type <span class="kbd">{</span> to recall an answer.</div>
+        </div>
+        <div class="sect">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Options</span><button style="border:0;background:none;font-size:12px;color:#1E5B47">Bulk edit</button></div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <sc-for list="{{ options }}" as="o" hint-placeholder-count="3">
+              <div style="display:flex;align-items:center;gap:6px">
+                <span aria-hidden="true" style="color:#B9B2A5;font-size:11px;letter-spacing:-2px;width:10px">⋮⋮</span>
+                <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#6F6A60;width:12px">{{ o.k }}</span>
+                <input class="field" value="{{ o.label }}" aria-label="{{ o.aria }}">
+              </div>
+            </sc-for>
+            <button style="align-self:flex-start;border:0;background:none;font-size:12.5px;color:#57534B;padding:4px 0 0 28px;display:flex;gap:6px;align-items:center"><svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5"></path></svg>Add option</button>
+          </div>
+        </div>
+        <div class="sect">
+          <span class="lbl">Answers</span>
+          <div style="display:flex;gap:2px;padding:2px;background:#EDEBE6;border-radius:7px" role="radiogroup" aria-label="Selection">
+            <button role="radio" aria-checked="false" style="flex:1;height:26px;border:0;border-radius:5px;background:none;font-size:12.5px;color:#57534B">One</button>
+            <button role="radio" aria-checked="true" style="flex:1;height:26px;border:0;border-radius:5px;background:#FFFFFF;box-shadow:0 1px 2px rgba(40,32,20,.12);font-size:12.5px;font-weight:500">Several</button>
+          </div>
+          <div style="display:flex;gap:8px">
+            <label style="flex:1;display:flex;flex-direction:column;gap:4px"><span class="cap">At least</span><input class="field" value="1"></label>
+            <label style="flex:1;display:flex;flex-direction:column;gap:4px"><span class="cap">At most</span><input class="field" value="2"></label>
+          </div>
+        </div>
+        <div class="sect" style="gap:12px">
+          <label style="display:flex;align-items:center;justify-content:space-between;font-size:13px">Required<span class="tog" style="background:#1E5B47"><span style="position:absolute;top:2px;left:14px;width:12px;height:12px;border-radius:50%;background:#fff"></span></span></label>
+          <label style="display:flex;align-items:center;justify-content:space-between;font-size:13px">Randomise order<span class="tog" style="background:#D0CDC5"><span style="position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff"></span></span></label>
+          <label style="display:flex;align-items:center;justify-content:space-between;font-size:13px">Image per option<span class="tog" style="background:#D0CDC5"><span style="position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff"></span></span></label>
+        </div>
+        <div class="sect">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Media</span><button style="border:0;background:none;font-size:12px;color:#A3261B">Remove</button></div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <span aria-hidden="true" style="width:48px;height:48px;border-radius:5px;background:repeating-linear-gradient(135deg,#D9C3A9 0 6px,#CDB495 6px 7px)"></span>
+            <div style="min-width:0"><div style="font-size:12.5px">hands-on-wheel.jpg</div><div class="cap">1.4 MB · alt text added</div></div>
+          </div>
+          <div style="display:flex;gap:4px" role="radiogroup" aria-label="Media position">
+            <button role="radio" aria-checked="false" class="btn" style="flex:1;height:28px;justify-content:center;font-weight:400;font-size:12px">Above</button>
+            <button role="radio" aria-checked="false" class="btn" style="flex:1;height:28px;justify-content:center;font-weight:400;font-size:12px">Left</button>
+            <button role="radio" aria-checked="true" class="btn" style="flex:1;height:28px;justify-content:center;font-size:12px;border-color:#1E5B47;background:#E3EDE7;color:#1E5B47">Right</button>
+          </div>
+        </div>
+        <a href="EditorLogic.dc.html" style="display:flex;align-items:center;gap:8px;padding:14px 18px;font-size:13px;color:#1C1B19;text-decoration:none">
+          <span style="font-family:'Geist Mono',monospace;color:#1E5B47">↳</span><span style="flex:1">No logic on this block</span><span style="color:#1E5B47;font-size:12.5px">Add rule</span>
+        </a>
+      </aside>
+    </sc-if>
+
+    <!-- Right panel: logic -->
+    <sc-if value="{{ isLogic }}" hint-placeholder-val="{{ false }}">
+      <aside style="flex:0 0 340px;border-left:1px solid #E5E3DD;background:#F6F5F2;display:flex;flex-direction:column;min-height:0;overflow:auto" aria-label="Block logic">
+        <div style="display:flex;gap:18px;padding:0 18px;border-bottom:1px solid #E5E3DD" role="tablist">
+          <a href="Editor.dc.html" role="tab" aria-selected="false" style="padding:14px 0 12px;font-size:13px;color:#57534B;text-decoration:none">Block</a>
+          <button role="tab" aria-selected="true" style="border:0;background:none;padding:14px 0 12px;font-size:13px;font-weight:500;border-bottom:1.5px solid #1C1B19">Logic <span style="font-family:'Geist Mono',monospace;font-size:11px;color:#1E5B47">2</span></button>
+        </div>
+        <div style="padding:16px 18px 6px">
+          <div style="font-size:13px;font-weight:500">When someone leaves <span style="font-family:'Geist Mono',monospace;font-size:12px;color:#6F6A60">05</span> Bringing a friend along?</div>
+          <div class="cap" style="margin-top:4px">Rules run top to bottom. The first jump that matches wins.</div>
+        </div>
+
+        <div style="margin:10px 12px 0;padding:14px;border:1px solid #1E5B47;border-radius:8px;background:#FFFFFF;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#1E5B47">RULE 1</span><span style="flex:1"></span><button class="ib" style="width:24px;height:24px" aria-label="Rule options"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="8" r="1.1" fill="currentColor"></circle><circle cx="8" cy="8" r="1.1" fill="currentColor"></circle><circle cx="12.5" cy="8" r="1.1" fill="currentColor"></circle></svg></button></div>
+          <p style="margin:0;font-size:14px;line-height:1.9">If <button class="tok">Bringing a friend?</button> <button class="tok">is</button> <button class="tok" style="border-bottom:1.5px solid #1E5B47;background:#E3EDE7">No</button>, jump to <button class="tok">07 Anything we should know?</button></p>
+          <div style="border:1px solid #DEDBD4;border-radius:7px;background:#FFFFFF;box-shadow:0 10px 24px -14px rgba(40,32,20,.35);padding:4px" role="listbox" aria-label="Value">
+            <button class="cmd" role="option" aria-selected="false" style="height:30px;grid-template-columns:20px 1fr"><span class="kbd" style="text-align:center">Y</span>Yes</button>
+            <button class="cmd" role="option" aria-selected="true" style="height:30px;grid-template-columns:20px 1fr auto;background:#E3EDE7"><span class="kbd" style="text-align:center">N</span>No<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7.5" stroke="#1E5B47" stroke-width="1.8" fill="none"></path></svg></button>
+          </div>
+          <button style="align-self:flex-start;border:0;background:none;font-size:12px;color:#57534B;padding:0">+ And another condition</button>
+        </div>
+
+        <div style="margin:10px 12px 0;padding:14px;border:1px solid #DEDBD4;border-radius:8px;background:#FFFFFF;display:flex;flex-direction:column;gap:10px">
+          <div style="font-family:'Geist Mono',monospace;font-size:10.5px;color:#6F6A60">RULE 2</div>
+          <p style="margin:0;font-size:14px;line-height:1.9">If <button class="tok">Bringing a friend?</button> <button class="tok">is</button> <button class="tok">Yes</button>, <button class="tok">add</button> <button class="tok">150</button> to <button class="tok" style="font-family:'Geist Mono',monospace;font-size:13px">price</button></p>
+        </div>
+
+        <div style="margin:10px 12px 0;display:flex;gap:8px">
+          <button class="btn" style="flex:1;justify-content:center;font-weight:400">+ Add rule</button>
+        </div>
+        <div style="margin:14px 18px 0;padding:12px 0;border-top:1px solid #E5E3DD;font-size:13px;color:#57534B">Otherwise, continue to <span style="color:#1C1B19;font-weight:500">06 Your friend's name</span></div>
+
+        <div class="sect" style="border-top:1px solid #E5E3DD;margin-top:6px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Variables</span><button style="border:0;background:none;font-size:12px;color:#1E5B47">New variable</button></div>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) 72px;gap:8px;align-items:center;font-size:13px">
+            <span style="font-family:'Geist Mono',monospace">price</span><input class="field" value="180" aria-label="Starting value of price" style="text-align:right;font-family:'Geist Mono',monospace">
+          </div>
+          <div class="cap">Show it anywhere with <span style="font-family:'Geist Mono',monospace;color:#3D3932">{{ recallVar }}</span>, e.g. on the ending.</div>
+        </div>
+        <div style="margin:0 18px 18px;padding:10px 12px;border-radius:6px;background:#F6EBD3;color:#6B4600;font-size:12px;display:flex;gap:8px">
+          <svg style="flex:none;margin-top:2px" width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.4" fill="none"></circle><path d="M8 7v4M8 4.8v.2" stroke="currentColor" stroke-width="1.6"></path></svg>
+          Jumps only go forward. Blocks 01–04 aren't offered as targets.
+        </div>
+      </aside>
+    </sc-if>
+
+    <!-- Right panel: theme -->
+    <sc-if value="{{ isTheme }}" hint-placeholder-val="{{ false }}">
+      <aside style="flex:0 0 372px;border-left:1px solid #E5E3DD;background:#F6F5F2;display:flex;flex-direction:column;min-height:0;overflow:auto" aria-label="Theme">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #E5E3DD">
+          <span style="font-size:13px;font-weight:500">Theme</span>
+          <span class="cap">Hover to try · click to apply</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;padding:16px 18px">
+          <sc-for list="{{ themes }}" as="t" hint-placeholder-count="8">
+            <button class="tcard" aria-pressed="{{ t.on }}">
+              <span style="{{ t.card }}" aria-hidden="true">
+                <span style="{{ t.q }}">Bringing a friend?</span>
+                <span style="{{ t.field }}"></span>
+                <span style="{{ t.btn }}">OK</span>
+              </span>
+              <span style="display:flex;align-items:center;gap:6px;font-size:12.5px;width:100%"><span style="{{ t.nameStyle }}">{{ t.name }}</span><span style="flex:1"></span><span style="font-family:'Geist Mono',monospace;font-size:10px;color:#6F6A60">{{ t.fonts }}</span></span>
+            </button>
+          </sc-for>
+        </div>
+        <div class="sect" style="border-top:1px solid #E5E3DD">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">Customise Kiln</span><button style="border:0;background:none;font-size:12px;color:#57534B">Reset</button></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <sc-for list="{{ swatches }}" as="s" hint-placeholder-count="6">
+              <button style="display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:0;width:46px">
+                <span style="{{ s.sw }}"></span><span style="font-size:10.5px;color:#57534B">{{ s.name }}</span>
+              </button>
+            </sc-for>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <label style="display:flex;flex-direction:column;gap:4px"><span class="cap">Titles</span><button class="field" style="text-align:left;font-family:Fraunces,serif;font-size:14px;display:flex;align-items:center;justify-content:space-between">Fraunces<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></button></label>
+            <label style="display:flex;flex-direction:column;gap:4px"><span class="cap">Text</span><button class="field" style="text-align:left;display:flex;align-items:center;justify-content:space-between">Geist<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></button></label>
+          </div>
+          <span class="cap">Fields</span>
+          <div style="display:flex;gap:6px" role="radiogroup" aria-label="Field style">
+            <button role="radio" aria-checked="true" style="flex:1;height:44px;border:1px solid #1E5B47;background:#E3EDE7;border-radius:6px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 10px;font-size:11px;color:#1E5B47"><span style="height:1.5px;background:#1E5B47;width:100%"></span>Underline</button>
+            <button role="radio" aria-checked="false" style="flex:1;height:44px;border:1px solid #DAD7D0;background:#FFFFFF;border-radius:6px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 10px;font-size:11px;color:#57534B"><span style="height:9px;border:1.2px solid #8A847A;border-radius:2px;width:100%"></span>Outline</button>
+            <button role="radio" aria-checked="false" style="flex:1;height:44px;border:1px solid #DAD7D0;background:#FFFFFF;border-radius:6px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 10px;font-size:11px;color:#57534B"><span style="height:9px;background:#DEDBD4;border-radius:2px;width:100%"></span>Filled</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+            <label style="display:flex;flex-direction:column;gap:4px"><span class="cap">Background</span><button class="field" style="text-align:left;display:flex;align-items:center;gap:8px"><span style="width:14px;height:14px;border-radius:3px;background:#EFE4D6;border:1px solid rgba(0,0,0,.12)"></span>Colour</button></label>
+            <label style="display:flex;flex-direction:column;gap:4px"><span class="cap">Corners</span><button class="field" style="text-align:left;display:flex;align-items:center;justify-content:space-between">Soft · 6px<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.5" fill="none"></path></svg></button></label>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding-top:4px">
+            <span style="width:34px;height:34px;border-radius:6px;border:1px dashed #B9B2A5;display:grid;place-items:center;font-family:Fraunces,serif;font-size:13px;color:#6E5B4C">SM</span>
+            <div style="flex:1"><div style="font-size:12.5px">Logo</div><div class="cap">marlowe-mark.svg · top left</div></div>
+            <button class="btn" style="height:28px;font-weight:400;font-size:12px">Replace</button>
+          </div>
+        </div>
+      </aside>
+    </sc-if>
+  </div>
+
+  <!-- Published dialog -->
+  <sc-if value="{{ isPublished }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:rgba(36,32,26,.38);z-index:20"></div>
+    <div role="dialog" aria-modal="true" aria-labelledby="live-title" style="position:absolute;z-index:21;top:72px;left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 32px));background:#F6F5F2;border-radius:14px;box-shadow:0 30px 80px -30px rgba(20,16,10,.55);overflow:hidden">
+      <div style="padding:26px 28px 18px;display:flex;gap:16px;align-items:flex-start">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#1E5B47;font-weight:500"><span style="width:8px;height:8px;border-radius:50%;background:#1E5B47;box-shadow:0 0 0 4px rgba(30,91,71,.15)"></span>Live · version 4</div>
+          <h2 id="live-title" style="margin:8px 0 0;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:30px;letter-spacing:-0.015em">Your form is out in the world.</h2>
+          <p style="margin:6px 0 0;color:#57534B">The 3 changes are live. Earlier responses keep the version they answered.</p>
+        </div>
+        <button class="ib" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5"></path></svg></button>
+      </div>
+      <div style="margin:0 28px;display:flex;gap:8px;align-items:center">
+        <div style="flex:1;display:flex;align-items:center;height:44px;border:1px solid #D0CDC5;border-radius:8px;background:#FFFFFF;padding:0 6px 0 14px;font-family:'Geist Mono',monospace;font-size:14px;min-width:0">
+          <span style="color:#6F6A60">formline.to/</span><span>wheel-weekend</span><span style="flex:1"></span>
+          <button style="border:0;background:none;font-family:Geist,sans-serif;font-size:12px;color:#57534B;padding:4px 8px">Edit</button>
+        </div>
+        <button class="btn btn-ink" style="height:44px;padding:0 18px">Copy link</button>
+        <a href="#" class="btn" style="height:44px;text-decoration:none;color:#1C1B19" aria-label="Open form in new tab"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3H3v10h10v-3M9 3h4v4M13 3L7.5 8.5" stroke="currentColor" stroke-width="1.4" fill="none"></path></svg></a>
+      </div>
+      <div style="margin:22px 28px 0;display:flex;gap:22px;border-bottom:1px solid #E5E3DD" role="tablist">
+        <button role="tab" aria-selected="true" style="border:0;background:none;padding:0 0 10px;font-size:13px;font-weight:500;border-bottom:1.5px solid #1C1B19">Embed</button>
+        <button role="tab" aria-selected="false" style="border:0;background:none;padding:0 0 10px;font-size:13px;color:#57534B">QR code</button>
+        <button role="tab" aria-selected="false" style="border:0;background:none;padding:0 0 10px;font-size:13px;color:#57534B">Closing &amp; limits</button>
+      </div>
+      <div style="padding:18px 28px 0;display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px">
+        <div style="display:flex;flex-direction:column;gap:8px" role="radiogroup" aria-label="Embed type">
+          <button role="radio" aria-checked="true" style="display:flex;gap:12px;align-items:center;text-align:left;padding:10px;border:1px solid #1E5B47;border-radius:8px;background:#FFFFFF">
+            <span aria-hidden="true" style="width:46px;height:36px;border:1px solid #D0CDC5;border-radius:3px;padding:4px;display:flex;flex-direction:column;gap:3px"><span style="height:2px;background:#D0CDC5"></span><span style="flex:1;background:#EFE4D6;border-radius:1px"></span><span style="height:2px;background:#D0CDC5"></span></span>
+            <span><span style="display:block;font-size:13px;font-weight:500">Inline</span><span class="cap">Sits in your page, grows to fit</span></span>
+          </button>
+          <button role="radio" aria-checked="false" style="display:flex;gap:12px;align-items:center;text-align:left;padding:10px;border:1px solid #DEDBD4;border-radius:8px;background:#FFFFFF">
+            <span aria-hidden="true" style="width:46px;height:36px;border:1px solid #D0CDC5;border-radius:3px;padding:5px;display:grid;place-items:center"><span style="width:24px;height:18px;background:#EFE4D6;border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.15)"></span></span>
+            <span><span style="display:block;font-size:13px;font-weight:500">Popup</span><span class="cap">Opens from a button</span></span>
+          </button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          <pre style="margin:0;padding:14px;border-radius:8px;background:#1C1B19;color:#ECEAE5;font-family:'Geist Mono',monospace;font-size:12px;line-height:1.6;overflow:auto;white-space:pre">{{ embedCode }}</pre>
+          <div style="display:flex;align-items:center;gap:10px"><button class="btn">Copy code</button><span class="cap">Script is 4.2 KB and loads after your page.</span></div>
+        </div>
+      </div>
+      <div style="margin-top:22px;padding:14px 28px;border-top:1px solid #E5E3DD;display:flex;gap:18px;align-items:center;font-size:12.5px;color:#57534B;flex-wrap:wrap;background:#F3F2EE">
+        <span>Closes <strong style="font-weight:500;color:#1C1B19">Mar 1, 23:59</strong></span>
+        <span>Limit <strong style="font-weight:500;color:#1C1B19">60 responses</strong></span>
+        <span style="flex:1"></span>
+        <button style="border:0;background:none;color:#A3261B;font-size:12.5px">Unpublish</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"panel":{"editor":"enum","options":["block","logic","theme"],"default":"block"},"overlay":{"editor":"enum","options":["none","slash","published"],"default":"none"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const panel = this.props.panel ?? 'block';
+    const overlay = this.props.overlay ?? 'none';
+    const isSlash = overlay === 'slash';
+    const selFriend = !isSlash && panel === 'logic';
+    const selWeekend = !isSlash && !selFriend;
+    const selId = isSlash ? 'new' : (selFriend ? 'friend' : 'weekend');
+    const list = [
+      ['name', 'Aa', "What's your name?", ''],
+      ['email', '@', 'Where should we send details?', ''],
+      ['exp', '◉', 'Have you thrown on a wheel before?', ''],
+      ['weekend', '◉', 'Which weekends could work for you?', ''],
+      ['friend', 'Y/N', 'Bringing a friend along?', '↳2'],
+      ['fname', 'Aa', "Your friend's name", ''],
+      ['notes', '¶', 'Anything we should know?', '']
+    ];
+    const blocks = list.map((b, i) => {
+      const on = b[0] === selId;
+      return {
+        n: String(i + 1).padStart(2, '0'), glyph: b[1], title: b[2], logic: b[3],
+        current: on ? 'true' : 'false',
+        row: on ? 'background:#E3EDE7;color:#1C1B19;font-weight:500' : '',
+        num: 'font-family:"Geist Mono",monospace;font-size:11px;color:' + (on ? '#1E5B47' : '#6F6A60'),
+        chipStyle: on ? 'background:#1E5B47;color:#fff' : '',
+        handle: 'font-size:10px;letter-spacing:-2px;color:' + (b[0] === 'exp' ? '#8A847A' : 'transparent')
+      };
+    });
+    const cur = selFriend ? { glyph: 'Y/N', type: 'Yes / No', pos: '5 of 7' }
+      : isSlash ? { glyph: '/', type: 'Choose a type', pos: '8 of 8' }
+      : { glyph: '◉', type: 'Multiple choice', pos: '4 of 7' };
+    const options = [['A', 'Sat–Sun, March 7–8'], ['B', 'Sat–Sun, March 21–22'], ['C', 'Sat–Sun, April 4–5']]
+      .map(o => ({ k: o[0], label: o[1], aria: 'Option ' + o[0] }));
+    const T = [
+      ['Paper', 'Newsreader,serif', 'Geist', '#F7F3EA', '#1C1B19', '#1E5B47', 'line', '', 'NEWSR'],
+      ['Studio', 'Geist,sans-serif', 'Geist', '#FFFFFF', '#111111', '#111111', 'box', '', 'GEIST'],
+      ['Kiln', 'Fraunces,serif', 'Geist', '#EFE4D6', '#2A211B', '#A8461F', 'line', '', 'FRAUN'],
+      ['Nocturne', 'Newsreader,serif', 'Geist', '#16181D', '#F1EBDD', '#E8C27A', 'fill', '', 'NEWSR'],
+      ['Riso', "'Bricolage Grotesque',sans-serif", 'Geist', '#F7D9D3', '#2B3FD6', '#2B3FD6', 'box', 'PRO', 'BRICO'],
+      ['Fern', "'DM Serif Display',serif", 'Geist', '#DCE5D3', '#22351F', '#2F4A2A', 'fill', 'PRO', 'DMSER'],
+      ['Glacier', "'Space Grotesk',sans-serif", 'Geist', '#E6EDF2', '#14263D', '#1D4E89', 'line', 'PRO', 'SPACE'],
+      ['Signal', "Archivo,sans-serif", 'Geist', '#F2EE4A', '#111111', '#111111', 'box', 'PRO', 'ARCHI']
+    ];
+    const themes = T.map(t => {
+      const on = t[0] === 'Kiln';
+      const field = t[6] === 'line' ? 'height:1.5px;width:80%;background:' + t[4] + ';opacity:.55'
+        : t[6] === 'box' ? 'height:14px;width:80%;border:1.2px solid ' + t[4] + ';opacity:.6;border-radius:3px'
+        : 'height:14px;width:80%;background:' + t[4] + ';opacity:.14;border-radius:3px';
+      return {
+        name: t[0], fonts: t[7] || 'FREE', on: on ? 'true' : 'false',
+        nameStyle: on ? 'font-weight:600;color:#1E5B47' : 'font-weight:500',
+        card: 'display:flex;flex-direction:column;gap:9px;justify-content:center;height:108px;width:100%;padding:0 14px;border-radius:7px;background:' + t[3] + ';border:1px solid rgba(0,0,0,.09);' + (on ? 'outline:2px solid #1E5B47;outline-offset:2px;' : ''),
+        q: 'font-family:' + t[1] + ';font-size:16px;line-height:1.1;color:' + t[4] + (t[0] === 'Signal' ? ';font-weight:800;letter-spacing:-0.02em' : ''),
+        field,
+        btn: 'align-self:flex-start;font-family:Geist,sans-serif;font-size:10px;font-weight:600;padding:3px 8px;border-radius:3px;background:' + t[5] + ';color:' + (t[0] === 'Nocturne' ? '#16181D' : (t[0] === 'Signal' ? '#F2EE4A' : '#fff'))
+      };
+    });
+    const swatches = [['Ground', '#EFE4D6'], ['Text', '#2A211B'], ['Muted', '#6E5B4C'], ['Accent', '#A8461F'], ['On acc.', '#FFFFFF'], ['Surface', '#F6EEE3']]
+      .map(s => ({ name: s[0], sw: 'width:34px;height:34px;border-radius:6px;background:' + s[1] + ';border:1px solid rgba(0,0,0,.12)' }));
+    const embedCode = '<div data-formline="wheel-weekend"></div>\n<script src="https://formline.to/embed.js"\n        async></' + 'script>';
+    return {
+      isBlock: panel === 'block' && !isSlash, isLogic: panel === 'logic', isTheme: panel === 'theme',
+      isSlash, isPublished: overlay === 'published', selWeekend, selFriend,
+      showToolbar: !isSlash && overlay !== 'published',
+      themeBtn: panel === 'theme' ? 'border-color:#1E5B47;background:#E3EDE7' : '',
+      blocks, cur, options, themes, swatches, embedCode,
+      recall: '{{field:name}}', recallVar: '{{var:price}}'
+    };
+  }
+}
+</script>
+</body>
+</html>

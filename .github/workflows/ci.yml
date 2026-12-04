@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: formline
+          POSTGRES_PASSWORD: formline
+          POSTGRES_DB: formline_test
+        ports: ["5436:5432"]
+        options: >-
+          --health-cmd "pg_isready -U formline" --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://formline:formline@localhost:5436/formline_test
+      DATABASE_URL_TEST: postgresql://formline:formline@localhost:5436/formline_test
+      BETTER_AUTH_SECRET: ci-only-secret-not-used-in-production-000000
+      RESPONSE_SECRET: ci-only-secret-not-used-in-production-000000
+      STORAGE_ENDPOINT: http://localhost:9100
+      STORAGE_ACCESS_KEY_ID: formline
+      STORAGE_SECRET_ACCESS_KEY: formline-dev-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Start MinIO (S3 stand-in) with the test buckets
+        run: |
+          docker run -d --name minio -p 9100:9000 -e MINIO_ROOT_USER=formline -e MINIO_ROOT_PASSWORD=formline-dev-secret minio/minio server /data
+          for i in $(seq 1 30); do curl -sf http://localhost:9100/minio/health/ready && break; sleep 1; done
+          docker run --rm --network host --entrypoint sh minio/mc -c "mc alias set local http://localhost:9100 formline formline-dev-secret && mc mb --ignore-existing local/formline-private-test local/formline-public-test && mc anonymous set download local/formline-public-test"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm db:generate
+      - run: pnpm db:deploy
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm --filter @formline/web exec playwright install --with-deps chromium
+      - run: pnpm test:e2e

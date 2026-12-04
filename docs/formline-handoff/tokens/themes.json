@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "themes": [
+    {
+      "id": "paper",
+      "tier": "free",
+      "fonts": {
+        "display": "newsreader",
+        "body": "geist"
+      },
+      "colors": {
+        "background": "#F7F3EA",
+        "text": "#1C1B19",
+        "secondary": "#5E5A52",
+        "accent": "#1E5B47",
+        "accentText": "#FFFFFF",
+        "surface": "#FFFDF8"
+      },
+      "radius": 2,
+      "fieldStyle": "underline",
+      "choiceStyle": "ruled",
+      "background": {
+        "type": "color"
+      },
+      "mediaPosition": "above",
+      "default": true
+    },
+    {
+      "id": "studio",
+      "tier": "free",
+      "fonts": {
+        "display": "geist",
+        "body": "geist"
+      },
+      "colors": {
+        "background": "#FFFFFF",
+        "text": "#111111",
+        "secondary": "#55534F",
+        "accent": "#111111",
+        "accentText": "#FFFFFF",
+        "surface": "#F5F5F4"
+      },
+      "radius": 6,
+      "fieldStyle": "outline",
+      "choiceStyle": "boxed",
+      "background": {
+        "type": "color"
+      },
+      "mediaPosition": "right"
+    },
+    {
+      "id": "kiln",
+      "tier": "free",
+      "fonts": {
+        "display": "fraunces",
+        "body": "geist"
+      },
+      "colors": {
+        "background": "#EFE4D6",
+        "text": "#2A211B",
+        "secondary": "#6E5B4C",
+        "accent": "#A8461F",
+        "accentText": "#FFFFFF",
+        "surface": "#F6EEE3"
+      },
+      "radius": 6,
+      "fieldStyle": "underline",
+      "choiceStyle": "boxed",
+      "background": {
+        "type": "color"
+      },
+      "mediaPosition": "right"
+    },
+    {
+      "id": "nocturne",
+      "tier": "free",
+      "fonts": {
+        "display": "newsreader",
+        "body": "geist"
+      },
+      "colors": {
+        "background": "#16181D",
+        "text": "#F1EBDD",
+        "secondary": "#ABA497",
+        "accent": "#E8C27A",
+        "accentText": "#16181D",
+        "surface": "#23262C"
+      },
+      "radius": 6,
+      "fieldStyle": "filled",
+      "choiceStyle": "boxed",
+      "background": {
+        "type": "color"
+      },
+      "mediaPosition": "right"
+    },
+    {
+      "id": "riso",
+      "tier": "pro",
+      "fonts": {
+        "display": "bricolage-grotesque",
+        "body": "geist"
+      },
+      "colors": {
+        "background": "#F7D9D3",
+        "text": "#2B3FD6",
+        "secondary": "#3A3F99",
+        "accent": "#2B3FD6",
+        "accentText": "#F7D9D3",
+        "surface": "#FCEDEA"
+      },
+      "radius": 0,
+      "fieldStyle": "outline",
+      "choiceStyle": "boxed",
+      "background": {
+        "type": "color",
+        "texture": "dots"
+      },
+      "mediaPosition": "left",
+      "decor": {
+        "overprint": "#FF5A36",
+        "offsetShadow": "4px 4px 0"
+      },
+      "monoFont": "space-mono",
+      "note": "overprint colour is decoration only; never carries text"
+    },
+    {
+      "id": "fern",
+      "tier": "pro",
+      "fonts": {
+        "display": "dm-serif-display",
+        "body": "geist"
+      },
+      "colors": {
+        "background": "#DCE5D3",
+        "text": "#22351F",
+        "secondary": "#4A5C45",
+        "accent": "#2F4A2A",
+        "accentText": "#FFFFFF",
+        "surface": "#E8EEE1"
+      },
+      "radius": 6,
+      "fieldStyle": "filled",
+      "choiceStyle": "boxed",
+      "background": {
+        "type": "color"
+      },
+      "mediaPosition": "right"
+    },
+    {
+      "id": "glacier",
+      "tier": "pro",
+      "fonts": {
+        "display": "space-grotesk",
+        "body": "geist"
+      },
+      "colors": {
+        "background": "#E6EDF2",
+        "text": "#14263D",
+        "secondary": "#45566B",
+        "accent": "#1D4E89",
+        "accentText": "#FFFFFF",
+        "surface": "#F1F5F8"
+      },
+      "radius": 6,
+      "fieldStyle": "underline",
+      "choiceStyle": "boxed",
+      "background": {
+        "type": "color"
+      },
+      "mediaPosition": "right"
+    },
+    {
+      "id": "signal",
+      "tier": "pro",
+      "fonts": {
+        "display": "archivo",
+        "body": "geist"
+      },
+      "colors": {
+        "background": "#F2EE4A",
+        "text": "#111111",
+        "secondary": "#3A3A22",
+        "accent": "#111111",
+        "accentText": "#F2EE4A",
+        "surface": "#F7F48A"
+      },
+      "radius": 0,
+      "fieldStyle": "outline",
+      "choiceStyle": "boxed",
+      "background": {
+        "type": "color"
+      },
+      "mediaPosition": "right"
+    },
+    {
+      "id": "hinterland",
+      "tier": "pro",
+      "fonts": {
+        "display": "instrument-serif",
+        "body": "geist"
+      },
+      "colors": {
+        "background": "#121815",
+        "text": "#FBF5EA",
+        "secondary": "#E3D9C8",
+        "accent": "#F3C98B",
+        "accentText": "#1E1A14",
+        "surface": "rgba(18,24,21,0.5)"
+      },
+      "radius": 8,
+      "fieldStyle": "underline",
+      "choiceStyle": "tinted",
+      "background": {
+        "type": "image",
+        "overlay": {
+          "color": "#121815",
+          "opacity": 0.72,
+          "direction": "text-side",
+          "mobileDirection": "bottom",
+          "minContrast": 4.5
+        },
+        "focalPoint": [
+          0.68,
+          0.58
+        ]
+      },
+      "mediaPosition": "none",
+      "proposed": true
+    }
+  ]
+}
