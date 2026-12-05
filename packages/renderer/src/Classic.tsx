@@ -12,7 +12,8 @@ import {
 import { Badge, Honeypot, TopBar } from "./Chrome";
 import { FieldError } from "./fields/FieldError";
 import { CheckIcon } from "./icons";
-import { Question, questionNumber } from "./Question";
+import { Media } from "./Media";
+import { Question, mediaPositionFor, questionNumber } from "./Question";
 import type { Brand, RendererCallbacks, RendererMode, SubmitResult } from "./types";
 
 const PROGRESS_DEBOUNCE_MS = 1000;
@@ -160,26 +161,36 @@ export function Classic({ form, hidden, messages, mode, brand, showBadge, callba
             {form.title}
           </h1>
         )}
-        {form.blocks.map((block, index) =>
-          visible.has(block.id) ? (
-            <section key={block.id} id={`flc-${block.id}`} className="fl-classic-q">
-              <Question
-                form={form}
-                block={block}
-                index={index}
-                state={state}
-                messages={messages}
-                layout="classic"
-                active={false}
-                error={errors[block.id]}
-                onChange={(value) => setAnswer(block.id, value)}
-                onUpload={callbacks.onUpload}
-                inlineMedia
-                idPrefix="flc"
-              />
+        {form.blocks.map((block, index) => {
+          if (!visible.has(block.id)) return null;
+          const position = mediaPositionFor(form, block);
+          const side = (position === "left" || position === "right") && block.media ? position : null;
+          return (
+            <section key={block.id} id={`flc-${block.id}`} className="fl-classic-q" data-media={side ?? undefined}>
+              <div className="fl-classic-q-main">
+                <Question
+                  form={form}
+                  block={block}
+                  index={index}
+                  state={state}
+                  messages={messages}
+                  layout="classic"
+                  active={false}
+                  error={errors[block.id]}
+                  onChange={(value) => setAnswer(block.id, value)}
+                  onUpload={callbacks.onUpload}
+                  inlineMedia={position === "above"}
+                  idPrefix="flc"
+                />
+              </div>
+              {side && block.media ? (
+                <div className="fl-classic-media">
+                  <Media media={block.media} />
+                </div>
+              ) : null}
             </section>
-          ) : null,
-        )}
+          );
+        })}
         <div className="fl-classic-submit">
           <Honeypot value={trap} onChange={setTrap} />
           <button type="button" className="fl-ok" onClick={() => void submit()} disabled={submitting}>

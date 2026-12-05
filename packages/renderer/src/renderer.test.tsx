@@ -109,3 +109,34 @@ describe("classic", () => {
     expect(await screen.findByRole("heading", { name: "See you there, Ana!" })).toBeTruthy();
   });
 });
+
+describe("media position", () => {
+  const withMedia = (layout: "classic" | "conversational", position: "above" | "left" | "right") => {
+    const form = getSampleForm("workshop")!;
+    form.layout = layout;
+    form.welcome = null;
+    form.blocks = [{ ...form.blocks[0]!, media: { type: "image", url: "/photo.jpg", alt: "Studio" }, mediaPosition: position }];
+    form.logic = [];
+    return form;
+  };
+
+  it("classic: side media goes in its own column, never also above", () => {
+    const { container } = render(<FormRenderer form={withMedia("classic", "right")} />);
+    expect(container.querySelector(".fl-classic-q")?.getAttribute("data-media")).toBe("right");
+    expect(container.querySelectorAll(".fl-classic-media img")).toHaveLength(1);
+    expect(container.querySelector(".fl-media-above")).toBeNull();
+  });
+
+  it("classic: media above stays inline", () => {
+    const { container } = render(<FormRenderer form={withMedia("classic", "above")} />);
+    expect(container.querySelector(".fl-media-above img")).not.toBeNull();
+    expect(container.querySelector(".fl-classic-media")).toBeNull();
+  });
+
+  it("conversational: side media shows in the side pane (and the mobile top slot), not above", () => {
+    const { container } = render(<FormRenderer form={withMedia("conversational", "left")} />);
+    expect(container.querySelector(".fl-body")?.getAttribute("data-media")).toBe("left");
+    expect(container.querySelector(".fl-media img")).not.toBeNull();
+    expect(container.querySelector(".fl-media-above")).toBeNull();
+  });
+});

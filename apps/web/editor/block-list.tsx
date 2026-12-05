@@ -11,6 +11,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useId } from "react";
 import { blockMeta, type Block } from "@formline/form-core";
 import { useEditor } from "./context";
 import { DragIcon, LogicIcon, PlusIcon } from "./icons";
@@ -64,6 +65,8 @@ export function BlockList({ onAddBlock }: { onAddBlock: () => void }) {
   const setPanel = useEditor((s) => s.setPanel);
   const apply = useEditor((s) => s.apply);
   const panel = useEditor((s) => s.panel);
+  // A stable id keeps dnd-kit's accessibility ids identical on the server and the client.
+  const dndId = useId();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -108,7 +111,7 @@ export function BlockList({ onAddBlock }: { onAddBlock: () => void }) {
         >
           Blocks · {doc.blocks.length}
         </SectionLabel>
-        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+        <DndContext id={dndId} sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
           <SortableContext items={doc.blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
             <ol className="flex flex-col">
               {doc.blocks.map((block, index) => (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
   BLOCK_META,
   getMessages,
@@ -9,7 +9,7 @@ import {
   type Block,
   type FormDocument,
 } from "@formline/form-core";
-import { Field, Media, themeRootProps } from "@formline/renderer";
+import { Field, Media, mediaPositionFor, themeRootProps } from "@formline/renderer";
 import { Menu } from "@/components/ui/menu";
 import { Switch } from "@/components/ui/switch";
 import { AutoTextarea } from "./auto-textarea";
@@ -110,13 +110,13 @@ function OptionsEditor({ block }: { block: Extract<Block, { type: "multiple_choi
   );
 }
 
-function BlockEditor({ block, index }: { block: Block; index: number }) {
+function BlockEditor({ block, index, layout = "conversational" }: { block: Block; index: number; layout?: "conversational" | "classic" }) {
   const doc = useEditor((s) => s.doc);
   const updateBlock = useEditor((s) => s.updateBlock);
   const titleRef = useRef<HTMLTextAreaElement>(null);
   const messages = getMessages(doc.settings.locale);
   const isLast = index === doc.blocks.length - 1;
-  const mediaAbove = block.media && (block.mediaPosition ?? doc.theme.mediaPosition) !== "none";
+  const mediaAbove = mediaPositionFor(doc, block) === "above";
 
   return (
     <>
@@ -157,12 +157,13 @@ function BlockEditor({ block, index }: { block: Block; index: number }) {
             value={undefined}
             onChange={() => {}}
             messages={messages}
-            layout="conversational"
+            layout={layout}
             active={false}
             ids={{ input: `ed-${block.id}`, label: `ed-${block.id}-l`, error: `ed-${block.id}-e` }}
           />
         </div>
       )}
+      {layout === "classic" ? null : (
       <div className="fl-okrow">
         {block.type === "statement" ? (
           <span className="fl-ok">
@@ -184,7 +185,125 @@ function BlockEditor({ block, index }: { block: Block; index: number }) {
           </>
         )}
       </div>
+      )}
     </>
+  );
+}
+
+/** A question as the respondent sees it in classic mode; clicking it selects it for editing. */
+function ClassicPreview({ block, index, onSelect }: { block: Block; index: number; onSelect: () => void }) {
+  const doc = useEditor((s) => s.doc);
+  const messages = getMessages(doc.settings.locale);
+  const above = mediaPositionFor(doc, block) === "above";
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      aria-label={`Edit question ${index + 1}${block.title ? `: ${block.title}` : ""}`}
+      onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
+      className="cursor-pointer rounded-[4px] outline-1 outline-offset-8 outline-transparent hover:outline-[color-mix(in_srgb,var(--color-green)_35%,transparent)]"
+      style={{ outlineStyle: "solid" }}
+    >
+      {block.media && above ? (
+        <div className="fl-media-above">
+          <Media media={block.media} />
+        </div>
+      ) : null}
+      <div className="fl-num" aria-hidden="true">
+        {String(index + 1).padStart(2, "0")} →
+      </div>
+      <h2 className="fl-title">{block.title || <span style={{ opacity: 0.4 }}>Your question here</span>}</h2>
+      {block.description ? <p className="fl-desc">{block.description}</p> : null}
+      {block.type === "statement" ? null : (
+        <div className="ed-inert" inert>
+          <Field
+            block={block}
+            value={undefined}
+            onChange={() => {}}
+            messages={messages}
+            layout="classic"
+            active={false}
+            ids={{ input: `edp-${block.id}`, label: `edp-${block.id}-l`, error: `edp-${block.id}-e` }}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Classic mode on the canvas: the whole page as respondents see it. The selected question is
+ * edited in place; any other question is selected with a click.
+ */
+function ClassicCanvas() {
+  const doc = useEditor((s) => s.doc);
+  const selection = useEditor((s) => s.selection);
+  const select = useEditor((s) => s.select);
+  const apply = useEditor((s) => s.apply);
+  const messages = getMessages(doc.settings.locale);
+  const selectedId = selection?.kind === "block" ? selection.id : null;
+
+  useEffect(() => {
+    if (!selectedId) return;
+    document.getElementById(`edc-${selectedId}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [selectedId]);
+
+  if (selection?.kind === "ending") {
+    return (
+      <div className="fl-classic">
+        <EndingEditor id={selection.id} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="fl-classic">
+      {doc.welcome ? (
+        <header className="fl-classic-intro" onClick={() => selection?.kind !== "welcome" && select({ kind: "welcome" })}>
+          <div className="fl-hero">
+            <AutoTextarea aria-label="Welcome title" placeholder="Welcome title" value={doc.welcome.title} onChange={(e) => apply((d) => void (d.welcome && (d.welcome.title = e.target.value)), "welcome:title")} />
+          </div>
+          <div className="fl-desc" style={{ marginTop: 18, marginBottom: 32 }}>
+            <AutoTextarea
+              aria-label="Welcome description"
+              placeholder="A sentence about the form (optional)"
+              value={doc.welcome.description ?? ""}
+              onChange={(e) => apply((d) => void (d.welcome && (d.welcome.description = e.target.value || undefined)), "welcome:desc")}
+            />
+          </div>
+        </header>
+      ) : (
+        <div className="fl-hero" style={{ marginBottom: 32 }}>
+          <AutoTextarea aria-label="Form title shown at the top" placeholder="Untitled form" value={doc.title} onChange={(e) => apply((d) => void (d.title = e.target.value), "form-title")} />
+        </div>
+      )}
+      {doc.blocks.map((block, index) => {
+        const position = mediaPositionFor(doc, block);
+        const side = (position === "left" || position === "right") && block.media ? position : null;
+        const selected = block.id === selectedId;
+        return (
+          <section key={block.id} id={`edc-${block.id}`} className="fl-classic-q" data-media={side ?? undefined}>
+            <div className="fl-classic-q-main">
+              {selected ? <BlockEditor block={block} index={index} layout="classic" /> : <ClassicPreview block={block} index={index} onSelect={() => select({ kind: "block", id: block.id })} />}
+            </div>
+            {side && block.media ? (
+              <div className="fl-classic-media">
+                <Media media={block.media} />
+              </div>
+            ) : null}
+          </section>
+        );
+      })}
+      <div className="fl-classic-submit ed-inert">
+        <span className="fl-ok">{messages.submit}</span>
+      </div>
+    </div>
   );
 }
 
@@ -291,7 +410,8 @@ export function Canvas({ device, onAddBlock }: { device: "desktop" | "mobile"; o
   const root = themeRootProps(doc.theme);
   const blockIndex = selection?.kind === "block" ? doc.blocks.findIndex((b) => b.id === selection.id) : -1;
   const block = blockIndex >= 0 ? doc.blocks[blockIndex] : undefined;
-  const sideMedia = block?.media && ["left", "right"].includes(block.mediaPosition ?? doc.theme.mediaPosition) ? (block.mediaPosition ?? doc.theme.mediaPosition) : null;
+  const position = block ? mediaPositionFor(doc, block) : "none";
+  const sideMedia = position === "left" || position === "right" ? position : null;
 
   return (
     <section aria-label="Canvas" className="flex min-h-0 min-w-0 flex-1 flex-col items-center overflow-auto bg-sunken px-8 pt-7 pb-5">
@@ -303,6 +423,9 @@ export function Canvas({ device, onAddBlock }: { device: "desktop" | "mobile"; o
           style={{ ...root.style, minHeight: device === "mobile" ? 700 : 520 }}
           lang={doc.settings.locale}
         >
+          {doc.layout === "classic" ? (
+            <ClassicCanvas />
+          ) : (
           <div className="fl-body" data-media={sideMedia ?? undefined}>
             <div className="fl-main" style={{ padding: device === "mobile" ? "36px 22px 24px" : "48px 56px 40px 8%" }}>
               <div className="fl-step">
@@ -318,6 +441,7 @@ export function Canvas({ device, onAddBlock }: { device: "desktop" | "mobile"; o
               </div>
             ) : null}
           </div>
+          )}
         </div>
         <div className="mt-3 flex items-center justify-between text-caption text-ink-2">
           {block ? (

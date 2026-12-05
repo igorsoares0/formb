@@ -12,3 +12,4 @@ export { themeRootProps, isDarkColor } from "./theme-root";
 export { Field } from "./fields/Field";
 export type { FieldProps } from "./fields/types";
 export { Media } from "./Media";
+export { mediaPositionFor } from "./Question";
