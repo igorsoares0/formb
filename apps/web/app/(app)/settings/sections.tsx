@@ -8,6 +8,8 @@ import { Input, Label } from "@/components/ui/input";
 import { Menu } from "@/components/ui/menu";
 import { useToast } from "@/components/ui/toast";
 import { MoreIcon } from "@/editor/icons";
+import { AuthField, FormError } from "@/components/auth/fields";
+import { authClient, authErrorMessage } from "@/lib/auth-client";
 import {
   deleteAccountAction,
   inviteMemberAction,
@@ -299,5 +301,53 @@ export function DeleteAccount({ email, formCount }: { email: string; formCount: 
         </form>
       </Dialog>
     </div>
+  );
+}
+
+export function ChangePassword({ hasPassword, minLength }: { hasPassword: boolean; minLength: number }) {
+  const toast = useToast();
+  const [values, setValues] = useState({ current: "", next: "" });
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  if (!hasPassword) {
+    return (
+      <p className="max-w-[520px] text-body text-ink-2">
+        You sign in with Google. To also sign in with your email and a password,{" "}
+        <a href="/forgot-password" className="text-ink underline underline-offset-2">
+          set a password by email
+        </a>
+        .
+      </p>
+    );
+  }
+  return (
+    <form
+      className="grid max-w-[520px] grid-cols-1 gap-4 sm:grid-cols-2"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setError(null);
+        if (values.next.length < minLength) return setError(`Use at least ${minLength} characters for the new password.`);
+        setPending(true);
+        const { error: changeError } = await authClient.changePassword({ currentPassword: values.current, newPassword: values.next, revokeOtherSessions: true });
+        setPending(false);
+        if (changeError) return setError(authErrorMessage(changeError));
+        setValues({ current: "", next: "" });
+        toast("Password changed");
+      }}
+    >
+      {error ? (
+        <div className="sm:col-span-2">
+          <FormError>{error}</FormError>
+        </div>
+      ) : null}
+      <AuthField label="Current password" password autoComplete="current-password" value={values.current} onChange={(e) => setValues((v) => ({ ...v, current: e.target.value }))} />
+      <AuthField label="New password" password autoComplete="new-password" value={values.next} onChange={(e) => setValues((v) => ({ ...v, next: e.target.value }))} hint={`At least ${minLength} characters.`} />
+      <div className="sm:col-span-2">
+        <Button type="submit" variant="primary" disabled={pending || !values.current || !values.next}>
+          {pending ? "Saving…" : "Change password"}
+        </Button>
+        <p className="mt-2 text-caption text-ink-3">Other devices are signed out when the password changes.</p>
+      </div>
+    </form>
   );
 }

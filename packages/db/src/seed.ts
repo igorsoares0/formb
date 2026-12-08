@@ -1,11 +1,13 @@
 /**
  * Development seed: one user, one workspace and the three sample forms, published.
- * Safe to run repeatedly. Sign in as dev@formline.local with a magic link.
+ * Safe to run repeatedly. Sign in as dev@formline.local with the password below.
  */
+import { hashPassword } from "better-auth/crypto";
 import { SAMPLE_FORMS } from "@formline/form-core/samples";
 import { db } from "./client";
 
 const DEV_EMAIL = "dev@formline.local";
+const DEV_PASSWORD = process.env["DEV_PASSWORD"] || "formline-dev";
 const SLUGS: Record<string, string> = {
   workshop: "pottery-weekend",
   quote: "website-quote",
@@ -18,6 +20,12 @@ async function main() {
     update: {},
     create: { id: "dev-user", email: DEV_EMAIL, name: "Dev", emailVerified: true },
   });
+
+  // Email/password sign-in: Better Auth keeps the hash on a "credential" account.
+  const password = await hashPassword(DEV_PASSWORD);
+  const credential = await db.account.findFirst({ where: { userId: user.id, providerId: "credential" } });
+  if (credential) await db.account.update({ where: { id: credential.id }, data: { password } });
+  else await db.account.create({ data: { id: "dev-credential", userId: user.id, accountId: user.id, providerId: "credential", password } });
 
   let member = await db.member.findFirst({ where: { userId: user.id, role: "OWNER" } });
   if (!member) {
@@ -43,7 +51,7 @@ async function main() {
     console.log(`Seeded form "${sample.form.title}" at /${slug}`);
   }
 
-  console.log(`Seed done. Sign in as ${DEV_EMAIL}.`);
+  console.log(`Seed done. Sign in as ${DEV_EMAIL} / ${DEV_PASSWORD}.`);
 }
 
 main()

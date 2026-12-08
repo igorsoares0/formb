@@ -9,8 +9,10 @@ export async function GET(request: NextRequest) {
   if (!to) return NextResponse.json({ error: "Missing ?to=" }, { status: 400 });
   const messages = await readOutbox(to);
   const subject = request.nextUrl.searchParams.get("subject");
-  const message = subject ? messages.find((m) => m.subject.includes(subject)) : messages[0];
+  // ?since=<ISO time>: only messages sent after it (the outbox outlives test runs).
+  const since = request.nextUrl.searchParams.get("since") ?? "";
+  const message = messages.find((m) => (!subject || m.subject.includes(subject)) && m.sentAt > since);
   if (!message) return NextResponse.json({ error: "No email yet" }, { status: 404 });
   const link = /https?:\/\/[^\s\])>]+/.exec(message.text)?.[0] ?? null;
-  return NextResponse.json({ subject: message.subject, text: message.text, replyTo: message.replyTo ?? null, link, count: messages.length });
+  return NextResponse.json({ subject: message.subject, text: message.text, replyTo: message.replyTo ?? null, link, sentAt: message.sentAt, count: messages.length });
 }

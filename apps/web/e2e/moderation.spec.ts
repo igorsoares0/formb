@@ -27,7 +27,7 @@ test("suspicious forms are flagged, reviewed and blocked", async ({ page, browse
   // A reviewer signs in to the queue; the worker has flagged the form on publish.
   const context = await browser.newContext();
   const admin = await context.newPage();
-  await signIn(admin, "admin@e2e.example");
+  await signIn(admin, "reviewer@e2e.example");
   const item = admin.getByTestId("review-item").filter({ hasText: new URL(publicUrl).pathname });
   await expect
     .poll(
@@ -69,7 +69,7 @@ test("three reports put a form in the queue; the queue is staff-only", async ({ 
 
   const context = await browser.newContext();
   const admin = await context.newPage();
-  await signIn(admin, "admin@e2e.example");
+  await signIn(admin, "reviewer@e2e.example");
   await admin.goto("/admin");
   const item = admin.getByTestId("review-item").filter({ hasText: `/${slug}` });
   await expect(item).toContainText("Reported 3 times");

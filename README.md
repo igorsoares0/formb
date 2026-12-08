@@ -29,8 +29,9 @@ pnpm db:seed                  # dev user dev@formline.local + three published sa
 pnpm dev                      # web app on http://localhost:3000 + the worker
 ```
 
-Sign in with any email: the magic link is printed in the dev server console (no email service needed).
-`dev@formline.local` (from the seed) owns a Pro workspace, so Pro themes and customisation can be tried before billing exists.
+Sign in as `dev@formline.local` with the password `formline-dev` (set by the seed; override with `DEV_PASSWORD`), or create an account at `/signup` (the confirmation link lands in the console and the dev outbox).
+That seeded account owns a Pro workspace, so Pro themes and customisation can be tried before billing exists.
+Without a Resend key, emails (password resets, invites, notifications) are printed in the console and kept in the dev outbox.
 Published forms open at `http://forms.localhost:3000/<slug>` (the public forms host) or `http://localhost:3000/f/<slug>`.
 
 ## Checks

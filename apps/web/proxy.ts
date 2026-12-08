@@ -7,7 +7,7 @@ import { getSessionCookie } from "better-auth/cookies";
  * 2. App host: optimistic redirect to /login when there is no session cookie.
  *    Real authorization happens in every page, action and route handler.
  */
-const PUBLIC_PATHS = ["/login", "/invite/", "/f/", "/api/", "/_next/", "/_formline/", "/embed.js"];
+const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/invite/", "/f/", "/api/", "/_next/", "/_formline/", "/embed.js"];
 /** Public forms may be embedded anywhere; everything else refuses to be framed (clickjacking). */
 const FRAMEABLE_PATHS = ["/f/", "/_formline/", "/embed.js", "/api/public/"];
 

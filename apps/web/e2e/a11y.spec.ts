@@ -23,6 +23,10 @@ test("WCAG 2.2 AA: app screens and public forms", async ({ page, browser }) => {
 
   await page.goto("/login");
   found.push(...(await audit(page, "login")));
+  await page.goto("/signup");
+  found.push(...(await audit(page, "signup")));
+  await page.goto("/forgot-password");
+  found.push(...(await audit(page, "forgot password")));
 
   await signIn(page);
   found.push(...(await audit(page, "dashboard")));

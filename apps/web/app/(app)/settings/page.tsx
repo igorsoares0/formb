@@ -9,7 +9,8 @@ import { founderSlotsLeft } from "@/lib/billing/events";
 import { requireMemberPage } from "@/lib/session";
 import { storageUsedBytes } from "@/lib/uploads";
 import { UpgradeCard, type CheckoutOffer } from "./checkout";
-import { CancelLink, DeleteAccount, MembersPanel, PortalButtons, SettingsSection, WorkspaceForm, type InviteRow, type MemberRow } from "./sections";
+import { PASSWORD_MIN_LENGTH } from "@/lib/auth";
+import { CancelLink, ChangePassword, DeleteAccount, MembersPanel, PortalButtons, SettingsSection, WorkspaceForm, type InviteRow, type MemberRow } from "./sections";
 
 export const metadata: Metadata = { title: "Settings" };
 
@@ -54,7 +55,7 @@ async function SettingsContent() {
   const isOwner = member.role === "OWNER";
   const isPro = member.workspace.plan === "PRO";
   const workspaceId = member.workspace.id;
-  const [workspace, members, invites, subscription, quota, storage, responses, forms] = await Promise.all([
+  const [workspace, members, invites, subscription, quota, storage, responses, forms, credential] = await Promise.all([
     db.workspace.findUniqueOrThrow({ where: { id: workspaceId }, select: { name: true, notificationEmail: true } }),
     db.member.findMany({ where: { workspaceId }, orderBy: { createdAt: "asc" }, include: { user: { select: { name: true, email: true } } } }),
     db.invite.findMany({ where: { workspaceId }, orderBy: { createdAt: "asc" } }),
@@ -63,6 +64,7 @@ async function SettingsContent() {
     storageUsedBytes(workspaceId),
     db.response.count({ where: { form: { workspaceId }, status: "COMPLETED" } }),
     db.form.count({ where: { workspaceId, deletedAt: null } }),
+    db.account.findFirst({ where: { userId: member.user.id, providerId: "credential" }, select: { id: true } }),
   ]);
   const now = nowMs();
   const memberRows: MemberRow[] = members.map((m) => ({ id: m.id, name: m.user.name, email: m.user.email, role: m.role, joined: day.format(m.createdAt), isYou: m.userId === member.user.id }));
@@ -151,6 +153,10 @@ async function SettingsContent() {
           ) : null}
         </SettingsSection>
       ) : null}
+
+      <SettingsSection id="password" title="Password" description={`Signs you in as ${member.user.email}. Only you can see or change it.`}>
+        <ChangePassword hasPassword={Boolean(credential)} minLength={PASSWORD_MIN_LENGTH} />
+      </SettingsSection>
 
       {isOwner ? (
         <SettingsSection id="delete" title="Delete account" description="This can't be undone after 30 days.">

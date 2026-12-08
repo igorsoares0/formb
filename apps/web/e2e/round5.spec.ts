@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { createAndPublish, publish, signIn, openForm } from "./helpers";
+import { createAndPublish, publish, signIn, openForm, signInHere, signUpHere, waitForEmail } from "./helpers";
 
 const SECRET = "pdl_ntfset_e2e_secret";
 let sequence = 0;
@@ -122,11 +122,12 @@ test("invites: a member joins, switches workspaces, and is removed", async ({ pa
   const member = await context.newPage();
   await member.goto(invite.link);
   await member.getByRole("link", { name: "Sign in to accept" }).click();
-  await member.getByLabel("Email").fill(memberEmail);
-  await member.getByRole("button", { name: "Email me a sign-in link" }).click();
-  await expect(member.getByText("Check your email")).toBeVisible();
-  const login = await (await member.request.get(`/api/dev/last-email?to=${encodeURIComponent(memberEmail)}&subject=sign-in`)).json();
-  await member.goto(login.link);
+  // New to Formline: create the account from the sign-in page and come back to the invite.
+  await member.getByRole("link", { name: "Create an account" }).click();
+  const since = new Date().toISOString();
+  await signUpHere(member, memberEmail);
+  // The confirmation link signs them in and returns to the invite.
+  await member.goto((await waitForEmail(member, memberEmail, since, "Confirm your email")).link);
   await member.getByRole("button", { name: "Accept invite" }).click();
   await expect(member.getByRole("link", { name: "Contact us" })).toBeVisible();
   await expect(member.getByRole("button", { name: "Switch workspace" })).toContainText("Studio Marlowe");
@@ -160,11 +161,8 @@ test("deleting the account takes forms offline and blocks sign-in", async ({ pag
   await expect(page.getByRole("heading", { name: "Form not found" })).toBeVisible();
 
   await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Email me a sign-in link" }).click();
-  await expect(page.getByText("Check your email")).toBeVisible();
-  const { link } = await (await page.request.get(`/api/dev/last-email?to=${encodeURIComponent(email)}`)).json();
-  await page.goto(link);
+  await signInHere(page, email);
+  await expect(page.locator("p[role=alert]")).toHaveText("This account was deleted.");
   await page.goto("/");
   await expect(page).toHaveURL(/\/login/);
 });

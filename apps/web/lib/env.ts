@@ -38,7 +38,7 @@ export const env = {
   get turnstileSecret() {
     return optional("TURNSTILE_SECRET_KEY");
   },
-  /** Exposes /api/dev/* helpers (outbox for magic links). Never on in real production. */
+  /** Exposes /api/dev/* helpers (email outbox, plan switch). Never on in real production. */
   get devTools() {
     return process.env.NODE_ENV !== "production" || optional("FORMLINE_DEV_TOOLS") === "1";
   },
