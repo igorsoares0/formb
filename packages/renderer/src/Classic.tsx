@@ -8,7 +8,7 @@ import {
   type FormDocument,
   type HiddenValues,
   type RespondentMessages,
-} from "@formline/form-core";
+} from "@formline/form-core/runtime";
 import { Badge, Honeypot, TopBar } from "./Chrome";
 import { FieldError } from "./fields/FieldError";
 import { CheckIcon } from "./icons";

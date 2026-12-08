@@ -1,4 +1,4 @@
-import type { AnswerValue, Answers, Block, HiddenValues, Variables } from "@formline/form-core";
+import type { AnswerValue, Answers, Block, HiddenValues, Variables } from "@formline/form-core/runtime";
 
 export type RendererMode = "live" | "preview" | "test";
 

@@ -1,4 +1,5 @@
-import { isInputBlock, type FormDocument } from "./schema";
+import type { FormDocument } from "./schema";
+import { isInputBlock } from "./block-kinds";
 
 export function countInputBlocks(form: FormDocument): number {
   return form.blocks.filter(isInputBlock).length;

@@ -2,7 +2,7 @@ import { createServer, type IncomingMessage, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test, type Page } from "@playwright/test";
 import { verifyWebhook } from "@formline/jobs";
-import { createAndPublish, signIn } from "./helpers";
+import { createAndPublish, signIn, openForm } from "./helpers";
 
 async function outbox(page: Page, to: string, subject: string) {
   let found: { subject: string; text: string; replyTo: string | null } | null = null;
@@ -30,7 +30,7 @@ test("respondent uploads a file; the owner downloads it and gets an email", asyn
   const { publicUrl, editUrl } = await createAndPublish(page, /Customer feedback/);
 
   const respondent = await browser.newPage();
-  await respondent.goto(publicUrl);
+  await openForm(respondent, publicUrl);
   await respondent.getByRole("radio", { name: "8" }).click();
   await respondent.getByRole("checkbox", { name: /Speed/ }).click();
   await respondent.getByLabel(/Attach a screenshot/).setInputFiles({ name: "bug.png", mimeType: "image/png", buffer: Buffer.from("fake png bytes") });
@@ -93,7 +93,7 @@ test.describe("webhooks", () => {
     await expect(page.getByTestId("webhook-deliveries")).toContainText("Delivered");
 
     const respondent = await browser.newPage();
-    await respondent.goto(publicUrl);
+    await openForm(respondent, publicUrl);
     await respondent.getByRole("textbox").fill("Ana");
     await respondent.keyboard.press("Enter");
     await respondent.getByRole("textbox").fill("ana@example.com");
@@ -116,7 +116,7 @@ test("responses: search, detail, CSV export and delete", async ({ page, browser 
   const { publicUrl, editUrl } = await createAndPublish(page, /Website quote/);
   const answer = async (pages: string, budget: string) => {
     const p = await browser.newPage();
-    await p.goto(publicUrl);
+    await openForm(p, publicUrl);
     await p.getByRole("button", { name: "Start" }).click();
     await p.getByRole("textbox").fill(pages);
     await p.keyboard.press("Enter");
@@ -165,7 +165,7 @@ test("Pro: partial responses, funnel and respondent confirmation", async ({ page
   // One completed response…
   const respondentEmail = `bia-${Date.now()}@example.com`;
   const done = await browser.newPage();
-  await done.goto(publicUrl);
+  await openForm(done, publicUrl);
   await done.getByRole("textbox").fill("Bia");
   await done.keyboard.press("Enter");
   await done.getByRole("textbox").fill(respondentEmail);
@@ -177,7 +177,7 @@ test("Pro: partial responses, funnel and respondent confirmation", async ({ page
 
   // …and one that stops after the first question.
   const partial = await browser.newPage();
-  await partial.goto(publicUrl);
+  await openForm(partial, publicUrl);
   await partial.getByRole("textbox").fill("Caio");
   await partial.keyboard.press("Enter");
   await expect(partial.getByRole("heading", { name: "Your email" })).toBeVisible();

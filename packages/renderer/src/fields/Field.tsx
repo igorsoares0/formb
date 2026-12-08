@@ -1,4 +1,4 @@
-import type { BlockType } from "@formline/form-core";
+import type { BlockType } from "@formline/form-core/runtime";
 import { ChoiceField } from "./ChoiceField";
 import { DropdownField } from "./DropdownField";
 import { FileField } from "./FileField";

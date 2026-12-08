@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   estimateMinutes,
   evaluateExit,
@@ -12,7 +12,7 @@ import {
   type HiddenValues,
   type RespondentMessages,
   type Variables,
-} from "@formline/form-core";
+} from "@formline/form-core/runtime";
 import { Badge, Honeypot, TopBar } from "./Chrome";
 import { isTypingTarget } from "./fields/keyboard";
 import { FieldError } from "./fields/FieldError";
@@ -199,7 +199,7 @@ export function Conversational({ form, hidden, messages, mode, brand, showBadge,
   );
 
   // Enter moves on from screens and fields that do not handle it themselves.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Enter" || event.defaultPrevented || event.isComposing) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;

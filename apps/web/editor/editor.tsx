@@ -36,6 +36,7 @@ export interface EditorProps {
   isPro: boolean;
   notifications: { notifyOwner: boolean; confirmRespondent: boolean };
   showBadge: boolean;
+  blocked: boolean;
 }
 
 export function Editor(props: EditorProps) {
@@ -253,6 +254,11 @@ function EditorShell(props: EditorProps) {
         </div>
       </div>
 
+      {props.blocked ? (
+        <div className="border-b border-error-line bg-error-tint px-4 py-2 text-caption text-error" role="alert">
+          This form was taken down after an abuse review, so its public link is offline and it can&apos;t be published. Contact support if you think this is a mistake.
+        </div>
+      ) : null}
       {issues.length > 0 ? (
         <div className="flex items-center gap-2 border-b border-warning-tint bg-warning-tint px-4 py-1.5 text-caption text-warning" role="status">
           {issues.length} thing{issues.length === 1 ? "" : "s"} to fix before publishing: {issues[0]!.message}
@@ -311,6 +317,7 @@ function EditorShell(props: EditorProps) {
         onUnpublish={unpublish}
         closesAt={props.closesAt}
         responseLimit={props.responseLimit}
+        layout={doc.layout}
       />
     </div>
   );

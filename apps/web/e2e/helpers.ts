@@ -38,3 +38,9 @@ export async function createAndPublish(page: Page, templateLabel: RegExp) {
   const publicUrl = await publish(page);
   return { publicUrl, editUrl };
 }
+
+/** Opens a public form and waits until it is interactive (the page hydrates after load). */
+export async function openForm(page: Page, url: string) {
+  await page.goto(url);
+  await page.waitForSelector("html[data-hydrated]");
+}

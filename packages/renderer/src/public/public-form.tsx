@@ -1,18 +1,11 @@
-"use client";
-
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { FormDocument, HiddenValues } from "@formline/form-core";
-import { getMessages } from "@formline/form-core";
-import { FormRenderer, type RendererCallbacks, type SubmitResult } from "@formline/renderer";
+import { getMessages } from "@formline/form-core/runtime";
+import { FormRenderer } from "../FormRenderer";
+import type { RendererCallbacks, SubmitResult } from "../types";
+import type { PublicPageData } from "./data";
 import { getTurnstileToken } from "./turnstile";
 
-interface Props {
-  slug: string;
-  form: FormDocument;
-  hidden: HiddenValues;
-  showBadge: boolean;
-  turnstileSiteKey?: string;
-}
+type Props = PublicPageData;
 
 interface Session {
   responseId: string;
@@ -30,11 +23,26 @@ async function postJson(url: string, body: unknown, init: { method?: string; tok
 }
 
 /** Connects the renderer to the public API: start, partial saves, submit and reports. */
-export function PublicForm({ slug, form, hidden, showBadge, turnstileSiteKey }: Props) {
-  const base = `/api/public/${encodeURIComponent(slug)}`;
+/** Tells the embedding page (formline embed script) about size changes and submissions. */
+function postToHost(message: { type: "resize" | "submitted"; height?: number }) {
+  if (window.parent !== window) window.parent.postMessage({ source: "formline", ...message }, "*");
+}
+
+export function PublicForm({ slug, form, hidden, showBadge, turnstileSiteKey, apiBase, embed }: Props) {
+  const base = `${apiBase ?? ""}/api/public/${encodeURIComponent(slug)}`;
   const session = useRef<Promise<Session | null> | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
   const messages = getMessages(form.settings.locale);
+
+  // Inside an embed iframe, report the content height so the host can size the frame.
+  useEffect(() => {
+    if (!embed) return;
+    const report = () => postToHost({ type: "resize", height: document.documentElement.scrollHeight });
+    const observer = new ResizeObserver(report);
+    observer.observe(document.body);
+    report();
+    return () => observer.disconnect();
+  }, [embed]);
 
   // Count the visit for the funnel once the page is actually shown.
   useEffect(() => {
@@ -65,7 +73,10 @@ export function PublicForm({ slug, form, hidden, showBadge, turnstileSiteKey }: 
           { answers, trap, turnstileToken },
           { token: s.token },
         );
-        if (ok) return { ok: true, endingId: typeof data.endingId === "string" ? data.endingId : undefined };
+        if (ok) {
+          if (embed) postToHost({ type: "submitted" });
+          return { ok: true, endingId: typeof data.endingId === "string" ? data.endingId : undefined };
+        }
         return {
           ok: false,
           message: typeof data.message === "string" ? data.message : messages.submitFailed,
@@ -93,7 +104,7 @@ export function PublicForm({ slug, form, hidden, showBadge, turnstileSiteKey }: 
 
   return (
     <>
-      <FormRenderer form={form} hidden={hidden} showBadge={showBadge} callbacks={callbacks} style={{ minHeight: "100dvh" }} />
+      <FormRenderer form={form} hidden={hidden} showBadge={showBadge} callbacks={callbacks} />
       {reportOpen ? <ReportDialog base={base} onClose={() => setReportOpen(false)} /> : null}
     </>
   );

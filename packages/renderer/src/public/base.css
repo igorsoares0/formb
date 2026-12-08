@@ -1,0 +1,16 @@
+/* Page-level reset for the standalone public form page. */
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+body {
+  -webkit-text-size-adjust: 100%;
+}
+#fl-app > .fl-root {
+  min-height: 100dvh;
+}
+/* Inside the embed iframe the page sizes to its content (classic) or the frame (conversational). */
+body.fl-embedded #fl-app > .fl-root[data-layout="classic"] {
+  min-height: 0;
+}

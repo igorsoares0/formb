@@ -93,7 +93,7 @@ export function NewForm({ ai }: { ai: AiInfo }) {
             onClick={() => setMode(option.mode)}
             className={`flex flex-col gap-3 rounded-card border p-4 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-55 ${mode === option.mode ? "border-green bg-green-tint" : "border-rule bg-surface hover:border-rule-strong"}`}
           >
-            <span className="flex items-center justify-between font-mono text-[11px] text-ink-3">
+            <span className={`flex items-center justify-between font-mono text-[11px] ${mode === option.mode ? "text-ink-2" : "text-ink-3"}`}>
               {String(i + 1).padStart(2, "0")}
               <kbd className="rounded-[4px] border border-field-line bg-surface px-1 text-[10.5px] text-ink-2">{option.key}</kbd>
             </span>
@@ -114,12 +114,15 @@ export function NewForm({ ai }: { ai: AiInfo }) {
                 <li key={t.key}>
                   <form action={createFormAction}>
                     <input type="hidden" name="template" value={t.key} />
-                    <button type="submit" className="flex w-full flex-col gap-2 text-left" aria-label={`Use template: ${t.label}`}>
-                      <span className="flex h-28 w-full flex-col justify-between rounded-card p-3.5 outline-1 outline-rule hover:outline-2 hover:outline-green" style={{ background: vars["--fl-bg"], color: vars["--fl-text"], outlineStyle: "solid" }}>
+                    <button type="submit" className="flex w-full flex-col gap-2 text-left">
+                      <span aria-hidden="true" className="flex h-28 w-full flex-col justify-between rounded-card p-3.5 outline-1 outline-rule hover:outline-2 hover:outline-green" style={{ background: vars["--fl-bg"], color: vars["--fl-text"], outlineStyle: "solid" }}>
                         <span className="font-mono text-[10px] uppercase opacity-70">{t.category}</span>
                         <span style={{ fontFamily: vars["--fl-font-display"], fontSize: 20, lineHeight: 1.1 }}>{t.form.welcome?.title ?? t.form.title}</span>
                       </span>
-                      <span className="text-ui font-medium">{t.label}</span>
+                      <span className="text-ui font-medium">
+                        <span className="sr-only">Use template: </span>
+                        {t.label}
+                      </span>
                       <span className="text-caption text-ink-2">{t.description}</span>
                     </button>
                   </form>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, type CSSProperties } from "react";
-import { getMessages, type FormDocument, type HiddenValues } from "@formline/form-core";
+import { getMessages, type FormDocument, type HiddenValues } from "@formline/form-core/runtime";
 import { TestBanner } from "./Chrome";
 import { themeRootProps } from "./theme-root";
 import { Classic } from "./Classic";
@@ -45,6 +45,7 @@ export function FormRenderer({
       style={{ ...root.style, ...style }}
       lang={form.settings.locale}
       data-mode={mode}
+      data-layout={form.layout}
     >
       {mode === "test" ? <TestBanner onRestart={callbacks.onRestart} /> : null}
       <Layout

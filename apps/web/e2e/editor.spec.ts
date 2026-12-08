@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { publish, signIn } from "./helpers";
+import { publish, signIn, openForm } from "./helpers";
 
 test("build a form from blank: slash menu, canvas editing, undo, reorder, logic, publish, respond", async ({ page, browser }) => {
   await signIn(page);
@@ -58,7 +58,7 @@ test("build a form from blank: slash menu, canvas editing, undo, reorder, logic,
   const publicUrl = await publish(page);
 
   const respondent = await browser.newPage();
-  await respondent.goto(publicUrl);
+  await openForm(respondent, publicUrl);
   await respondent.getByRole("textbox").fill("Ana");
   await respondent.keyboard.press("Enter");
   await respondent.keyboard.press("b"); // Large

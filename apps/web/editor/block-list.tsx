@@ -27,7 +27,7 @@ function BlockRow({ block, index, selected, logicCount, onSelect }: { block: Blo
         <button type="button" className="cursor-grab text-ink-disabled hover:text-ink-2" aria-label={`Reorder ${block.title || meta.label}`} {...attributes} {...listeners}>
           <DragIcon />
         </button>
-        <span className="font-mono text-[11px] text-ink-3 tabular">{String(index + 1).padStart(2, "0")}</span>
+        <span className={`font-mono text-[11px] tabular ${selected ? "text-ink-2" : "text-ink-3"}`}>{String(index + 1).padStart(2, "0")}</span>
         <span aria-hidden="true" className={`grid h-[22px] place-items-center rounded-[5px] font-mono text-[10px] ${selected ? "bg-green text-white" : "bg-sunken text-body"}`}>
           {meta.glyph}
         </span>

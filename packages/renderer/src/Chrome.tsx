@@ -1,4 +1,4 @@
-import type { RespondentMessages, Theme } from "@formline/form-core";
+import type { RespondentMessages, Theme } from "@formline/form-core/runtime";
 import { LogoMark } from "./icons";
 import type { Brand } from "./types";
 

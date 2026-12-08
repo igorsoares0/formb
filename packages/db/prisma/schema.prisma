@@ -145,6 +145,12 @@ model Invite {
 /* Forms and responses                                                 */
 /* ------------------------------------------------------------------ */
 
+enum Moderation {
+  NONE
+  FLAGGED
+  BLOCKED
+}
+
 enum FormStatus {
   DRAFT
   PUBLISHED
@@ -170,6 +176,10 @@ model Form {
   confirmRespondent  Boolean    @default(false)
   /// Pro can hide the "Made with Formline" badge; Free always shows it.
   showBadge          Boolean    @default(true)
+  /// Abuse review: FLAGGED stays live until reviewed; BLOCKED takes the public link down.
+  moderation         Moderation @default(NONE)
+  moderationReasons  String[]   @default([])
+  moderatedAt        DateTime?
   createdAt          DateTime   @default(now())
   updatedAt          DateTime   @updatedAt
   /// Set when moved to the trash; purged after 30 days.
@@ -184,6 +194,7 @@ model Form {
   visits           FormVisit[]
 
   @@index([workspaceId, deletedAt])
+  @@index([moderation])
   @@map("form")
 }
 

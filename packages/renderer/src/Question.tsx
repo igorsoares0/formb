@@ -1,5 +1,5 @@
-import type { Block, FormDocument, RespondentMessages } from "@formline/form-core";
-import { interpolate, type ResponseState } from "@formline/form-core";
+import type { Block, FormDocument, RespondentMessages } from "@formline/form-core/runtime";
+import { interpolate, type ResponseState } from "@formline/form-core/runtime";
 import { Field } from "./fields/Field";
 import { FieldError } from "./fields/FieldError";
 import type { FieldProps } from "./fields/types";

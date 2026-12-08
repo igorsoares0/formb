@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createAndPublish, signIn } from "./helpers";
+import { createAndPublish, signIn, openForm } from "./helpers";
 
 test("sign in, publish a sample and answer it conversationally on desktop", async ({ page, browser }) => {
   await signIn(page);
@@ -7,7 +7,7 @@ test("sign in, publish a sample and answer it conversationally on desktop", asyn
   expect(publicUrl).toContain("forms.localhost");
 
   const respondent = await browser.newPage();
-  await respondent.goto(`${publicUrl}?utm_source=e2e`);
+  await openForm(respondent, `${publicUrl}?utm_source=e2e`);
   await expect(respondent.getByRole("heading", { name: "A weekend at the wheel" })).toBeVisible();
   await respondent.keyboard.press("Enter");
 
@@ -49,7 +49,7 @@ test("logic, variables and endings on a 390px phone", async ({ page, browser }) 
   const { publicUrl, editUrl } = await createAndPublish(page, /Website quote/);
 
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-  await phone.goto(publicUrl);
+  await openForm(phone, publicUrl);
   await phone.getByRole("button", { name: "Start" }).click();
   await phone.getByRole("textbox").fill("12");
   await phone.getByRole("button", { name: /OK/ }).click();
@@ -76,7 +76,7 @@ test("classic layout hides blocks with logic and validates before submit", async
   const { publicUrl } = await createAndPublish(page, /Customer feedback/);
 
   const respondent = await browser.newPage();
-  await respondent.goto(publicUrl);
+  await openForm(respondent, publicUrl);
   await respondent.getByRole("button", { name: "Submit" }).click();
   await expect(respondent.getByText("2 questions need an answer.")).toBeVisible();
   await respondent.getByRole("radio", { name: "9" }).click();

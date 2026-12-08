@@ -1,5 +1,5 @@
 import type { AnswerValue, Answers, Block, FormDocument, HiddenValues, Locale, Variables } from "./schema";
-import { isInputBlock } from "./schema";
+import { isInputBlock } from "./block-kinds";
 import { getMessages } from "./locales";
 import { isEmptyValue } from "./refs";
 import { computePath } from "./logic";

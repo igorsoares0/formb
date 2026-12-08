@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { ChoiceOption } from "@formline/form-core";
+import type { ChoiceOption } from "@formline/form-core/runtime";
 import { CheckIcon } from "../icons";
 import { LETTERS, useShortcut } from "./keyboard";
 import type { FieldProps } from "./types";

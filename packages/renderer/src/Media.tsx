@@ -1,4 +1,4 @@
-import type { Media as MediaData } from "@formline/form-core";
+import type { Media as MediaData } from "@formline/form-core/runtime";
 
 /** Converts YouTube/Vimeo page links into embeddable URLs; returns null for direct files. */
 function embedUrl(url: string): string | null {

@@ -30,7 +30,8 @@ export async function getPublishedForm(slug: string): Promise<PublishedForm | nu
     where: { slug },
     include: { publishedVersion: true, workspace: { select: { plan: true } } },
   });
-  if (!form || form.deletedAt || !form.publishedVersion || form.status === "DRAFT") return null;
+  // Blocked after an abuse review: the link goes offline like an unpublished form.
+  if (!form || form.deletedAt || !form.publishedVersion || form.status === "DRAFT" || form.moderation === "BLOCKED") return null;
   const parsed = formSchema.safeParse(form.publishedVersion.schema);
   if (!parsed.success) return null;
   const plan = form.workspace.plan;

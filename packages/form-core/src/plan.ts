@@ -1,4 +1,5 @@
 import type { FormDocument } from "./schema";
+import { findSensitiveBlocks } from "./moderation";
 import { getThemePreset } from "./themes";
 import type { FormIssue } from "./validate-form";
 
@@ -53,6 +54,13 @@ export function checkPlanFeatures(form: FormDocument, plan: PlanId): FormIssue[]
   }
   if (!limits.customTheme && isThemeCustomized(form)) {
     issues.push({ path: "theme", message: "Custom colours, fonts and logos are part of Pro." });
+  }
+  // Anti-abuse (spec): Free forms may not ask for passwords or card details.
+  if (plan === "FREE") {
+    for (const block of findSensitiveBlocks(form)) {
+      const index = form.blocks.indexOf(block);
+      issues.push({ path: `blocks.${index}.title`, message: `Question ${index + 1} asks for a password or card details, which Free forms can't collect.` });
+    }
   }
   return issues;
 }

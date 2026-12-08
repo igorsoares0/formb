@@ -8,11 +8,16 @@
   ],
   "exports": {
     ".": "./src/index.ts",
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./public-server": {
+      "types": "./src/public/server.d.mts",
+      "default": "./dist/public-server.mjs"
+    }
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "build:public": "node scripts/build-public.mjs"
   },
   "peerDependencies": {
     "react": "^19",
@@ -28,7 +33,10 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "esbuild": "0.28.2",
     "jsdom": "^31.0.1",
+    "preact": "11.3.0",
+    "preact-render-to-string": "6.8.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "^5.9.3",

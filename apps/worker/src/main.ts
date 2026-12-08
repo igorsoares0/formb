@@ -1,4 +1,5 @@
-import { QUEUES, getBoss, type ResponseJob, type WebhookJob } from "@formline/jobs";
+import { QUEUES, getBoss, type AbuseScanJob, type ResponseJob, type WebhookJob } from "@formline/jobs";
+import { scanForm, scanTraffic } from "./handlers/abuse-scan";
 import { closeScheduledForms, purgeDeleted } from "./handlers/maintenance";
 import { notifyOwner } from "./handlers/notify-owner";
 import { respondentConfirmation } from "./handlers/respondent-confirmation";
@@ -41,7 +42,20 @@ async function main() {
     if (purged.forms + purged.workspaces + purged.users > 0) console.info("[purge-deleted]", purged);
   }));
 
+  await boss.work<AbuseScanJob>(QUEUES.abuseScan, logged(QUEUES.abuseScan, async (jobs) => {
+    for (const job of jobs) {
+      if (job.data?.formId) {
+        const flags = await scanForm(job.data.formId);
+        if (flags.length > 0) console.info(`[abuse-scan] flagged form ${job.data.formId}:`, flags);
+      } else {
+        const flagged = await scanTraffic();
+        if (flagged > 0) console.info(`[abuse-scan] traffic checks flagged ${flagged} form(s)`);
+      }
+    }
+  }));
+
   await boss.schedule(QUEUES.closeScheduledForms, "*/5 * * * *");
+  await boss.schedule(QUEUES.abuseScan, "15 * * * *");
   await boss.schedule(QUEUES.purgeDeleted, "30 3 * * *");
 
   console.info("Formline worker started.");

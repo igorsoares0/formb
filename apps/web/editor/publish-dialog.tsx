@@ -25,6 +25,7 @@ interface PublishDialogProps {
   onUnpublish: () => void;
   closesAt: string | null;
   responseLimit: number | null;
+  layout: "conversational" | "classic";
 }
 
 type Tab = "embed" | "qr" | "closing";
@@ -57,7 +58,13 @@ export function PublishDialog(props: PublishDialogProps) {
     };
   }, [open, tab, url]);
 
-  const embedCode = `<iframe src="${url}" title="${props.title.replace(/"/g, "&quot;")}" style="width:100%;height:600px;border:0" loading="lazy"></iframe>`;
+  const [embedMode, setEmbedMode] = useState<"inline" | "popup">("inline");
+  const scriptTag = `<script src="${new URL(publicBase).origin}/embed.js" data-base="${publicBase.replace(/\/$/, "")}" async></script>`;
+  const safeTitle = props.title.replace(/[<>"&]/g, "");
+  const embedCode =
+    embedMode === "inline"
+      ? `<div data-formline="${slug}" data-formline-height="${props.layout === "classic" ? "auto" : "560"}" data-formline-title="${safeTitle}"></div>\n${scriptTag}`
+      : `<button type="button" data-formline-popup="${slug}">${safeTitle || "Open form"}</button>\n${scriptTag}`;
 
   return (
     <Dialog open={open} onClose={onClose} labelledBy="publish-title">
@@ -161,7 +168,22 @@ export function PublishDialog(props: PublishDialogProps) {
       <div className="min-h-[200px] px-6 pt-4 pb-6">
         {tab === "embed" ? (
           <div className="flex flex-col gap-2">
-            <p className="text-caption text-ink-2">Paste into any page. The auto-height script and the popup button come with the embed script.</p>
+            <Segmented
+              label="Embed type"
+              value={embedMode}
+              onChange={setEmbedMode}
+              options={[
+                { value: "inline", label: "Inline" },
+                { value: "popup", label: "Popup button" },
+              ]}
+            />
+            <p className="text-caption text-ink-2">
+              {embedMode === "inline"
+                ? props.layout === "classic"
+                  ? "Paste where the form should appear. Its height follows the content."
+                  : "Paste where the form should appear. Conversational forms keep a fixed height; change data-formline-height to adjust."
+                : "Paste anywhere: the button opens the form over your page. Style the button like any other."}
+            </p>
             <pre className="overflow-auto rounded-menu bg-ink p-4 font-mono text-[12px] leading-relaxed text-paper">
               <code>{embedCode}</code>
             </pre>

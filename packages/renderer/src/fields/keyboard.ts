@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 /** True when the key event comes from a place where typing letters should not trigger shortcuts. */
 export function isTypingTarget(target: EventTarget | null): boolean {
@@ -16,7 +16,9 @@ export function isTypingTarget(target: EventTarget | null): boolean {
 export function useShortcut(active: boolean, handler: (key: string, event: KeyboardEvent) => boolean | void) {
   const handlerRef = useRef(handler);
   handlerRef.current = handler;
-  useEffect(() => {
+  // Layout effect: the listener must exist as soon as the step is on screen, or a fast
+  // keypress right after a transition is lost (Preact runs plain effects after paint).
+  useLayoutEffect(() => {
     if (!active) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;

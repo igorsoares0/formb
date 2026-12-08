@@ -8,7 +8,6 @@
   --fl-rule: color-mix(in srgb, var(--fl-text) 12%, transparent);
   --fl-accent-soft: color-mix(in srgb, var(--fl-accent) 42%, transparent);
   --fl-accent-faint: color-mix(in srgb, var(--fl-accent) 10%, transparent);
-  --fl-error: #b3261e;
   --fl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   container-type: inline-size;
@@ -40,9 +39,6 @@
 .fl-root :focus-visible {
   outline: 2px solid var(--fl-text);
   outline-offset: 3px;
-}
-.fl-root[data-dark="true"] {
-  --fl-error: #ffb4a8;
 }
 
 /* Backgrounds --------------------------------------------------------- */
@@ -228,7 +224,7 @@
   gap: 8px;
   font-family: var(--fl-font-mono);
   font-size: 13px;
-  color: var(--fl-accent);
+  color: var(--fl-accent-ink, var(--fl-accent));
   margin-bottom: 16px;
 }
 .fl-title {
@@ -243,7 +239,7 @@
   overflow-wrap: anywhere;
 }
 .fl-required {
-  color: var(--fl-accent);
+  color: var(--fl-accent-ink, var(--fl-accent));
 }
 .fl-hero {
   margin: 0;
@@ -272,7 +268,7 @@
   font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--fl-accent);
+  color: var(--fl-accent-ink, var(--fl-accent));
   margin-bottom: 22px;
 }
 .fl-check {
@@ -321,7 +317,7 @@
   border-color: var(--fl-accent);
 }
 .fl-input[aria-invalid="true"] {
-  border-color: var(--fl-error);
+  border-color: var(--fl-error, #b3261e);
 }
 textarea.fl-input {
   resize: vertical;
@@ -393,7 +389,7 @@ textarea.fl-input {
   place-items: center;
   font-family: var(--fl-font-mono);
   font-size: 12px;
-  color: var(--fl-accent);
+  color: var(--fl-accent-ink, var(--fl-accent));
   flex: none;
   background: var(--fl-surface);
 }
@@ -620,7 +616,7 @@ textarea.fl-input {
   gap: 8px;
   margin-top: 12px;
   font-size: 14px;
-  color: var(--fl-error);
+  color: var(--fl-error, #b3261e);
 }
 .fl-honeypot {
   position: absolute;
@@ -769,7 +765,7 @@ textarea.fl-input {
 .fl-summary {
   margin-top: 14px;
   font-size: 14px;
-  color: var(--fl-error);
+  color: var(--fl-error, #b3261e);
 }
 .fl-summary button {
   border: 0;

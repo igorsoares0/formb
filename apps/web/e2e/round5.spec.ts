@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { createAndPublish, publish, signIn } from "./helpers";
+import { createAndPublish, publish, signIn, openForm } from "./helpers";
 
 const SECRET = "pdl_ntfset_e2e_secret";
 let sequence = 0;
@@ -72,7 +72,7 @@ test("Paddle webhooks drive the plan: founder upgrade, cancel at period end, dow
   const publicUrl = await publish(page);
 
   const visitor = await browser.newPage();
-  await visitor.goto(publicUrl);
+  await openForm(visitor, publicUrl);
   await expect(visitor.getByRole("heading", { name: "Hello?" })).toBeVisible();
   await expect(visitor.getByText("Made with Formline")).toHaveCount(0);
   await expect(visitor.locator(".fl-root")).toHaveAttribute("style", /--fl-accent:\s*#2B3FD6/);

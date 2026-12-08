@@ -218,10 +218,7 @@ export const BLOCK_TYPES = [
   "statement",
 ] as const satisfies readonly BlockType[];
 
-/** Blocks that only display content and never collect an answer. */
-export function isInputBlock(block: Block): boolean {
-  return block.type !== "statement";
-}
+export { isInputBlock } from "./block-kinds";
 
 /* ------------------------------------------------------------------ */
 /* Logic                                                               */

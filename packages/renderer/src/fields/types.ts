@@ -1,4 +1,4 @@
-import type { AnswerValue, Block, BlockOf, BlockType, RespondentMessages } from "@formline/form-core";
+import type { AnswerValue, Block, BlockOf, BlockType, RespondentMessages } from "@formline/form-core/runtime";
 import type { UploadedFile } from "../types";
 
 export interface FieldProps<T extends BlockType = BlockType> {

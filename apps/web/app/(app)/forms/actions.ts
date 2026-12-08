@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import { Prisma } from "@formline/db";
+import { QUEUES, enqueue } from "@formline/jobs";
 import {
   checkPlanFeatures,
   createBlankForm,
@@ -75,6 +76,9 @@ export async function publishAction(formId: string): Promise<ActionResult<{ vers
   const member = await requireMember();
   const form = await member.db.form.findFirst({ where: { id: formId, deletedAt: null } });
   if (!form) return { ok: false, error: "Form not found." };
+  if (form.moderation === "BLOCKED") {
+    return { ok: false, error: "This form was taken down after an abuse review.", issues: [{ path: "", message: "This form was taken down after an abuse review and can't be published." }] };
+  }
   const result = validateForm(form.draft);
   if (!result.ok) return { ok: false, error: "Fix the problems below before publishing.", issues: result.issues };
   const planIssues = checkPlanFeatures(result.form, member.workspace.plan);
@@ -89,6 +93,8 @@ export async function publishAction(formId: string): Promise<ActionResult<{ vers
     return created.number;
   });
   updateTag(publicFormTag(form.slug));
+  // Content review runs in the worker; publishing never waits for it.
+  await enqueue(QUEUES.abuseScan, { formId }, { singletonKey: `abuse-scan:${formId}:${version}` }).catch((error) => console.error("[publish] could not queue abuse scan", error));
   return { ok: true, data: { version } };
 }
 

@@ -3,8 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build && node scripts/prepare-standalone.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build": "node scripts/public-assets.mjs && next build && node scripts/prepare-standalone.mjs",
     "start": "node --env-file-if-exists=../../.env .next/standalone/apps/web/server.js",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
@@ -43,6 +43,7 @@
     "zustand": "5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@formline/jobs": "workspace:*",
     "@playwright/test": "1.65.2",
     "@tailwindcss/turbopack": "4.3.3",

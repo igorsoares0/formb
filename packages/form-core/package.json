@@ -9,7 +9,8 @@
     "./themes": "./src/themes.ts",
     "./samples": "./src/samples.ts",
     "./templates": "./src/templates.ts",
-    "./ai-draft": "./src/ai-draft.ts"
+    "./ai-draft": "./src/ai-draft.ts",
+    "./runtime": "./src/runtime.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

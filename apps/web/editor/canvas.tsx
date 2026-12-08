@@ -28,10 +28,14 @@ function RecallMenu({ doc, upTo, target, onInsert }: { doc: FormDocument; upTo: 
   if (sources.length === 0) return null;
   return (
     <Menu
-      label="Insert an earlier answer"
+      label="Recall an earlier answer"
       align="start"
       triggerClassName="rounded-control px-2 py-1 font-sans text-caption text-ink-2 hover:bg-quiet-hover"
-      trigger={<>@ Recall</>}
+      trigger={
+        <>
+          <span aria-hidden="true">@ </span>Recall
+        </>
+      }
       items={sources.map((s) => ({
         label: s.label.slice(0, 40),
         onSelect: () => {
@@ -199,7 +203,6 @@ function ClassicPreview({ block, index, onSelect }: { block: Block; index: numbe
     <div
       role="button"
       tabIndex={0}
-      aria-label={`Edit question ${index + 1}${block.title ? `: ${block.title}` : ""}`}
       onClick={onSelect}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -218,7 +221,10 @@ function ClassicPreview({ block, index, onSelect }: { block: Block; index: numbe
       <div className="fl-num" aria-hidden="true">
         {String(index + 1).padStart(2, "0")} →
       </div>
-      <h2 className="fl-title">{block.title || <span style={{ opacity: 0.4 }}>Your question here</span>}</h2>
+      <h2 className="fl-title">
+        <span className="sr-only">Edit question {index + 1}: </span>
+        {block.title || <span style={{ opacity: 0.4 }}>Your question here</span>}
+      </h2>
       {block.description ? <p className="fl-desc">{block.description}</p> : null}
       {block.type === "statement" ? null : (
         <div className="ed-inert" inert>

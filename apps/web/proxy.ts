@@ -7,7 +7,17 @@ import { getSessionCookie } from "better-auth/cookies";
  * 2. App host: optimistic redirect to /login when there is no session cookie.
  *    Real authorization happens in every page, action and route handler.
  */
-const PUBLIC_PATHS = ["/login", "/invite/", "/f/", "/api/", "/_next/"];
+const PUBLIC_PATHS = ["/login", "/invite/", "/f/", "/api/", "/_next/", "/_formline/", "/embed.js"];
+/** Public forms may be embedded anywhere; everything else refuses to be framed (clickjacking). */
+const FRAMEABLE_PATHS = ["/f/", "/_formline/", "/embed.js", "/api/public/"];
+
+function withFrameProtection(response: NextResponse, pathname: string): NextResponse {
+  if (!FRAMEABLE_PATHS.some((p) => pathname.startsWith(p))) {
+    response.headers.set("X-Frame-Options", "DENY");
+    response.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
+  }
+  return response;
+}
 
 export function proxy(request: NextRequest) {
   const host = request.headers.get("host");
@@ -15,7 +25,7 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (formsHost && host === formsHost) {
-    if (pathname.startsWith("/api/public/") || pathname.startsWith("/_next/") || pathname === "/favicon.ico") {
+    if (pathname.startsWith("/api/public/") || pathname.startsWith("/_next/") || pathname.startsWith("/_formline/") || pathname === "/embed.js" || pathname === "/favicon.ico") {
       return NextResponse.next();
     }
     const slug = pathname.split("/").filter(Boolean)[0];
@@ -24,14 +34,14 @@ export function proxy(request: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) return NextResponse.next();
+  if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) return withFrameProtection(NextResponse.next(), pathname);
   if (!getSessionCookie(request)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
     return NextResponse.redirect(url);
   }
-  return NextResponse.next();
+  return withFrameProtection(NextResponse.next(), pathname);
 }
 
 export const config = {

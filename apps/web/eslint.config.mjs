@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated public form and embed bundles.
+    "public/_formline/**",
+    "public/embed.js",
   ]),
 ]);
 

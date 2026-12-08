@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { themeToCssVars, type Theme } from "@formline/form-core";
+import { themeToCssVars, type Theme } from "@formline/form-core/runtime";
 
 /** Relative luminance check, used to pick error colours that stay readable on dark themes. */
 export function isDarkColor(hex: string): boolean {
