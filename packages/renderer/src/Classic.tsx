@@ -13,7 +13,8 @@ import { Badge, Honeypot, TopBar } from "./Chrome";
 import { FieldError } from "./fields/FieldError";
 import { CheckIcon } from "./icons";
 import { Media } from "./Media";
-import { Question, mediaPositionFor, questionNumber } from "./Question";
+import { CoverFrame } from "./Cover";
+import { CompactQuestion, Question, mediaPositionFor, questionNumber } from "./Question";
 import type { Brand, RendererCallbacks, RendererMode, SubmitResult } from "./types";
 
 const PROGRESS_DEBOUNCE_MS = 1000;
@@ -123,19 +124,21 @@ export function Classic({ form, hidden, messages, mode, brand, showBadge, callba
     window.scrollTo?.({ top: 0 });
   };
 
+  const compact = form.page?.style === "compact";
+
   if (endingId) {
     const ending = form.endings.find((e) => e.id === endingId) ?? form.endings[0]!;
     return (
-      <>
+      <CoverFrame form={form}>
         <TopBar theme={form.theme} brand={brand} />
-        <main className="fl-classic fl-enter" aria-live="polite">
+        <main className="fl-classic fl-enter" data-style={compact ? "compact" : undefined} aria-live="polite">
           <div className="fl-check" aria-hidden="true">
             <CheckIcon size={24} />
           </div>
           <h1 className="fl-hero">{interpolate(ending.title, form, state) || messages.thanksTitle}</h1>
           {ending.description ? <p className="fl-desc" style={{ marginTop: 20 }}>{interpolate(ending.description, form, state)}</p> : null}
         </main>
-      </>
+      </CoverFrame>
     );
   }
 
@@ -144,9 +147,9 @@ export function Classic({ form, hidden, messages, mode, brand, showBadge, callba
   const firstErrorIndex = firstError ? form.blocks.indexOf(firstError) : -1;
 
   return (
-    <>
+    <CoverFrame form={form}>
       <TopBar theme={form.theme} brand={brand} />
-      <main className="fl-classic">
+      <main className="fl-classic" data-style={compact ? "compact" : undefined}>
         {form.welcome ? (
           <header className="fl-classic-intro">
             <h1 className="fl-hero">{interpolate(form.welcome.title, form, state)}</h1>
@@ -163,6 +166,23 @@ export function Classic({ form, hidden, messages, mode, brand, showBadge, callba
         )}
         {form.blocks.map((block, index) => {
           if (!visible.has(block.id)) return null;
+          if (compact) {
+            return (
+              <div key={block.id} id={`flc-${block.id}`}>
+                <CompactQuestion
+                  form={form}
+                  block={block}
+                  index={index}
+                  state={state}
+                  messages={messages}
+                  error={errors[block.id]}
+                  onChange={(value) => setAnswer(block.id, value)}
+                  onUpload={callbacks.onUpload}
+                  idPrefix="flc"
+                />
+              </div>
+            );
+          }
           const position = mediaPositionFor(form, block);
           const side = (position === "left" || position === "right") && block.media ? position : null;
           return (
@@ -194,7 +214,7 @@ export function Classic({ form, hidden, messages, mode, brand, showBadge, callba
         <div className="fl-classic-submit">
           <Honeypot value={trap} onChange={setTrap} />
           <button type="button" className="fl-ok" onClick={() => void submit()} disabled={submitting}>
-            {messages.submit}
+            {form.page?.submitLabel || messages.submit}
           </button>
           {errorCount > 0 && firstError ? (
             <p className="fl-summary" role="alert">
@@ -215,6 +235,6 @@ export function Classic({ form, hidden, messages, mode, brand, showBadge, callba
           ) : null}
         </footer>
       </main>
-    </>
+    </CoverFrame>
   );
 }

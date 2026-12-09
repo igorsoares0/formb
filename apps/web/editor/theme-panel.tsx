@@ -5,6 +5,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Select } from "@/components/ui/select";
 import { useEditor } from "./context";
 import { FieldRow, ProBadge, Section, inputClass } from "./panel-ui";
+import { PagePanel } from "./page-panel";
 import { PhotoPanel } from "./photo-panel";
 import { UploadButton } from "./upload-button";
 
@@ -136,6 +137,76 @@ export function ThemePanel({ isPro }: { isPro: boolean }) {
           <FieldRow label={`Corners · ${theme.radius}px`}>
             {(id) => <input id={id} type="range" min={0} max={16} value={theme.radius} onChange={(e) => updateTheme((t) => void (t.radius = Number(e.target.value)), "radius")} className="accent-green" />}
           </FieldRow>
+          <Segmented
+            label="Title case"
+            value={theme.typography?.titleCase ?? "normal"}
+            onChange={(v) => updateTheme((t) => void (t.typography = { ...t.typography, titleCase: v }))}
+            options={[
+              { value: "normal", label: "Aa" },
+              { value: "uppercase", label: "AA" },
+            ]}
+          />
+          <FieldRow label={`Title letter spacing · ${theme.typography?.titleTracking ?? 0}em`}>
+            {(id) => <input id={id} type="range" min={-0.03} max={0.2} step={0.01} value={theme.typography?.titleTracking ?? 0} onChange={(e) => updateTheme((t) => void (t.typography = { titleCase: "normal", ...t.typography, titleTracking: Number(e.target.value) }), "tracking")} className="accent-green" />}
+          </FieldRow>
+          <FieldRow label="Title weight">
+            {(id) => (
+              <Select
+                id={id}
+                value={String(theme.typography?.titleWeight ?? "")}
+                onChange={(e) =>
+                  updateTheme((t) => {
+                    const weight = e.target.value ? Number(e.target.value) : undefined;
+                    t.typography = { titleCase: "normal", ...t.typography, titleWeight: weight };
+                  })
+                }
+              >
+                <option value="">Font default</option>
+                <option value="300">Light</option>
+                <option value="400">Regular</option>
+                <option value="500">Medium</option>
+                <option value="700">Bold</option>
+              </Select>
+            )}
+          </FieldRow>
+          <Segmented
+            label="Button"
+            value={theme.button?.align ?? "start"}
+            onChange={(v) => updateTheme((t) => void (t.button = { case: "normal", size: "md", ...t.button, align: v }))}
+            options={[
+              { value: "start", label: "Left" },
+              { value: "center", label: "Centre" },
+              { value: "stretch", label: "Full" },
+            ]}
+          />
+          <Segmented
+            label="Button size"
+            value={theme.button?.size ?? "md"}
+            onChange={(v) => updateTheme((t) => void (t.button = { case: "normal", align: "start", ...t.button, size: v }))}
+            options={[
+              { value: "sm", label: "S" },
+              { value: "md", label: "M" },
+              { value: "lg", label: "L" },
+            ]}
+          />
+          <Segmented
+            label="Button case"
+            value={theme.button?.case ?? "normal"}
+            onChange={(v) => updateTheme((t) => void (t.button = { align: "start", size: "md", ...t.button, case: v }))}
+            options={[
+              { value: "normal", label: "Aa" },
+              { value: "uppercase", label: "AA" },
+            ]}
+          />
+          <Segmented
+            label="Field border"
+            value={theme.fields?.borderColor ?? "soft"}
+            onChange={(v) => updateTheme((t) => void (t.fields = { borderWidth: 1, ...t.fields, borderColor: v }))}
+            options={[
+              { value: "soft", label: "Soft" },
+              { value: "text", label: "Text colour" },
+            ]}
+          />
           {theme.background.type === "image" && theme.background.image ? (
             <div className="flex flex-col gap-1.5">
               <span className="text-caption font-medium text-ink">Background photo</span>
@@ -190,6 +261,7 @@ export function ThemePanel({ isPro }: { isPro: boolean }) {
           </p>
         ) : null}
       </Section>
+      <PagePanel />
     </>
   );
 }

@@ -9,7 +9,7 @@ import {
   type Block,
   type FormDocument,
 } from "@formline/form-core";
-import { Backdrop, Field, Media, Progress, QuestionMarker, TopBar, chromeOf, counterText, enterHint, mediaPositionFor, nextHasTick, nextLabel, themeRootProps } from "@formline/renderer";
+import { Backdrop, CompactQuestion, CoverFrame, Field, Media, Progress, QuestionMarker, TopBar, chromeOf, counterText, enterHint, mediaPositionFor, nextHasTick, nextLabel, themeRootProps } from "@formline/renderer";
 import { Menu } from "@/components/ui/menu";
 import { Switch } from "@/components/ui/switch";
 import { AutoTextarea } from "./auto-textarea";
@@ -245,11 +245,12 @@ function ClassicPreview({ block, index, onSelect }: { block: Block; index: numbe
  * Classic mode on the canvas: the whole page as respondents see it. The selected question is
  * edited in place; any other question is selected with a click.
  */
-function ClassicCanvas() {
+function ClassicCanvas({ brandName }: { brandName?: string | null }) {
   const doc = useEditor((s) => s.doc);
   const selection = useEditor((s) => s.selection);
   const select = useEditor((s) => s.select);
   const apply = useEditor((s) => s.apply);
+  const updateBlock = useEditor((s) => s.updateBlock);
   const messages = getMessages(doc.settings.locale);
   const selectedId = selection?.kind === "block" ? selection.id : null;
 
@@ -258,16 +259,23 @@ function ClassicCanvas() {
     document.getElementById(`edc-${selectedId}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [selectedId]);
 
+  const compact = doc.page?.style === "compact";
+
   if (selection?.kind === "ending") {
     return (
-      <div className="fl-classic">
-        <EndingEditor id={selection.id} />
-      </div>
+      <CoverFrame form={doc}>
+        <TopBar theme={doc.theme} brand={brandName ? { name: brandName } : undefined} />
+        <div className="fl-classic" data-style={compact ? "compact" : undefined}>
+          <EndingEditor id={selection.id} />
+        </div>
+      </CoverFrame>
     );
   }
 
   return (
-    <div className="fl-classic">
+    <CoverFrame form={doc}>
+    <TopBar theme={doc.theme} brand={brandName ? { name: brandName } : undefined} />
+    <div className="fl-classic" data-style={compact ? "compact" : undefined}>
       {doc.welcome ? (
         <header className="fl-classic-intro" onClick={() => selection?.kind !== "welcome" && select({ kind: "welcome" })}>
           <div className="fl-hero">
@@ -291,6 +299,49 @@ function ClassicCanvas() {
         const position = mediaPositionFor(doc, block);
         const side = (position === "left" || position === "right") && block.media ? position : null;
         const selected = block.id === selectedId;
+        if (compact && selected && COMPACT_TEXT_TYPES.has(block.type)) {
+          // Compact pages edit the question where it shows: as the label inside the field.
+          return (
+            <div key={block.id} id={`edc-${block.id}`} className="fl-compact-q rounded-[4px] outline-2 outline-offset-4 outline-green" style={{ outlineStyle: "solid" }} data-floating="">
+              <div className="fl-float">
+                <div className="fl-field">
+                  <div className="fl-input" style={{ height: block.type === "long_text" ? 92 : 46 }} />
+                </div>
+                <input
+                  aria-label="Question"
+                  className="fl-float-label fl-float-edit"
+                  placeholder="Your question here"
+                  value={block.title}
+                  onChange={(e) => updateBlock(block.id, (b) => void (b.title = e.target.value), `title:${block.id}`)}
+                />
+              </div>
+            </div>
+          );
+        }
+        if (compact && !selected) {
+          return (
+            <div
+              key={block.id}
+              id={`edc-${block.id}`}
+              role="button"
+              tabIndex={0}
+              aria-label={`Edit question ${index + 1}: ${block.title || "untitled"}`}
+              onClick={() => select({ kind: "block", id: block.id })}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  select({ kind: "block", id: block.id });
+                }
+              }}
+              className="cursor-pointer rounded-[4px] outline-1 outline-offset-4 outline-transparent hover:outline-[color-mix(in_srgb,var(--color-green)_35%,transparent)]"
+              style={{ outlineStyle: "solid" }}
+            >
+              <div className="ed-inert" inert>
+                <CompactQuestion form={doc} block={block} index={index} state={EMPTY_STATE} messages={messages} onChange={() => {}} idPrefix="edq" />
+              </div>
+            </div>
+          );
+        }
         return (
           <section key={block.id} id={`edc-${block.id}`} className="fl-classic-q" data-media={side ?? undefined}>
             <div className="fl-classic-q-main">
@@ -304,12 +355,26 @@ function ClassicCanvas() {
           </section>
         );
       })}
-      <div className="fl-classic-submit ed-inert">
-        <span className="fl-ok">{messages.submit}</span>
+      <div className="fl-classic-submit">
+        <span className="fl-ok">
+          <input
+            aria-label="Submit button label"
+            className="bg-transparent text-center outline-none"
+            style={{ width: `${Math.max(6, (doc.page?.submitLabel || messages.submit).length + 1)}ch`, textTransform: "inherit", letterSpacing: "inherit" }}
+            value={doc.page?.submitLabel ?? ""}
+            placeholder={messages.submit}
+            onChange={(e) => apply((d) => void (d.page = { ...d.page, submitLabel: e.target.value || undefined }), "submit-label")}
+          />
+        </span>
       </div>
     </div>
+    </CoverFrame>
   );
 }
+
+const EMPTY_STATE = { answers: {}, variables: {}, hidden: {} };
+/** Blocks edited in place as a floating label on compact pages (others use the full editor). */
+const COMPACT_TEXT_TYPES = new Set<Block["type"]>(["short_text", "long_text", "email", "phone", "url", "number"]);
 
 function WelcomeEditor() {
   const welcome = useEditor((s) => s.doc.welcome);
@@ -441,7 +506,7 @@ export function Canvas({ device, onAddBlock, brandName }: { device: "desktop" | 
         >
           <Backdrop theme={doc.theme} />
           {doc.layout === "classic" ? (
-            <ClassicCanvas />
+            <ClassicCanvas brandName={brandName} />
           ) : (
             <>
               {inColumn ? null : header}

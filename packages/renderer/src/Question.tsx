@@ -55,6 +55,76 @@ interface QuestionProps {
   idPrefix: string;
 }
 
+/** Blocks whose question reads as a label inside the field in compact pages. */
+const FLOATING_LABEL_TYPES = new Set<Block["type"]>(["short_text", "long_text", "email", "phone", "url", "number", "dropdown"]);
+
+/**
+ * A question on a compact classic page: no number or rule; text-like fields carry the question
+ * as a label inside the field that moves to the border once the field is focused or filled
+ * (it never disappears, unlike a placeholder). Other fields get a small label above.
+ */
+export function CompactQuestion(props: Omit<QuestionProps, "layout" | "active" | "inlineMedia">) {
+  const { form, block, state, messages, error, idPrefix } = props;
+  const ids = { input: `${idPrefix}-${block.id}-input`, label: `${idPrefix}-${block.id}-label`, error: `${idPrefix}-${block.id}-error` };
+  const title = interpolate(block.title, form, state);
+  const description = block.description ? interpolate(block.description, form, state) : undefined;
+  const floating = FLOATING_LABEL_TYPES.has(block.type);
+  const label = (
+    <>
+      {title}
+      {block.required ? (
+        <span className="fl-required" aria-hidden="true">
+          {" "}*
+        </span>
+      ) : null}
+    </>
+  );
+  const field = (
+    <Field
+      block={block}
+      value={state.answers[block.id]}
+      onChange={props.onChange}
+      error={error}
+      messages={messages}
+      layout="classic"
+      active={false}
+      ids={ids}
+      onUpload={props.onUpload}
+    />
+  );
+  if (block.type === "statement") {
+    return (
+      <div className="fl-compact-q" data-statement="">
+        <p className="fl-compact-statement" id={ids.label}>
+          {title}
+        </p>
+        {description ? <p className="fl-desc">{description}</p> : null}
+      </div>
+    );
+  }
+  return (
+    <div className="fl-compact-q" data-floating={floating || undefined} data-multiline={block.type === "long_text" || undefined}>
+      {floating ? (
+        <div className="fl-float">
+          {field}
+          <label className="fl-float-label" id={ids.label} htmlFor={ids.input}>
+            {label}
+          </label>
+        </div>
+      ) : (
+        <>
+          <div className="fl-compact-label" id={ids.label}>
+            {label}
+          </div>
+          {field}
+        </>
+      )}
+      {description ? <p className="fl-compact-desc">{description}</p> : null}
+      <FieldError id={ids.error} message={error} />
+    </div>
+  );
+}
+
 export function Question(props: QuestionProps) {
   const { form, block, index, state, messages, layout, active, error, inlineMedia, idPrefix } = props;
   const ids = { input: `${idPrefix}-${block.id}-input`, label: `${idPrefix}-${block.id}-label`, error: `${idPrefix}-${block.id}-error` };

@@ -1594,3 +1594,226 @@ textarea.fl-input {
 .fl-root[data-chrome="ledger"]:has(.fl-step:is([data-screen="welcome"], [data-screen="ending"])) .fl-progress {
   visibility: hidden;
 }
+
+/* ===================================================================== */
+/* Classic page: cover photo (split) and compact fields                  */
+/* ===================================================================== */
+.fl-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100%;
+}
+.fl-split[data-side="right"] .fl-cover {
+  order: 2;
+}
+.fl-cover {
+  position: relative;
+  min-height: 320px;
+  overflow: hidden;
+  background: var(--fl-surface);
+}
+.fl-cover img,
+.fl-cover video,
+.fl-cover iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--fl-cover-position, center);
+  border: 0;
+}
+.fl-split-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fl-split .fl-classic {
+  max-width: 520px;
+  margin: auto;
+  padding: 56px 48px;
+}
+.fl-split .fl-classic .fl-hero {
+  font-size: 56px;
+}
+
+.fl-classic[data-style="compact"] .fl-classic-intro {
+  margin-bottom: 4px;
+}
+.fl-classic[data-style="compact"] .fl-desc {
+  font-size: 14.5px;
+}
+.fl-compact-q {
+  margin-top: 12px;
+}
+.fl-compact-q .fl-field {
+  margin-top: 0;
+}
+.fl-compact-q .fl-input {
+  max-width: none;
+}
+.fl-compact-label {
+  margin: 18px 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: var(--fl-title-transform, none);
+  letter-spacing: 0.04em;
+}
+.fl-compact-desc {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--fl-secondary);
+}
+.fl-compact-statement {
+  margin: 18px 0 0;
+  font-size: 15px;
+}
+.fl-float {
+  position: relative;
+}
+.fl-float-label {
+  position: absolute;
+  left: 0;
+  top: 22px;
+  transform: translateY(-50%);
+  max-width: calc(100% - 16px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--fl-secondary);
+  pointer-events: none;
+  transition:
+    top 0.15s var(--fl-ease),
+    font-size 0.15s var(--fl-ease);
+}
+.fl-root[data-field="outline"] .fl-float-label,
+.fl-root[data-field="filled"] .fl-float-label {
+  left: 14px;
+}
+/* Until the field is used, the question sits inside it in place of the placeholder. */
+.fl-float .fl-input::placeholder {
+  color: transparent;
+}
+.fl-float:has(.fl-input:focus) .fl-input::placeholder {
+  color: color-mix(in srgb, var(--fl-text) 38%, transparent);
+}
+.fl-float:has(.fl-input:focus) .fl-float-label,
+.fl-float:has(:is(input, textarea).fl-input:not(:placeholder-shown)) .fl-float-label {
+  top: 0;
+  font-size: 10.5px;
+  padding: 0 4px;
+  margin-left: -4px;
+  background: var(--fl-bg);
+  color: var(--fl-text);
+}
+.fl-root[data-field="underline"] .fl-float:has(.fl-input:focus) .fl-float-label,
+.fl-root[data-field="underline"] .fl-float:has(:is(input, textarea).fl-input:not(:placeholder-shown)) .fl-float-label {
+  top: -4px;
+  padding: 0;
+  margin-left: 0;
+  background: none;
+}
+.fl-classic[data-style="compact"] .fl-input {
+  font-size: 15px;
+}
+.fl-root[data-field="underline"] .fl-classic[data-style="compact"] .fl-input {
+  padding-top: 14px;
+}
+.fl-classic[data-style="compact"] .fl-classic-submit {
+  margin-top: 28px;
+  padding-top: 0;
+  border-top: 0;
+}
+.fl-classic[data-style="compact"] .fl-foot-left {
+  margin-top: 28px !important;
+}
+
+/* ===================================================================== */
+/* Theme lettering, button and field options (theme.typography, .button, */
+/* .fields). Last in the file so they win over the curated chromes.      */
+/* ===================================================================== */
+.fl-root[data-title-case="uppercase"] {
+  --fl-title-transform: uppercase;
+}
+.fl-root[data-title-case="uppercase"] .fl-title,
+.fl-root[data-title-case="uppercase"] .fl-hero,
+.fl-root[data-title-case="uppercase"] .fl-float-label {
+  text-transform: uppercase;
+}
+.fl-root[data-title-tracking] .fl-title,
+.fl-root[data-title-tracking] .fl-hero {
+  letter-spacing: var(--fl-title-tracking);
+}
+.fl-root[data-title-weight] .fl-title,
+.fl-root[data-title-weight] .fl-hero {
+  font-weight: var(--fl-title-weight);
+}
+.fl-root[data-field-border] .fl-input {
+  border-width: var(--fl-field-border);
+}
+.fl-root[data-field-border][data-field="underline"] .fl-input {
+  border-width: 0 0 var(--fl-field-border);
+}
+.fl-root[data-button-case="uppercase"] .fl-ok {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.fl-root[data-button-size="sm"] .fl-ok {
+  height: 38px;
+  padding: 0 34px;
+  font-size: 12px;
+}
+.fl-root[data-button-size="lg"] .fl-ok {
+  height: 56px;
+  padding: 0 30px;
+  font-size: 17px;
+}
+.fl-root[data-button-align="center"] .fl-okrow {
+  justify-content: center;
+}
+.fl-root[data-button-align="center"] .fl-classic-submit {
+  text-align: center;
+}
+.fl-root[data-button-align="stretch"] .fl-ok {
+  width: 100%;
+}
+
+@container (max-width: 680px) {
+  .fl-split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .fl-split .fl-cover,
+  .fl-split[data-side="right"] .fl-cover {
+    order: 0;
+    min-height: 240px;
+  }
+  .fl-split .fl-classic {
+    padding: 32px 22px 40px;
+  }
+  .fl-split .fl-classic .fl-hero {
+    font-size: 40px;
+  }
+}
+
+/* Editor canvas: titles edited in text boxes keep the theme's lettering. */
+.fl-hero textarea,
+.fl-title textarea {
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+.fl-root[data-title-case="uppercase"] .fl-float-edit {
+  text-transform: uppercase;
+}
+.fl-float-edit {
+  pointer-events: auto;
+  border: 0;
+  background: transparent;
+  outline: none;
+  width: calc(100% - 28px);
+  font: inherit;
+  font-size: 13px;
+}

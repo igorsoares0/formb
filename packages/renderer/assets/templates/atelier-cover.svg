@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1200" width="900" height="1200" preserveAspectRatio="xMidYMid slice">
+  <!-- Formline artwork for the Atelier template: a felt-green ground with two coral forms. -->
+  <defs>
+    <filter id="felt" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7" result="noise"/>
+      <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0.24  0 0 0 0 0.36  0 0 0 0 0.16  0 0 0 0.35 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7FA24E"/>
+      <stop offset="1" stop-color="#5E8A3A"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F05A2E"/>
+      <stop offset="1" stop-color="#C93A1B"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="1200" fill="url(#ground)"/>
+  <rect width="900" height="1200" fill="#000" filter="url(#felt)"/>
+  <path d="M410 0 L360 1200" stroke="#9DBB6E" stroke-width="3" opacity=".45"/>
+  <g opacity=".22" fill="#2F4A1C">
+    <ellipse cx="260" cy="700" rx="120" ry="18"/>
+    <ellipse cx="640" cy="660" rx="120" ry="18"/>
+  </g>
+  <path d="M120 560 C180 470 300 450 380 470 C420 480 430 520 400 545 C340 590 230 610 150 640 C110 655 90 600 120 560 Z" fill="url(#coral)"/>
+  <path d="M780 520 C720 440 600 430 520 455 C480 468 472 508 502 532 C560 578 670 596 748 624 C788 638 810 580 780 520 Z" fill="url(#coral)"/>
+  <path d="M150 640 L210 1200 L330 1200 L380 560" fill="#F2D6C4"/>
+  <path d="M748 624 L700 1200 L580 1200 L520 540" fill="#F2D6C4"/>
+</svg>

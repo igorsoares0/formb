@@ -25,6 +25,13 @@ export function themeRootProps(theme: Theme) {
     "data-decor": theme.decor?.offsetShadow && theme.decor.overprint ? "offset" : undefined,
     "data-dark": isDarkColor(theme.colors.background) || undefined,
     "data-chrome": theme.chrome ?? "standard",
+    "data-title-case": theme.typography?.titleCase === "uppercase" ? "uppercase" : undefined,
+    "data-title-tracking": theme.typography?.titleTracking !== undefined ? "" : undefined,
+    "data-title-weight": theme.typography?.titleWeight !== undefined ? "" : undefined,
+    "data-button-case": theme.button?.case === "uppercase" ? "uppercase" : undefined,
+    "data-button-align": theme.button && theme.button.align !== "start" ? theme.button.align : undefined,
+    "data-button-size": theme.button && theme.button.size !== "md" ? theme.button.size : undefined,
+    "data-field-border": theme.fields ? "" : undefined,
     "data-wash": theme.background.type === "image" ? (theme.background.overlay?.direction ?? "even") : undefined,
   } as const;
 }

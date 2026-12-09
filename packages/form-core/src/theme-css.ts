@@ -26,6 +26,8 @@ export const FONTS: readonly FontDefinition[] = [
   { id: "archivo", label: "Archivo", fallback: "ui-sans-serif, system-ui, sans-serif" },
   { id: "instrument-serif", label: "Instrument Serif", fallback: "Georgia, serif" },
   { id: "space-mono", label: "Space Mono", fallback: "ui-monospace, monospace" },
+  { id: "italiana", label: "Italiana", fallback: "Didot, \"Bodoni 72\", Georgia, serif" },
+  { id: "bodoni-moda", label: "Bodoni Moda", fallback: "Didot, \"Bodoni 72\", Georgia, serif" },
 ];
 
 export function getFont(id: string): FontDefinition {
@@ -126,6 +128,12 @@ export function themeToCssVars(theme: Theme): Record<string, string> {
   const dark = contrastRatio("#FFFFFF", background) > contrastRatio("#000000", background);
   vars["--fl-error"] = readableOn(dark ? "#FFB4A8" : "#B3261E", background, text);
   if (theme.decor?.overprint) vars["--fl-overprint"] = theme.decor.overprint;
+  if (theme.typography?.titleTracking !== undefined) vars["--fl-title-tracking"] = `${theme.typography.titleTracking}em`;
+  if (theme.typography?.titleWeight !== undefined) vars["--fl-title-weight"] = String(theme.typography.titleWeight);
+  if (theme.fields) {
+    vars["--fl-field-border"] = `${theme.fields.borderWidth}px`;
+    if (theme.fields.borderColor === "text") vars["--fl-line"] = theme.colors.text;
+  }
   if (theme.decor?.offsetShadow) vars["--fl-offset-shadow"] = theme.decor.offsetShadow;
   if (theme.background.type === "gradient" && theme.background.gradient) {
     const g = theme.background.gradient;

@@ -16,3 +16,5 @@ export { mediaPositionFor } from "./Question";
 export { Backdrop, Progress, TopBar } from "./Chrome";
 export { QuestionMarker } from "./Question";
 export { chromeOf, counterText, enterHint, nextHasTick, nextLabel } from "./theme-chrome";
+export { CoverFrame } from "./Cover";
+export { CompactQuestion } from "./Question";

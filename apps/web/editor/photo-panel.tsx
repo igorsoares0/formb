@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { Theme } from "@formline/form-core";
 import { Segmented } from "@/components/ui/segmented";
 import { parseHex, washFloor, washedContrast, worstCaseSamples, type Rgb, type Sample, type WashDirection } from "@/lib/photo-contrast";
 import { useEditor } from "./context";
+import { FocalThumbnail } from "./focal-thumbnail";
 import { UploadButton } from "./upload-button";
 
 const IMAGE_TYPES = "image/png,image/jpeg,image/webp,image/avif";
@@ -72,8 +73,6 @@ function fileName(url: string): string {
   }
 }
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-
 /**
  * Background photo settings (handoff: Hinterland sheet, "Customising the image"): the photo
  * with a draggable focal point, the wash strength with a locked stretch below what keeps text
@@ -107,51 +106,12 @@ export function PhotoPanel({ theme }: { theme: Theme }) {
     if (loaded.status !== "loading" && strength < floor) setOverlay({ opacity: floor / 100 }, "wash");
   }, [floor, loaded.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const thumb = useRef<HTMLDivElement>(null);
-  const dragging = useRef(false);
-  const moveFocal = (x: number, y: number) =>
-    updateTheme((t) => {
-      t.background = { ...t.background, focalPoint: [Math.round(clamp01(x) * 100) / 100, Math.round(clamp01(y) * 100) / 100] };
-    }, "focal");
-  const focalFromPointer = (event: PointerEvent) => {
-    const box = thumb.current?.getBoundingClientRect();
-    if (box) moveFocal((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
-  };
-  const onRingKey = (event: KeyboardEvent) => {
-    const step = event.shiftKey ? 0.1 : 0.02;
-    const moves: Record<string, [number, number]> = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-    const move = moves[event.key];
-    if (!move) return;
-    event.preventDefault();
-    moveFocal(focal[0] + move[0], focal[1] + move[1]);
-  };
+  const moveFocal = (next: [number, number]) => updateTheme((t) => void (t.background = { ...t.background, focalPoint: next }), "focal");
 
   return (
     <div className="flex flex-col gap-4 rounded-card border border-rule bg-sunken p-3" data-testid="photo-panel">
       <div>
-        <div
-          ref={thumb}
-          className="relative h-[140px] cursor-crosshair touch-none overflow-hidden rounded-[6px]"
-          onPointerDown={(e) => {
-            dragging.current = true;
-            e.currentTarget.setPointerCapture(e.pointerId);
-            focalFromPointer(e);
-          }}
-          onPointerMove={(e) => dragging.current && focalFromPointer(e)}
-          onPointerUp={() => (dragging.current = false)}
-          onPointerCancel={() => (dragging.current = false)}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element -- author-provided photo */}
-          <img src={image} alt="Background photo" className="pointer-events-none size-full object-cover" style={{ objectPosition: `${focal[0] * 100}% ${focal[1] * 100}%` }} />
-          <button
-            type="button"
-            aria-label={`Focal point, ${Math.round(focal[0] * 100)}% across and ${Math.round(focal[1] * 100)}% down. Move it with the arrow keys.`}
-            className="absolute size-[26px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_1px_rgba(0,0,0,.35)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            style={{ left: `${focal[0] * 100}%`, top: `${focal[1] * 100}%` }}
-            onPointerDown={(e) => e.stopPropagation()}
-            onKeyDown={onRingKey}
-          />
-        </div>
+        <FocalThumbnail src={image} alt="Background photo" focal={focal} onChange={moveFocal} />
         <div className="mt-2 flex items-start justify-between gap-2 text-caption text-ink-2">
           <span className="min-w-0 truncate pt-1.5" title={image}>
             {fileName(image)}

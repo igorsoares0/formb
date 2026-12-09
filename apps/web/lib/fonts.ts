@@ -100,6 +100,25 @@ export const spaceMono = localFont({
   preload: false,
 });
 
+export const italiana = localFont({
+  src: "../node_modules/@fontsource/italiana/files/italiana-latin-400-normal.woff2",
+  variable: "--font-italiana",
+  weight: "400",
+  display: "swap",
+  preload: false,
+});
+
+export const bodoniModa = localFont({
+  src: [
+    { path: "../node_modules/@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-wght-normal.woff2", style: "normal" },
+    { path: "../node_modules/@fontsource-variable/bodoni-moda/files/bodoni-moda-latin-wght-italic.woff2", style: "italic" },
+  ],
+  variable: "--font-bodoni-moda",
+  weight: "400 900",
+  display: "swap",
+  preload: false,
+});
+
 /** Class names that define every --font-* variable; put on <html>. */
 export const fontVariables = [
   geist,
@@ -112,6 +131,8 @@ export const fontVariables = [
   archivo,
   instrumentSerif,
   spaceMono,
+  italiana,
+  bodoniModa,
 ]
   .map((font) => font.variable)
   .join(" ");

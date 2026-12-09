@@ -230,6 +230,43 @@
       },
       "mediaPosition": "none",
       "chrome": "poster"
+    },
+    {
+      "id": "atelier",
+      "tier": "pro",
+      "fonts": {
+        "display": "italiana",
+        "body": "geist"
+      },
+      "colors": {
+        "background": "#E2583E",
+        "text": "#111111",
+        "secondary": "#1A0F0B",
+        "accent": "#111111",
+        "accentText": "#E9705A",
+        "surface": "#E9705A"
+      },
+      "radius": 0,
+      "fieldStyle": "outline",
+      "choiceStyle": "boxed",
+      "background": {
+        "type": "color"
+      },
+      "mediaPosition": "left",
+      "typography": {
+        "titleCase": "uppercase",
+        "titleTracking": 0.02
+      },
+      "button": {
+        "case": "uppercase",
+        "align": "center",
+        "size": "sm"
+      },
+      "fields": {
+        "borderWidth": 1,
+        "borderColor": "text"
+      },
+      "note": "Fashion-editorial: one strong colour, thin uppercase titles. Pairs with a cover photo on a compact classic page."
     }
   ]
 }

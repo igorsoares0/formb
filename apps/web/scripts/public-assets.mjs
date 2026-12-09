@@ -23,6 +23,10 @@ async function sync() {
   const themes = path.resolve(web, "../../packages/renderer/assets/themes");
   mkdirSync(path.join(out, "themes"), { recursive: true });
   for (const file of readdirSync(themes)) copyFileSync(path.join(themes, file), path.join(out, "themes", file));
+  // Template artwork (e.g. the Atelier cover), served at /_formline/templates/.
+  const templates = path.resolve(web, "../../packages/renderer/assets/templates");
+  mkdirSync(path.join(out, "templates"), { recursive: true });
+  for (const file of readdirSync(templates)) copyFileSync(path.join(templates, file), path.join(out, "templates", file));
   const fonts = JSON.parse(readFileSync(path.join(web, "lib/public-fonts.json"), "utf8"));
   for (const font of Object.values(fonts)) {
     for (const file of font.files) copyFileSync(path.join(web, file.src), path.join(out, "fonts", path.basename(file.src)));

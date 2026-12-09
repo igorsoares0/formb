@@ -12,6 +12,33 @@ export interface Template {
 
 /** Templates beyond the samples. The ~20 launch templates are a design task (spec, open questions). */
 const extra: { key: string; label: string; category: Template["category"]; description: string; form: FormDocumentInput }[] = [
+  {
+    key: "join-list",
+    label: "Join the list",
+    category: "Business",
+    description: "A two-field sign-up on a page split with a cover photo (Atelier theme).",
+    form: {
+      schemaVersion: SCHEMA_VERSION,
+      title: "Join the list",
+      layout: "classic",
+      page: {
+        style: "compact",
+        submitLabel: "Join the list",
+        cover: { media: { type: "image", url: "/_formline/templates/atelier-cover.svg", alt: "Two coral shoes on green felt" }, side: "left", focalPoint: [0.5, 0.5] },
+      },
+      theme: themeFromPreset("atelier"),
+      welcome: {
+        title: "Let's get creative",
+        description: "Dreaming of taking your work to the next level? Sign up below for weekly tips on making images people stop for.",
+        buttonLabel: "Start",
+      },
+      blocks: [
+        { id: "first_name", type: "short_text", title: "First name", required: true, maxLength: 80 },
+        { id: "email", type: "email", title: "Email address", required: true },
+      ],
+      endings: [{ id: "joined", title: "You're on the list", description: "The first tips arrive this week. Check your inbox, {{field:first_name}}." }],
+    },
+  },
   // The three theme sheets of the design handoff, as ready-made forms.
   {
     key: "wholesale",

@@ -52,8 +52,8 @@ describe("schema and samples", () => {
     expect(validateForm(form).ok).toBe(true);
   });
 
-  it("loads the 9 theme presets, all in the gallery", () => {
-    expect(THEME_PRESETS).toHaveLength(9);
+  it("loads the 10 theme presets, all in the gallery", () => {
+    expect(THEME_PRESETS).toHaveLength(10);
     expect(GALLERY_THEMES.map((t) => t.id)).toContain("hinterland");
     expect(THEME_PRESETS.filter((t) => t.tier === "free")).toHaveLength(4);
   });

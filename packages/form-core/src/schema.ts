@@ -74,6 +74,30 @@ export const themeSchema = z.object({
    * standard (the default respondent design), ledger (Paper), zine (Riso), poster (Hinterland).
    */
   chrome: z.enum(THEME_CHROMES).default("standard"),
+  /** Title and welcome-heading lettering. */
+  typography: z
+    .object({
+      titleCase: z.enum(["normal", "uppercase"]).default("normal"),
+      /** Letter spacing in em; unset keeps the theme's own. */
+      titleTracking: z.number().min(-0.05).max(0.3).optional(),
+      titleWeight: z.number().int().min(100).max(900).optional(),
+    })
+    .optional(),
+  /** The main button (OK, Submit, Start). */
+  button: z
+    .object({
+      case: z.enum(["normal", "uppercase"]).default("normal"),
+      align: z.enum(["start", "center", "stretch"]).default("start"),
+      size: z.enum(["sm", "md", "lg"]).default("md"),
+    })
+    .optional(),
+  /** Field borders: width in px and whether they use the full text colour. */
+  fields: z
+    .object({
+      borderWidth: z.number().min(0.5).max(4).default(1.5),
+      borderColor: z.enum(["soft", "text"]).default("soft"),
+    })
+    .optional(),
 });
 export type Theme = z.infer<typeof themeSchema>;
 
@@ -312,6 +336,25 @@ export const endingSchema = z.object({
 });
 export type Ending = z.infer<typeof endingSchema>;
 
+/**
+ * Classic page presentation: "questions" (numbered questions with rules) or "compact" (fields
+ * in a stack, the question as a floating label), and an optional cover photo filling one half.
+ */
+export const coverSchema = z.object({
+  media: mediaSchema,
+  side: z.enum(["left", "right"]).default("left"),
+  focalPoint: z.tuple([z.number().min(0).max(1), z.number().min(0).max(1)]).optional(),
+});
+export type Cover = z.infer<typeof coverSchema>;
+
+export const pageSchema = z.object({
+  style: z.enum(["questions", "compact"]).default("questions"),
+  cover: coverSchema.optional(),
+  /** Label of the classic page's submit button (defaults to "Submit" in the form's language). */
+  submitLabel: z.string().max(60).optional(),
+});
+export type PageSettings = z.infer<typeof pageSchema>;
+
 export const LOCALES = ["en", "pt", "es"] as const;
 export type Locale = (typeof LOCALES)[number];
 
@@ -329,6 +372,8 @@ export const formSchema = z.object({
   schemaVersion: z.literal(SCHEMA_VERSION),
   title: z.string().max(200),
   layout: z.enum(["conversational", "classic"]).default("conversational"),
+  /** Classic layout presentation (style and cover photo). */
+  page: pageSchema.default({ style: "questions" }),
   theme: themeSchema,
   settings: settingsSchema.default({ showProgress: true, allowBack: true, locale: "en" }),
   welcome: welcomeSchema.nullable().default(null),
