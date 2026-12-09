@@ -12,6 +12,132 @@ export interface Template {
 
 /** Templates beyond the samples. The ~20 launch templates are a design task (spec, open questions). */
 const extra: { key: string; label: string; category: Template["category"]; description: string; form: FormDocumentInput }[] = [
+  // The three theme sheets of the design handoff, as ready-made forms.
+  {
+    key: "wholesale",
+    label: "Wholesale enquiry",
+    category: "Business",
+    description: "Trade enquiries for a studio or shop (Paper theme).",
+    form: {
+      schemaVersion: SCHEMA_VERSION,
+      title: "Wholesale enquiry",
+      theme: themeFromPreset("paper"),
+      welcome: { title: "Stock Studio Marlowe", description: "Trade only · replies in 2 working days.", buttonLabel: "Begin enquiry" },
+      blocks: [
+        { id: "name", type: "short_text", title: "What's your name?", required: true, maxLength: 80 },
+        { id: "email", type: "email", title: "Where should we send the price list?", required: true },
+        {
+          id: "lines",
+          type: "multiple_choice",
+          title: "Which lines would you like to stock?",
+          description: "Choose any. Minimums apply per line.",
+          required: true,
+          multiple: true,
+          options: [
+            { id: "tableware", label: "Speckled tableware" },
+            { id: "bowls", label: "Ash-glaze bowls" },
+            { id: "vases", label: "Bud vases" },
+          ],
+        },
+        { id: "shop", type: "short_text", title: "What's the name of your shop?", description: "As it appears on invoices.", required: true, maxLength: 120 },
+        { id: "website", type: "url", title: "Your shop's website", placeholder: "https://" },
+        { id: "volume", type: "number", title: "Roughly how many pieces a season?", min: 0 },
+        { id: "notes", type: "long_text", title: "Anything else we should know?", maxLength: 1000 },
+      ],
+      endings: [
+        {
+          id: "thanks",
+          title: "Thank you, {{field:name}}.",
+          description: "We've got your enquiry for {{field:shop}}. A price list and minimums will reach {{field:email}} within two working days.",
+        },
+      ],
+    },
+  },
+  {
+    key: "newsletter",
+    label: "Newsletter sign-up",
+    category: "Events",
+    description: "Subscribers pick what the next issues cover (Riso theme).",
+    form: {
+      schemaVersion: SCHEMA_VERSION,
+      title: "The Kiln Letter",
+      theme: themeFromPreset("riso"),
+      welcome: { title: "The Kiln Letter", description: "Monthly · free · no spam. News from the studio, once a month. Help us choose what goes in.", buttonLabel: "Let's go" },
+      blocks: [
+        { id: "name", type: "short_text", title: "What should we call you?", required: true, maxLength: 80 },
+        {
+          id: "topics",
+          type: "multiple_choice",
+          title: "What should we write about?",
+          description: "Pick up to three. We'll plan the spring issues around the top picks.",
+          required: true,
+          multiple: true,
+          maxSelections: 3,
+          options: [
+            { id: "glazes", label: "Glaze recipes" },
+            { id: "visits", label: "Studio visits" },
+            { id: "failures", label: "Firing failures" },
+            { id: "tools", label: "Tool reviews" },
+          ],
+        },
+        {
+          id: "clay",
+          type: "multiple_choice",
+          title: "How often do you get your hands in clay?",
+          options: [
+            { id: "weekly", label: "Every week" },
+            { id: "sometimes", label: "Now and then" },
+            { id: "looking", label: "I just like looking" },
+          ],
+        },
+        { id: "knowledge", type: "scale", title: "How much do you know about glazes already?", start: 1, end: 5, labels: { start: "Nothing yet", end: "Lots" } },
+        { id: "open_days", type: "yes_no", title: "Want a heads-up about open studio days?" },
+        { id: "email", type: "email", title: "Where do we post it?", required: true },
+      ],
+      endings: [{ id: "in", title: "You're in.", description: "The first issue lands on the 1st of next month, about whatever most of you picked." }],
+    },
+  },
+  {
+    key: "retreat",
+    label: "Retreat application",
+    category: "Events",
+    description: "Applications for a retreat or residency, on a photo (Hinterland theme).",
+    form: {
+      schemaVersion: SCHEMA_VERSION,
+      title: "Anagama retreat application",
+      theme: themeFromPreset("hinterland"),
+      welcome: { title: "Five days, one fire.", description: "Anagama retreat · May 12–16 · 10 places.", buttonLabel: "Apply" },
+      blocks: [
+        { id: "name", type: "short_text", title: "What's your name?", required: true, maxLength: 80 },
+        { id: "email", type: "email", title: "Where can we reach you?", required: true },
+        {
+          id: "experience",
+          type: "multiple_choice",
+          title: "Have you fired a wood kiln before?",
+          description: "Shifts run through the night. We pair first-timers with someone who has.",
+          required: true,
+          options: [
+            { id: "never", label: "Never" },
+            { id: "crew", label: "Once or twice, as crew" },
+            { id: "led", label: "I've led a firing" },
+          ],
+        },
+        { id: "why", type: "long_text", title: "Why this retreat, this year?", description: "A few sentences is plenty.", required: true, maxLength: 1500 },
+        {
+          id: "shift",
+          type: "multiple_choice",
+          title: "Which shift would you rather take?",
+          options: [
+            { id: "day", label: "Day" },
+            { id: "night", label: "Night" },
+            { id: "either", label: "Either" },
+          ],
+        },
+        { id: "bunk", type: "yes_no", title: "Do you need a bed in the bunkhouse?" },
+      ],
+      endings: [{ id: "thanks", title: "Thank you, {{field:name}}.", description: "Applications close March 31. We'll write to you by April 2 either way." }],
+    },
+  },
   {
     key: "contact",
     label: "Contact form",

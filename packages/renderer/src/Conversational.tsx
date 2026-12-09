@@ -13,7 +13,8 @@ import {
   type RespondentMessages,
   type Variables,
 } from "@formline/form-core/runtime";
-import { Badge, Honeypot, TopBar } from "./Chrome";
+import { Badge, Honeypot, Progress, TopBar } from "./Chrome";
+import { chromeInColumn, chromeOf, counterText, enterHint, nextHasTick, nextLabel } from "./theme-chrome";
 import { isTypingTarget } from "./fields/keyboard";
 import { FieldError } from "./fields/FieldError";
 import { CheckIcon, ChevronIcon } from "./icons";
@@ -228,7 +229,10 @@ export function Conversational({ form, hidden, messages, mode, brand, showBadge,
   const currentBlock = screen.kind === "block" ? form.blocks[blockIndex.get(screen.id) ?? -1] : undefined;
   const position = currentBlock ? blockIndex.get(currentBlock.id)! : screen.kind === "ending" ? form.blocks.length : 0;
   const progress = form.blocks.length === 0 ? 1 : screen.kind === "ending" ? 1 : position / form.blocks.length;
-  const counter = currentBlock ? messages.questionOf(position + 1, form.blocks.length) : undefined;
+  const chrome = chromeOf(form.theme);
+  const inColumn = chromeInColumn(chrome);
+  const counter = currentBlock ? counterText(chrome, messages, position + 1, form.blocks.length) : undefined;
+  const hint = enterHint(chrome, messages);
   const mediaPosition = currentBlock ? mediaPositionFor(form, currentBlock) : form.welcome?.media && screen.kind === "welcome" ? (form.theme.mediaPosition === "none" ? "above" : form.theme.mediaPosition) : "none";
   const sideMedia = mediaPosition === "left" || mediaPosition === "right";
   const media = currentBlock?.media ?? (screen.kind === "welcome" ? form.welcome?.media : undefined);
@@ -252,9 +256,13 @@ export function Conversational({ form, hidden, messages, mode, brand, showBadge,
           <button type="button" className="fl-ok" onClick={advance}>
             {w.buttonLabel || messages.start}
           </button>
-          <span className="fl-hint">
-            <strong>{messages.pressEnter}</strong> · {messages.aboutMinutes(estimateMinutes(form))}
-          </span>
+          {chrome === "standard" ? (
+            <span className="fl-hint">
+              <strong>{messages.pressEnter}</strong> · {messages.aboutMinutes(estimateMinutes(form))}
+            </span>
+          ) : chrome === "poster" ? (
+            <span className="fl-hint">{messages.aboutMinutes(estimateMinutes(form))}</span>
+          ) : null}
         </div>
       </>
     );
@@ -280,12 +288,14 @@ export function Conversational({ form, hidden, messages, mode, brand, showBadge,
         />
         <div className="fl-okrow">
           <button type="button" className="fl-ok" onClick={advance} disabled={submitting}>
-            {isStatement && currentBlock.buttonLabel ? currentBlock.buttonLabel : isLast ? messages.submit : messages.ok}
-            {!isLast ? <CheckIcon /> : null}
+            {isStatement && currentBlock.buttonLabel ? currentBlock.buttonLabel : isLast ? messages.submit : nextLabel(chrome, messages)}
+            {!isLast && nextHasTick(chrome) ? <CheckIcon /> : null}
           </button>
-          <span className="fl-hint">
-            <strong>{messages.pressEnter}</strong>
-          </span>
+          {hint ? (
+            <span className="fl-hint">
+              <strong>{hint}</strong>
+            </span>
+          ) : null}
         </div>
         <FieldError id="fl-submit-error" message={submitError} />
       </>
@@ -294,9 +304,11 @@ export function Conversational({ form, hidden, messages, mode, brand, showBadge,
     const ending = form.endings.find((e) => e.id === screen.id) ?? form.endings[0]!;
     content = (
       <>
-        <div className="fl-check" aria-hidden="true">
-          <CheckIcon size={24} />
-        </div>
+        {chrome === "standard" || chrome === "ledger" ? (
+          <div className="fl-check" aria-hidden="true">
+            <CheckIcon size={chrome === "ledger" ? 34 : 24} />
+          </div>
+        ) : null}
         <h1 className="fl-hero" data-ending="">
           {interpolate(ending.title, form, state) || messages.thanksTitle}
         </h1>
@@ -312,14 +324,41 @@ export function Conversational({ form, hidden, messages, mode, brand, showBadge,
     );
   }
 
+  const showProgress = form.settings.showProgress;
+  const progressBar = showProgress ? <Progress chrome={chrome} value={progress} steps={form.blocks.length} /> : null;
+  const arrows =
+    screen.kind === "block" ? (
+      <div className="fl-arrows">
+        <button type="button" className="fl-arrow" onClick={back} disabled={!canGoBack} aria-label={messages.previous}>
+          <ChevronIcon direction="up" />
+        </button>
+        <button type="button" className="fl-arrow" onClick={advance} disabled={!canGoForward || submitting} aria-label={messages.next}>
+          <ChevronIcon direction="down" />
+        </button>
+      </div>
+    ) : null;
+  const footer = (
+    <footer className="fl-foot">
+      <div className="fl-foot-left">
+        {showBadge ? <Badge messages={messages} /> : null}
+        {callbacks.onReport ? (
+          <button type="button" className="fl-report" onClick={callbacks.onReport}>
+            {messages.report}
+          </button>
+        ) : null}
+      </div>
+      <div className="fl-foot-right">
+        {arrows}
+        {chrome === "ledger" && counter ? <span className="fl-counter">{counter}</span> : null}
+      </div>
+    </footer>
+  );
+  const header = <TopBar theme={form.theme} brand={brand} counter={counter} title={form.title} />;
+
   return (
     <>
-      {form.settings.showProgress ? (
-        <div className="fl-progress" aria-hidden="true">
-          <div style={{ width: `${Math.round(progress * 100)}%` }} />
-        </div>
-      ) : null}
-      <TopBar theme={form.theme} brand={brand} counter={counter} />
+      {chrome === "standard" ? progressBar : null}
+      {inColumn ? null : header}
       {sideMedia && media ? (
         <div className="fl-media-top">
           <Media media={media} />
@@ -327,16 +366,26 @@ export function Conversational({ form, hidden, messages, mode, brand, showBadge,
       ) : null}
       <div className="fl-body" data-media={sideMedia ? mediaPosition : undefined}>
         <main className="fl-main">
-          <div
-            key={screenKey}
-            ref={stepRef}
-            className={`fl-step ${animationClass}`}
-            tabIndex={-1}
-            aria-live={screen.kind === "ending" ? "polite" : undefined}
-          >
-            {content}
+          {inColumn ? (
+            <div className="fl-head">
+              {header}
+              {progressBar}
+            </div>
+          ) : null}
+          <div className="fl-stage">
+            <div
+              key={screenKey}
+              ref={stepRef}
+              className={`fl-step ${animationClass}`}
+              data-screen={screen.kind}
+              tabIndex={-1}
+              aria-live={screen.kind === "ending" ? "polite" : undefined}
+            >
+              {content}
+            </div>
           </div>
           <Honeypot value={trap} onChange={setTrap} />
+          {inColumn ? footer : null}
         </main>
         {sideMedia && media ? (
           <div className="fl-media">
@@ -344,26 +393,12 @@ export function Conversational({ form, hidden, messages, mode, brand, showBadge,
           </div>
         ) : null}
       </div>
-      <footer className="fl-foot">
-        <div className="fl-foot-left">
-          {showBadge ? <Badge messages={messages} /> : null}
-          {callbacks.onReport ? (
-            <button type="button" className="fl-report" onClick={callbacks.onReport}>
-              {messages.report}
-            </button>
-          ) : null}
-        </div>
-        {screen.kind === "block" ? (
-          <div className="fl-arrows">
-            <button type="button" className="fl-arrow" onClick={back} disabled={!canGoBack} aria-label={messages.previous}>
-              <ChevronIcon direction="up" />
-            </button>
-            <button type="button" className="fl-arrow" onClick={advance} disabled={!canGoForward || submitting} aria-label={messages.next}>
-              <ChevronIcon direction="down" />
-            </button>
-          </div>
-        ) : null}
-      </footer>
+      {inColumn ? null : (
+        <>
+          {chrome === "ledger" ? progressBar : null}
+          {footer}
+        </>
+      )}
       {screen.kind === "block" ? (
         <div className="fl-mfoot">
           <span className="fl-counter">{counter}</span>

@@ -13,3 +13,6 @@ export { Field } from "./fields/Field";
 export type { FieldProps } from "./fields/types";
 export { Media } from "./Media";
 export { mediaPositionFor } from "./Question";
+export { Backdrop, Progress, TopBar } from "./Chrome";
+export { QuestionMarker } from "./Question";
+export { chromeOf, counterText, enterHint, nextHasTick, nextLabel } from "./theme-chrome";

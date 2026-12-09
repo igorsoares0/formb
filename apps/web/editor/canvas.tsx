@@ -9,7 +9,7 @@ import {
   type Block,
   type FormDocument,
 } from "@formline/form-core";
-import { Field, Media, mediaPositionFor, themeRootProps } from "@formline/renderer";
+import { Backdrop, Field, Media, Progress, QuestionMarker, TopBar, chromeOf, counterText, enterHint, mediaPositionFor, nextHasTick, nextLabel, themeRootProps } from "@formline/renderer";
 import { Menu } from "@/components/ui/menu";
 import { Switch } from "@/components/ui/switch";
 import { AutoTextarea } from "./auto-textarea";
@@ -129,9 +129,7 @@ function BlockEditor({ block, index, layout = "conversational" }: { block: Block
           <Media media={block.media} />
         </div>
       ) : null}
-      <div className="fl-num" aria-hidden="true">
-        {String(index + 1).padStart(2, "0")} →
-      </div>
+      <QuestionMarker chrome={chromeOf(doc.theme)} index={index} total={doc.blocks.length} messages={messages} />
       <div className="fl-title">
         <AutoTextarea
           ref={titleRef}
@@ -182,10 +180,12 @@ function BlockEditor({ block, index, layout = "conversational" }: { block: Block
           </span>
         ) : (
           <>
-            <span className="fl-ok ed-inert">{isLast ? messages.submit : `${messages.ok} ✓`}</span>
-            <span className="fl-hint ed-inert">
-              <strong>{messages.pressEnter}</strong>
-            </span>
+            <span className="fl-ok ed-inert">{isLast ? messages.submit : `${nextLabel(chromeOf(doc.theme), messages)}${nextHasTick(chromeOf(doc.theme)) ? " ✓" : ""}`}</span>
+            {enterHint(chromeOf(doc.theme), messages) ? (
+              <span className="fl-hint ed-inert">
+                <strong>{enterHint(chromeOf(doc.theme), messages)}</strong>
+              </span>
+            ) : null}
           </>
         )}
       </div>
@@ -218,9 +218,7 @@ function ClassicPreview({ block, index, onSelect }: { block: Block; index: numbe
           <Media media={block.media} />
         </div>
       ) : null}
-      <div className="fl-num" aria-hidden="true">
-        {String(index + 1).padStart(2, "0")} →
-      </div>
+      <QuestionMarker chrome={chromeOf(doc.theme)} index={index} total={doc.blocks.length} messages={messages} />
       <h2 className="fl-title">
         <span className="sr-only">Edit question {index + 1}: </span>
         {block.title || <span style={{ opacity: 0.4 }}>Your question here</span>}
@@ -353,9 +351,11 @@ function EndingEditor({ id }: { id: string }) {
   if (!ending) return null;
   return (
     <>
-      <div className="fl-check" aria-hidden="true">
-        ✓
-      </div>
+      {chromeOf(doc.theme) === "standard" || chromeOf(doc.theme) === "ledger" ? (
+        <div className="fl-check" aria-hidden="true">
+          ✓
+        </div>
+      ) : null}
       <div className="fl-hero" data-ending="">
         <AutoTextarea ref={titleRef} aria-label="Ending title" placeholder="Thanks for your response" value={ending.title} onChange={(e) => updateEnding(id, (x) => void (x.title = e.target.value), `ending:${id}`)} />
       </div>
@@ -409,7 +409,7 @@ function BlockToolbar({ block }: { block: Block }) {
   );
 }
 
-export function Canvas({ device, onAddBlock }: { device: "desktop" | "mobile"; onAddBlock: () => void }) {
+export function Canvas({ device, onAddBlock, brandName }: { device: "desktop" | "mobile"; onAddBlock: () => void; brandName?: string | null }) {
   const doc = useEditor((s) => s.doc);
   const selection = useEditor((s) => s.selection);
   const select = useEditor((s) => s.select);
@@ -418,6 +418,15 @@ export function Canvas({ device, onAddBlock }: { device: "desktop" | "mobile"; o
   const block = blockIndex >= 0 ? doc.blocks[blockIndex] : undefined;
   const position = block ? mediaPositionFor(doc, block) : "none";
   const sideMedia = position === "left" || position === "right" ? position : null;
+  // Same furniture as the published form (theme chrome), so the canvas matches it.
+  const chrome = chromeOf(doc.theme);
+  const inColumn = chrome === "zine" || chrome === "poster";
+  const messages = getMessages(doc.settings.locale);
+  const screen = selection?.kind === "block" ? "block" : (selection?.kind ?? "welcome");
+  const counter = block ? counterText(chrome, messages, blockIndex + 1, doc.blocks.length) : undefined;
+  const progress = screen === "ending" ? 1 : block ? blockIndex / Math.max(1, doc.blocks.length) : 0;
+  const header = <TopBar theme={doc.theme} brand={brandName ? { name: brandName } : undefined} counter={counter} title={doc.title} />;
+  const progressBar = doc.settings.showProgress && chrome !== "standard" ? <Progress chrome={chrome} value={progress} steps={doc.blocks.length} /> : null;
 
   return (
     <section aria-label="Canvas" className="flex min-h-0 min-w-0 flex-1 flex-col items-center overflow-auto bg-sunken px-8 pt-7 pb-5">
@@ -428,25 +437,47 @@ export function Canvas({ device, onAddBlock }: { device: "desktop" | "mobile"; o
           className={`${root.className} overflow-hidden rounded-card shadow-float`}
           style={{ ...root.style, minHeight: device === "mobile" ? 700 : 520 }}
           lang={doc.settings.locale}
+          data-layout={doc.layout}
         >
+          <Backdrop theme={doc.theme} />
           {doc.layout === "classic" ? (
             <ClassicCanvas />
           ) : (
-          <div className="fl-body" data-media={sideMedia ?? undefined}>
-            <div className="fl-main" style={{ padding: device === "mobile" ? "36px 22px 24px" : "48px 56px 40px 8%" }}>
-              <div className="fl-step">
-                {selection?.kind === "welcome" ? <WelcomeEditor /> : null}
-                {selection?.kind === "ending" ? <EndingEditor id={selection.id} /> : null}
-                {block ? <BlockEditor key={block.id} block={block} index={blockIndex} /> : null}
-                {!selection ? <p className="fl-desc">Add a block to start.</p> : null}
+            <>
+              {inColumn ? null : header}
+              <div className="fl-body" data-media={sideMedia ?? undefined}>
+                <div className="fl-main" style={chrome === "standard" ? { padding: device === "mobile" ? "36px 22px 24px" : "48px 56px 40px 8%" } : undefined}>
+                  {inColumn ? (
+                    <div className="fl-head">
+                      {header}
+                      {progressBar}
+                    </div>
+                  ) : null}
+                  <div className="fl-stage">
+                    <div className="fl-step" data-screen={screen}>
+                      {selection?.kind === "welcome" ? <WelcomeEditor /> : null}
+                      {selection?.kind === "ending" ? <EndingEditor id={selection.id} /> : null}
+                      {block ? <BlockEditor key={block.id} block={block} index={blockIndex} /> : null}
+                      {!selection ? <p className="fl-desc">Add a block to start.</p> : null}
+                    </div>
+                  </div>
+                </div>
+                {sideMedia && block?.media ? (
+                  <div className="fl-media" style={{ minHeight: 360 }}>
+                    <Media media={block.media} />
+                  </div>
+                ) : null}
               </div>
-            </div>
-            {sideMedia && block?.media ? (
-              <div className="fl-media" style={{ minHeight: 360 }}>
-                <Media media={block.media} />
-              </div>
-            ) : null}
-          </div>
+              {chrome === "ledger" ? (
+                <>
+                  {progressBar}
+                  <div className="fl-foot ed-inert">
+                    <span />
+                    {counter ? <span className="fl-counter">{counter}</span> : null}
+                  </div>
+                </>
+              ) : null}
+            </>
           )}
         </div>
         <div className="mt-3 flex items-center justify-between text-caption text-ink-2">

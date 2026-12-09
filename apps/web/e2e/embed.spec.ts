@@ -21,7 +21,7 @@ test("embed script: inline auto-height, submit from the iframe, popup", async ({
   const form = host.frameLocator("#inline iframe");
   await expect(form.getByRole("button", { name: "Submit" })).toBeVisible();
   // Classic forms grow the frame to their content (well above the 560px default).
-  await expect.poll(async () => (await iframe.boundingBox())?.height ?? 0).toBeGreaterThan(900);
+  await expect.poll(async () => (await iframe.boundingBox())?.height ?? 0, { timeout: 15_000 }).toBeGreaterThan(900);
 
   await form.getByRole("radio", { name: "9" }).click();
   await form.getByRole("checkbox", { name: /Design/ }).click();

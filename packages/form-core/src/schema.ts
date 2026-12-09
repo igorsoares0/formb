@@ -20,6 +20,9 @@ export const MEDIA_POSITIONS = ["above", "left", "right", "none"] as const;
 
 const color = z.string().min(1).max(64);
 
+export const THEME_CHROMES = ["standard", "ledger", "zine", "poster"] as const;
+export type ThemeChrome = (typeof THEME_CHROMES)[number];
+
 export const themeSchema = z.object({
   /** Id of the curated theme this one is based on. */
   id: z.string().min(1).max(64),
@@ -66,6 +69,11 @@ export const themeSchema = z.object({
     })
     .optional(),
   logo: z.string().max(2048).optional(),
+  /**
+   * Page furniture around the questions (header, progress, counter, button and ending style):
+   * standard (the default respondent design), ledger (Paper), zine (Riso), poster (Hinterland).
+   */
+  chrome: z.enum(THEME_CHROMES).default("standard"),
 });
 export type Theme = z.infer<typeof themeSchema>;
 

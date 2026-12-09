@@ -2,7 +2,7 @@
 
 import { useMemo, type CSSProperties } from "react";
 import { getMessages, type FormDocument, type HiddenValues } from "@formline/form-core/runtime";
-import { TestBanner } from "./Chrome";
+import { Backdrop, TestBanner } from "./Chrome";
 import { themeRootProps } from "./theme-root";
 import { Classic } from "./Classic";
 import { Conversational } from "./Conversational";
@@ -47,6 +47,7 @@ export function FormRenderer({
       data-mode={mode}
       data-layout={form.layout}
     >
+      <Backdrop theme={form.theme} />
       {mode === "test" ? <TestBanner onRestart={callbacks.onRestart} /> : null}
       <Layout
         form={form}

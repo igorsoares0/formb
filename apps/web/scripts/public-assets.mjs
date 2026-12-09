@@ -19,6 +19,10 @@ async function sync() {
   for (const file of readdirSync(dir)) copyFileSync(path.join(dir, file), path.join(out, file));
   // The embed script is served from the site root: /embed.js
   writeFileSync(path.join(web, "public/embed.js"), await buildEmbed());
+  // Theme artwork (e.g. the Hinterland background), served at /_formline/themes/.
+  const themes = path.resolve(web, "../../packages/renderer/assets/themes");
+  mkdirSync(path.join(out, "themes"), { recursive: true });
+  for (const file of readdirSync(themes)) copyFileSync(path.join(themes, file), path.join(out, "themes", file));
   const fonts = JSON.parse(readFileSync(path.join(web, "lib/public-fonts.json"), "utf8"));
   for (const font of Object.values(fonts)) {
     for (const file of font.files) copyFileSync(path.join(web, file.src), path.join(out, "fonts", path.basename(file.src)));

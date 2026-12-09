@@ -54,6 +54,7 @@ export function ChoiceField(props: FieldProps<"multiple_choice">) {
       {hint ? <div className="fl-choice-hint">{hint}</div> : null}
       <div
         className="fl-opts"
+        data-count={order.length}
         role={block.multiple ? "group" : "radiogroup"}
         aria-labelledby={ids.label}
         aria-describedby={error ? ids.error : undefined}
@@ -87,6 +88,8 @@ export function ChoiceField(props: FieldProps<"multiple_choice">) {
                   <CheckIcon />
                 </span>
               ) : null}
+              {/* Tick square (ledger themes); hidden elsewhere. */}
+              <span className="fl-mark" aria-hidden="true" />
             </button>
           );
         })}

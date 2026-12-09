@@ -40,21 +40,57 @@
   outline: 2px solid var(--fl-text);
   outline-offset: 3px;
 }
+/* The step receives focus programmatically (for screen readers); it is not a control. */
+.fl-root .fl-step:focus {
+  outline: none;
+}
 
 /* Backgrounds --------------------------------------------------------- */
-.fl-root[data-bg="image"],
 .fl-root[data-bg="gradient"] {
   background-image: var(--fl-bg-image);
   background-size: cover;
-  background-position: var(--fl-bg-position, center);
 }
-.fl-root[data-bg="image"]::before {
-  content: "";
+/* Image backgrounds live on their own layer with a wash on top. The wash comes from the text
+   side (left) on wide screens; on phones the picture moves to the top and the wash rises from
+   below. Its strength is the theme's overlay opacity. */
+.fl-backdrop {
+  --fl-o: var(--fl-overlay-opacity, 0.5);
+  --fl-wash: var(--fl-overlay-color, #000);
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: var(--fl-overlay-color, #000);
-  opacity: var(--fl-overlay-opacity, 0.5);
+  background-image: var(--fl-bg-image);
+  background-size: cover;
+  background-position: var(--fl-bg-position, center);
+  pointer-events: none;
+}
+.fl-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--fl-wash) min(100%, calc(var(--fl-o) * 103%)), transparent);
+}
+.fl-root[data-wash="text-side"] .fl-backdrop::after {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fl-wash) min(100%, calc(var(--fl-o) * 117%)), transparent) 0%,
+    color-mix(in srgb, var(--fl-wash) min(100%, calc(var(--fl-o) * 100%)), transparent) 42%,
+    color-mix(in srgb, var(--fl-wash) min(100%, calc(var(--fl-o) * 25%)), transparent) 72%,
+    transparent 100%
+  );
+}
+.fl-root[data-wash="text-side"]:has(.fl-step[data-screen="welcome"]) .fl-backdrop::after {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fl-wash) min(100%, calc(var(--fl-o) * 111%)), transparent) 0%,
+    color-mix(in srgb, var(--fl-wash) min(100%, calc(var(--fl-o) * 76%)), transparent) 55%,
+    color-mix(in srgb, var(--fl-wash) min(100%, calc(var(--fl-o) * 7%)), transparent) 100%
+  );
+}
+/* Centred text (endings, classic forms) gets an even wash. */
+.fl-root[data-wash]:has(.fl-step[data-screen="ending"]) .fl-backdrop::after,
+.fl-root[data-wash][data-layout="classic"] .fl-backdrop::after {
+  background: color-mix(in srgb, var(--fl-wash) min(100%, calc(var(--fl-o) * 103%)), transparent);
 }
 .fl-root[data-texture="dots"] {
   background-image: radial-gradient(color-mix(in srgb, var(--fl-text) 9%, transparent) 0.9px, transparent 1.1px);
@@ -137,6 +173,13 @@
   justify-content: center;
   padding: 32px 64px 32px 12%;
   min-width: 0;
+}
+.fl-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
 }
 .fl-body[data-media="left"] .fl-main {
   padding: 32px 12% 32px 64px;
@@ -435,6 +478,9 @@ textarea.fl-input {
   margin-left: auto;
   flex: none;
 }
+.fl-mark {
+  display: none;
+}
 .fl-choice-hint {
   margin-bottom: 12px;
   font-size: 14px;
@@ -639,6 +685,11 @@ textarea.fl-input {
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
+}
+.fl-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 .fl-badge {
   display: inline-flex;
@@ -849,6 +900,23 @@ textarea.fl-input {
   .fl-mfoot .fl-counter {
     flex: 1;
   }
+  /* Themes with their own header show the counter there. */
+  .fl-root:not([data-chrome="standard"]) .fl-mfoot .fl-counter {
+    visibility: hidden;
+  }
+  .fl-root[data-wash="text-side"] .fl-backdrop {
+    bottom: auto;
+    height: 62%;
+  }
+  .fl-root[data-wash="text-side"] .fl-backdrop::after,
+  .fl-root[data-wash="text-side"]:has(.fl-step[data-screen="welcome"]) .fl-backdrop::after {
+    background: linear-gradient(
+      180deg,
+      transparent 29%,
+      color-mix(in srgb, var(--fl-wash) min(100%, calc(var(--fl-o) * 97%)), transparent) 71%,
+      var(--fl-wash) 97%
+    );
+  }
   .fl-classic {
     padding: 32px 20px 40px;
   }
@@ -868,4 +936,661 @@ textarea.fl-input {
   .fl-scale {
     grid-template-columns: repeat(min(var(--fl-scale-count), 6), minmax(0, 1fr));
   }
+}
+
+/* ===================================================================== */
+/* Theme chrome. Each curated theme sets the furniture around the         */
+/* questions (theme.chrome); values follow the handoff theme sheets.     */
+/* ===================================================================== */
+
+/* Ledger (Paper): a printed questionnaire ------------------------------ */
+.fl-root[data-chrome="ledger"] {
+  --fl-rule: color-mix(in srgb, var(--fl-text) 16%, transparent);
+  --fl-frame-rule: color-mix(in srgb, var(--fl-text) 14%, transparent);
+}
+.fl-root[data-chrome="ledger"] .fl-top {
+  padding: 22px 36px;
+  min-height: 0;
+  border-bottom: 1px solid var(--fl-frame-rule);
+}
+.fl-root[data-chrome="ledger"] .fl-brand {
+  font-style: italic;
+}
+.fl-root[data-chrome="ledger"] .fl-top-label,
+.fl-root[data-chrome="ledger"] .fl-num {
+  font-family: var(--fl-font-body);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fl-secondary);
+}
+.fl-root[data-chrome="ledger"] .fl-top .fl-counter {
+  display: none;
+}
+.fl-root[data-chrome="ledger"] .fl-counter {
+  font-family: var(--fl-font-display);
+  font-style: italic;
+  font-size: 12px;
+}
+.fl-root[data-chrome="ledger"] .fl-main {
+  align-items: center;
+  padding: 32px;
+}
+.fl-root[data-chrome="ledger"] .fl-stage {
+  width: 100%;
+  max-width: 540px;
+}
+.fl-root[data-chrome="ledger"] .fl-num {
+  margin-bottom: 14px;
+}
+.fl-root[data-chrome="ledger"] .fl-title {
+  font-size: 36px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.fl-root[data-chrome="ledger"] .fl-hero {
+  font-size: 44px;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.fl-root[data-chrome="ledger"] .fl-hero[data-ending] {
+  font-size: 40px;
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+.fl-root[data-chrome="ledger"] .fl-desc {
+  margin-top: 10px;
+  font-size: 15px;
+}
+.fl-root[data-chrome="ledger"] .fl-field {
+  margin-top: 24px;
+}
+.fl-root[data-chrome="ledger"] .fl-opts {
+  max-width: none;
+}
+.fl-root[data-chrome="ledger"] .fl-opts[data-inline] {
+  max-width: 340px;
+}
+.fl-root[data-chrome="ledger"] .fl-opt {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 16px;
+  gap: 6px;
+  min-height: 50px;
+  padding: 0 4px;
+  font-size: 17px;
+}
+.fl-root[data-chrome="ledger"] .fl-opt:hover {
+  background: none;
+  color: var(--fl-accent);
+}
+.fl-root[data-chrome="ledger"] .fl-key,
+.fl-root[data-chrome="ledger"] .fl-opt[aria-checked="true"] .fl-key {
+  width: auto;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  display: block;
+  font-family: var(--fl-font-display);
+  font-style: italic;
+  font-size: 17px;
+  text-transform: lowercase;
+  color: var(--fl-secondary);
+}
+.fl-root[data-chrome="ledger"] .fl-key::after {
+  content: ".";
+}
+.fl-root[data-chrome="ledger"] .fl-tick {
+  display: none;
+}
+.fl-root[data-chrome="ledger"] .fl-mark {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border: 1.2px solid var(--fl-text);
+  justify-self: end;
+}
+.fl-root[data-chrome="ledger"] .fl-opt[aria-checked="true"],
+.fl-root[data-chrome="ledger"] .fl-opt[aria-checked="true"] .fl-key {
+  color: var(--fl-accent);
+}
+.fl-root[data-chrome="ledger"] .fl-opt[aria-checked="true"] .fl-mark {
+  background: var(--fl-accent);
+  border-color: var(--fl-accent);
+}
+.fl-root[data-chrome="ledger"] .fl-opts[data-inline] .fl-opt {
+  grid-template-columns: 28px minmax(0, 1fr);
+}
+.fl-root[data-chrome="ledger"] .fl-opts[data-inline] .fl-mark {
+  display: none;
+}
+.fl-root[data-chrome="ledger"][data-field="underline"] .fl-input {
+  border-bottom: 1px solid var(--fl-text);
+  font-family: var(--fl-font-display);
+  font-size: 24px;
+  padding: 8px 0;
+}
+.fl-root[data-chrome="ledger"][data-field="underline"] .fl-input:focus {
+  border-bottom: 1.5px solid var(--fl-accent);
+}
+.fl-root[data-chrome="ledger"][data-field="underline"] .fl-input[aria-invalid="true"] {
+  border-bottom: 1.5px solid var(--fl-error, #a3261b);
+}
+.fl-root[data-chrome="ledger"] .fl-scale {
+  gap: 0;
+  border: 1px solid var(--fl-text);
+  max-width: 420px;
+}
+.fl-root[data-chrome="ledger"] .fl-scale button {
+  border: 0;
+  border-right: 1px solid var(--fl-text);
+  border-radius: 0;
+  background: none;
+  height: 44px;
+  font-family: var(--fl-font-display);
+  font-size: 18px;
+}
+.fl-root[data-chrome="ledger"] .fl-scale button:last-child {
+  border-right: 0;
+}
+.fl-root[data-chrome="ledger"] .fl-scale button[aria-checked="true"] {
+  background: var(--fl-accent);
+  color: var(--fl-accent-text);
+}
+.fl-root[data-chrome="ledger"] .fl-okrow {
+  gap: 16px;
+}
+.fl-root[data-chrome="ledger"] .fl-ok {
+  height: 46px;
+  font-size: 15px;
+}
+.fl-root[data-chrome="ledger"] .fl-hint strong {
+  font-weight: 400;
+}
+.fl-root[data-chrome="ledger"] .fl-check {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--fl-accent);
+  display: block;
+  margin-bottom: 14px;
+}
+.fl-root[data-chrome="ledger"] .fl-progress {
+  position: static;
+  height: 1px;
+  background: var(--fl-frame-rule);
+}
+.fl-root[data-chrome="ledger"] .fl-progress > div {
+  background: var(--fl-text);
+}
+.fl-root[data-chrome="ledger"] .fl-foot {
+  padding: 12px 36px;
+  font-size: 12px;
+  color: var(--fl-secondary);
+}
+.fl-root[data-chrome="ledger"] .fl-arrow {
+  width: 28px;
+  height: 28px;
+  background: none;
+  color: var(--fl-text);
+  border: 1px solid var(--fl-frame-rule);
+}
+
+/* Plain-text badge (ledger, poster). */
+.fl-root[data-chrome="ledger"] .fl-badge,
+.fl-root[data-chrome="poster"] .fl-badge {
+  padding: 0;
+  background: none;
+  color: var(--fl-secondary);
+}
+.fl-root[data-chrome="ledger"] .fl-badge svg,
+.fl-root[data-chrome="poster"] .fl-badge svg,
+.fl-root[data-chrome="zine"] .fl-badge svg {
+  display: none;
+}
+
+/* Zine (Riso): two inks, printed off-register ---------------------------- */
+.fl-root[data-chrome="zine"] {
+  --fl-shadow: 4px 4px 0 var(--fl-overprint, var(--fl-accent));
+}
+.fl-root[data-chrome="zine"] .fl-media {
+  flex: 0 0 37.5%;
+  margin: 0;
+  border-radius: 0;
+}
+.fl-root[data-chrome="zine"] .fl-main,
+.fl-root[data-chrome="zine"] .fl-body[data-media="left"] .fl-main {
+  padding: 34px 48px 30px;
+}
+.fl-root[data-chrome="zine"] .fl-head .fl-top {
+  padding: 0;
+  min-height: 0;
+}
+.fl-root[data-chrome="zine"] .fl-brand,
+.fl-root[data-chrome="zine"] .fl-counter {
+  font-family: var(--fl-font-mono);
+  font-size: 12px;
+  color: var(--fl-text);
+}
+.fl-root[data-chrome="zine"] .fl-brand {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.fl-segs {
+  display: flex;
+  gap: 4px;
+  margin-top: 12px;
+}
+.fl-segs span {
+  flex: 1;
+  height: 8px;
+  background: color-mix(in srgb, var(--fl-accent) 18%, transparent);
+}
+.fl-segs span[data-on] {
+  background: var(--fl-accent);
+}
+.fl-root[data-chrome="zine"] .fl-title,
+.fl-root[data-chrome="zine"] .fl-hero {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.fl-root[data-chrome="zine"] .fl-title {
+  font-size: 46px;
+}
+.fl-root[data-chrome="zine"] .fl-hero {
+  font-size: 72px;
+  text-shadow: 4px 3px 0 color-mix(in srgb, var(--fl-overprint, var(--fl-accent)) 50%, transparent);
+}
+.fl-root[data-chrome="zine"] .fl-hero[data-ending] {
+  font-size: 80px;
+  text-shadow: 5px 4px 0 color-mix(in srgb, var(--fl-overprint, var(--fl-accent)) 70%, transparent);
+}
+.fl-root[data-chrome="zine"] .fl-required {
+  color: inherit;
+}
+.fl-root[data-chrome="zine"] .fl-desc {
+  font-size: 16px;
+  font-weight: 500;
+}
+.fl-root[data-chrome="zine"] .fl-field {
+  margin-top: 24px;
+}
+.fl-root[data-chrome="zine"] .fl-opts {
+  gap: 10px;
+  max-width: 440px;
+}
+.fl-root[data-chrome="zine"] .fl-opts[data-count="4"],
+.fl-root[data-chrome="zine"] .fl-opts[data-count="6"],
+.fl-root[data-chrome="zine"] .fl-opts[data-count="8"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.fl-root[data-chrome="zine"] .fl-opt,
+.fl-root[data-chrome="zine"][data-decor="offset"] .fl-opt {
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 14px 0 8px;
+  border: 2px solid var(--fl-accent);
+  border-radius: 0;
+  background: var(--fl-surface);
+  font-weight: 500;
+}
+.fl-root[data-chrome="zine"] .fl-opt:hover {
+  background: color-mix(in srgb, var(--fl-surface) 60%, var(--fl-bg));
+}
+.fl-root[data-chrome="zine"] .fl-opt[aria-checked="true"] {
+  background: var(--fl-accent);
+  color: var(--fl-accent-text);
+  box-shadow: var(--fl-shadow);
+}
+.fl-root[data-chrome="zine"] .fl-key {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 0;
+  background: var(--fl-accent);
+  color: var(--fl-accent-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.fl-root[data-chrome="zine"] .fl-opt[aria-checked="true"] .fl-key {
+  background: var(--fl-accent-text);
+  color: var(--fl-accent);
+}
+.fl-root[data-chrome="zine"] .fl-input,
+.fl-root[data-chrome="zine"][data-field="outline"] .fl-input {
+  border: 2px solid var(--fl-accent);
+  border-radius: 0;
+  background: var(--fl-surface);
+  padding: 12px 14px;
+  font-size: 20px;
+  font-weight: 500;
+}
+.fl-root[data-chrome="zine"] .fl-input:focus {
+  box-shadow: var(--fl-shadow);
+}
+.fl-root[data-chrome="zine"] .fl-input[aria-invalid="true"] {
+  border-color: var(--fl-error, #b4231a);
+  box-shadow: var(--fl-shadow);
+}
+.fl-root[data-chrome="zine"] .fl-err {
+  display: block;
+  width: fit-content;
+  max-width: 560px;
+  padding: 8px 10px;
+  background: var(--fl-error, #b4231a);
+  color: var(--fl-surface);
+  font-size: 13px;
+  font-weight: 500;
+}
+.fl-root[data-chrome="zine"] .fl-err svg {
+  display: none;
+}
+.fl-root[data-chrome="zine"] .fl-scale button {
+  height: 44px;
+  border: 2px solid var(--fl-accent);
+  border-radius: 0;
+  background: var(--fl-surface);
+  font-weight: 700;
+}
+.fl-root[data-chrome="zine"] .fl-scale button[aria-checked="true"] {
+  box-shadow: 3px 3px 0 var(--fl-overprint, var(--fl-accent));
+}
+.fl-root[data-chrome="zine"] .fl-ok,
+.fl-root[data-chrome="zine"] .fl-arrow {
+  border-radius: 0;
+  box-shadow: var(--fl-shadow);
+}
+.fl-root[data-chrome="zine"] .fl-ok {
+  height: 50px;
+  padding: 0 24px;
+  font-family: var(--fl-font-display);
+  font-size: 18px;
+  font-weight: 700;
+}
+.fl-root[data-chrome="zine"] .fl-hint,
+.fl-root[data-chrome="zine"] .fl-badge,
+.fl-root[data-chrome="zine"] .fl-report {
+  font-family: var(--fl-font-mono);
+  font-size: 11px;
+}
+.fl-root[data-chrome="zine"] .fl-badge {
+  padding: 0;
+  background: none;
+  text-transform: uppercase;
+  color: var(--fl-text);
+}
+.fl-root[data-chrome="zine"] .fl-foot {
+  padding: 22px 0 0;
+}
+/* A printed circle on the welcome screen; decoration only. */
+.fl-root[data-chrome="zine"]:has(.fl-step[data-screen="welcome"])::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -30px;
+  top: -40px;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: var(--fl-overprint, var(--fl-accent));
+  opacity: 0.8;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+/* The finish inverts the two inks. */
+.fl-root[data-chrome="zine"]:has(.fl-step[data-screen="ending"]) {
+  --fl-bg: var(--fl-accent) !important;
+  --fl-text: var(--fl-accent-text) !important;
+  --fl-secondary: var(--fl-accent-text) !important;
+  --fl-accent-ink: var(--fl-accent-text) !important;
+}
+.fl-root[data-chrome="zine"]:has(.fl-step[data-screen="ending"]) .fl-segs span {
+  background: var(--fl-accent-text);
+}
+.fl-root[data-chrome="zine"]:has(.fl-step[data-screen="ending"]) .fl-ok {
+  background: var(--fl-accent-text);
+  color: var(--fl-bg);
+}
+
+/* Poster (Hinterland): the form sits on a photograph --------------------- */
+.fl-root[data-chrome="poster"] .fl-main {
+  flex: 0 1 520px;
+  padding: 30px 44px;
+}
+.fl-root[data-chrome="poster"] .fl-head .fl-top {
+  padding: 0;
+  min-height: 0;
+  align-items: baseline;
+}
+.fl-root[data-chrome="poster"] .fl-brand {
+  font-size: 17px;
+}
+.fl-root[data-chrome="poster"] .fl-progress {
+  position: static;
+  height: 2px;
+  margin-top: 12px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--fl-text) 20%, transparent);
+}
+.fl-root[data-chrome="poster"] .fl-title {
+  font-size: 44px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.fl-root[data-chrome="poster"] .fl-hero {
+  font-size: 64px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.fl-root[data-chrome="poster"] .fl-hero[data-ending] {
+  font-size: 52px;
+  font-style: italic;
+}
+.fl-root[data-chrome="poster"] .fl-desc {
+  margin-top: 10px;
+  font-size: 15.5px;
+}
+.fl-root[data-chrome="poster"] .fl-field {
+  margin-top: 24px;
+}
+.fl-root[data-chrome="poster"] .fl-opts {
+  gap: 8px;
+  max-width: 400px;
+}
+.fl-root[data-chrome="poster"] .fl-opt,
+.fl-root[data-chrome="poster"][data-choice="tinted"] .fl-opt {
+  gap: 12px;
+  min-height: 52px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--fl-text) 38%, transparent);
+  background: var(--fl-surface);
+  font-size: 16.5px;
+}
+.fl-root[data-chrome="poster"] .fl-opt:hover {
+  border-color: var(--fl-accent);
+}
+.fl-root[data-chrome="poster"] .fl-opt[aria-checked="true"] {
+  border-color: var(--fl-accent);
+  background: color-mix(in srgb, var(--fl-accent) 18%, transparent);
+}
+.fl-root[data-chrome="poster"] .fl-key {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--fl-text) 50%, transparent);
+  background: none;
+  color: var(--fl-text);
+  font-size: 11px;
+}
+.fl-root[data-chrome="poster"] .fl-opt[aria-checked="true"] .fl-key {
+  background: var(--fl-accent);
+  border-color: var(--fl-accent);
+  color: var(--fl-accent-text);
+}
+.fl-root[data-chrome="poster"][data-field="underline"] .fl-input {
+  border-bottom: 1.5px solid color-mix(in srgb, var(--fl-text) 60%, transparent);
+  font-size: 22px;
+  padding: 8px 0;
+}
+.fl-root[data-chrome="poster"][data-field="underline"] .fl-input:focus {
+  border-bottom-color: var(--fl-accent);
+}
+.fl-root[data-chrome="poster"] .fl-ok {
+  height: 48px;
+  border-radius: 8px;
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.fl-root[data-chrome="poster"] .fl-foot {
+  padding: 18px 0 0;
+  font-size: 12px;
+}
+.fl-root[data-chrome="poster"] .fl-arrow {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: none;
+  color: var(--fl-text);
+  border: 1px solid color-mix(in srgb, var(--fl-text) 38%, transparent);
+}
+.fl-root[data-chrome="poster"] .fl-step[data-screen="ending"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.fl-root[data-chrome="poster"]:has(.fl-step[data-screen="ending"]) .fl-main {
+  flex: 1;
+}
+.fl-root[data-chrome="poster"] .fl-step[data-screen="ending"] .fl-desc {
+  line-height: 1.55;
+  max-width: 400px;
+}
+
+/* Theme chrome on narrow screens ---------------------------------------- */
+@container (max-width: 680px) {
+  .fl-root[data-chrome="ledger"] .fl-top {
+    padding: 18px 20px 14px;
+  }
+  .fl-root[data-chrome="ledger"] .fl-brand {
+    font-size: 14px;
+  }
+  .fl-root[data-chrome="ledger"] .fl-top-label {
+    display: none;
+  }
+  .fl-root[data-chrome="ledger"] .fl-top .fl-counter {
+    display: inline;
+    font-size: 13px;
+  }
+  .fl-root[data-chrome="ledger"] .fl-main {
+    align-items: stretch;
+    padding: 30px 20px 24px;
+  }
+  .fl-root[data-chrome="ledger"] .fl-num {
+    font-size: 10px;
+    margin-bottom: 10px;
+  }
+  .fl-root[data-chrome="ledger"] .fl-title {
+    font-size: 25px;
+  }
+  .fl-root[data-chrome="ledger"] .fl-hero {
+    font-size: 34px;
+  }
+  .fl-root[data-chrome="ledger"][data-field="underline"] .fl-input {
+    font-size: 21px;
+  }
+  .fl-root[data-chrome="ledger"] .fl-okrow .fl-ok {
+    height: 50px;
+  }
+  .fl-root[data-chrome="zine"] .fl-main,
+  .fl-root[data-chrome="zine"] .fl-body[data-media="left"] .fl-main {
+    padding: 20px 20px 22px;
+  }
+  .fl-root[data-chrome="zine"] .fl-brand,
+  .fl-root[data-chrome="zine"] .fl-counter {
+    font-size: 11px;
+  }
+  .fl-root[data-chrome="zine"] .fl-segs {
+    margin-top: 10px;
+  }
+  .fl-root[data-chrome="zine"] .fl-stage {
+    justify-content: flex-start;
+    padding-top: 34px;
+  }
+  .fl-root[data-chrome="zine"] .fl-title {
+    font-size: 32px;
+  }
+  .fl-root[data-chrome="zine"] .fl-hero {
+    font-size: 48px;
+  }
+  .fl-root[data-chrome="zine"] .fl-hero[data-ending] {
+    font-size: 52px;
+  }
+  .fl-root[data-chrome="zine"] .fl-opts[data-count] {
+    display: flex;
+    flex-direction: column;
+  }
+  .fl-root[data-chrome="zine"] .fl-input {
+    font-size: 17px;
+  }
+  .fl-root[data-chrome="zine"] .fl-okrow .fl-ok {
+    height: 54px;
+  }
+  .fl-root[data-chrome="zine"] .fl-media-top {
+    margin: 0;
+    border-radius: 0;
+  }
+  .fl-root[data-chrome="poster"] .fl-main {
+    flex: 1;
+    padding: 18px 20px 22px;
+  }
+  .fl-root[data-chrome="poster"] .fl-stage {
+    justify-content: flex-end;
+  }
+  .fl-root[data-chrome="poster"] .fl-head {
+    text-shadow: 0 1px 6px color-mix(in srgb, var(--fl-bg) 60%, transparent);
+  }
+  .fl-root[data-chrome="poster"] .fl-brand {
+    font-size: 15px;
+  }
+  .fl-root[data-chrome="poster"] .fl-counter {
+    font-size: 11px;
+    color: var(--fl-text);
+  }
+  .fl-root[data-chrome="poster"] .fl-title {
+    font-size: 31px;
+  }
+  .fl-root[data-chrome="poster"] .fl-hero {
+    font-size: 44px;
+  }
+  .fl-root[data-chrome="poster"] .fl-hero[data-ending] {
+    font-size: 38px;
+  }
+  .fl-root[data-chrome="poster"] .fl-okrow .fl-ok {
+    height: 52px;
+  }
+  .fl-root[data-chrome="poster"] .fl-foot,
+  .fl-root[data-chrome="zine"] .fl-foot {
+    display: none;
+  }
+}
+/* Zine forms with many questions fall back to a solid bar. */
+.fl-root[data-chrome="zine"] .fl-progress {
+  position: static;
+  height: 8px;
+  margin-top: 12px;
+}
+/* Text fields show focus with their own border (accent colour, or the zine offset shadow). */
+.fl-root .fl-input:focus-visible {
+  outline: none;
+}
+/* Welcome and ending screens of the curated themes are covers: no header or progress. */
+.fl-root[data-chrome="zine"]:has(.fl-step:is([data-screen="welcome"], [data-screen="ending"])) .fl-head,
+.fl-root[data-chrome="poster"]:has(.fl-step:is([data-screen="welcome"], [data-screen="ending"])) .fl-head,
+.fl-root[data-chrome="ledger"]:has(.fl-step:is([data-screen="welcome"], [data-screen="ending"])) .fl-top,
+.fl-root[data-chrome="ledger"]:has(.fl-step:is([data-screen="welcome"], [data-screen="ending"])) .fl-progress {
+  visibility: hidden;
 }

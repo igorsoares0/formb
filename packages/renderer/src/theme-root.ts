@@ -24,5 +24,7 @@ export function themeRootProps(theme: Theme) {
     "data-texture": theme.background.texture,
     "data-decor": theme.decor?.offsetShadow && theme.decor.overprint ? "offset" : undefined,
     "data-dark": isDarkColor(theme.colors.background) || undefined,
+    "data-chrome": theme.chrome ?? "standard",
+    "data-wash": theme.background.type === "image" ? (theme.background.overlay?.direction ?? "even") : undefined,
   } as const;
 }

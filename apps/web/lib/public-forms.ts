@@ -15,6 +15,14 @@ export interface PublishedForm {
   responseLimit: number | null;
   status: "PUBLISHED" | "CLOSED";
   showBadge: boolean;
+  /** Shown in the form's header: the workspace's name, unless it is still the automatic one. */
+  brandName: string | null;
+}
+
+/** "Ana's workspace" and "My workspace" are placeholders, not a brand. */
+export function brandNameOf(workspaceName: string): string | null {
+  const name = workspaceName.trim();
+  return !name || /'s workspace$/i.test(name) || name === "My workspace" ? null : name;
 }
 
 /**
@@ -28,7 +36,7 @@ export async function getPublishedForm(slug: string): Promise<PublishedForm | nu
 
   const form = await db.form.findUnique({
     where: { slug },
-    include: { publishedVersion: true, workspace: { select: { plan: true } } },
+    include: { publishedVersion: true, workspace: { select: { plan: true, name: true } } },
   });
   // Blocked after an abuse review: the link goes offline like an unpublished form.
   if (!form || form.deletedAt || !form.publishedVersion || form.status === "DRAFT" || form.moderation === "BLOCKED") return null;
@@ -49,6 +57,7 @@ export async function getPublishedForm(slug: string): Promise<PublishedForm | nu
     status: form.status,
     // The badge is removable on Pro only.
     showBadge: plan !== "PRO" || form.showBadge,
+    brandName: brandNameOf(form.workspace.name),
   };
 }
 

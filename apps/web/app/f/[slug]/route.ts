@@ -37,6 +37,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/f/[slug]">) 
       form: doc,
       hidden: pickHiddenValues(doc, query),
       showBadge: form.showBadge,
+      brand: form.brandName ? { name: form.brandName } : undefined,
       turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || undefined,
       embed: query.embed === "1",
     },

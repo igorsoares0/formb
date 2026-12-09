@@ -37,6 +37,8 @@ export interface EditorProps {
   notifications: { notifyOwner: boolean; confirmRespondent: boolean };
   showBadge: boolean;
   blocked: boolean;
+  /** Workspace name shown in the form header, as on the public page. */
+  brandName: string | null;
 }
 
 export function Editor(props: EditorProps) {
@@ -270,7 +272,7 @@ function EditorShell(props: EditorProps) {
         <aside className="hidden w-[252px] shrink-0 border-r border-rule bg-paper md:block">
           <BlockList onAddBlock={openSlash} />
         </aside>
-        <Canvas device={device} onAddBlock={openSlash} />
+        <Canvas device={device} onAddBlock={openSlash} brandName={props.brandName} />
         <aside aria-label="Properties" className="hidden shrink-0 overflow-auto border-l border-rule bg-panel lg:block" style={{ width: rightWidth }}>
           {selectedBlockId && (panel === "block" || panel === "logic") ? (
             <div role="tablist" aria-label="Block panels" className="flex gap-1 border-b border-rule px-3 pt-3">
@@ -302,7 +304,7 @@ function EditorShell(props: EditorProps) {
           }}
         />
       ) : null}
-      {previewOpen ? <PreviewOverlay doc={doc} onClose={() => setPreviewOpen(false)} /> : null}
+      {previewOpen ? <PreviewOverlay doc={doc} brandName={props.brandName} onClose={() => setPreviewOpen(false)} /> : null}
       <PublishDialog
         open={publishOpen}
         onClose={() => setPublishOpen(false)}

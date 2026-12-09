@@ -7,7 +7,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { CloseIcon } from "./icons";
 
 /** Full-screen "test as respondent": real renderer, nothing is recorded. */
-export function PreviewOverlay({ doc, onClose }: { doc: FormDocument; onClose: () => void }) {
+export function PreviewOverlay({ doc, onClose, brandName }: { doc: FormDocument; onClose: () => void; brandName?: string | null }) {
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [run, setRun] = useState(0);
   return (
@@ -31,7 +31,7 @@ export function PreviewOverlay({ doc, onClose }: { doc: FormDocument; onClose: (
       </div>
       <div className="flex min-h-0 flex-1 justify-center overflow-auto p-6">
         <div className="overflow-auto rounded-card shadow-float" style={{ width: device === "mobile" ? 390 : "100%", maxWidth: 1280, height: device === "mobile" ? 780 : "100%" }}>
-          <FormRenderer key={`${run}:${device}`} form={doc} mode="test" callbacks={{
+          <FormRenderer key={`${run}:${device}`} form={doc} mode="test" brand={brandName ? { name: brandName } : undefined} callbacks={{
               onRestart: () => setRun((r) => r + 1),
               // Test mode never stores files: pretend the upload worked.
               onUpload: async (_block, file) => ({ id: `test-${file.name}`, name: file.name }),

@@ -52,10 +52,10 @@ test("logic, variables and endings on a 390px phone", async ({ page, browser }) 
   await openForm(phone, publicUrl);
   await phone.getByRole("button", { name: "Start" }).click();
   await phone.getByRole("textbox").fill("12");
-  await phone.getByRole("button", { name: /OK/ }).click();
+  await phone.getByRole("button", { name: /^(OK|Continue|Next →)$/ }).click();
   await phone.getByRole("checkbox", { name: /Online shop/ }).click();
-  await phone.getByRole("button", { name: /OK/ }).click();
-  await phone.getByRole("button", { name: /OK/ }).click(); // date is optional
+  await phone.getByRole("button", { name: /^(OK|Continue|Next →)$/ }).click();
+  await phone.getByRole("button", { name: /^(OK|Continue|Next →)$/ }).click(); // date is optional
   await expect(phone.getByText("Your estimate so far is $3000.")).toBeVisible();
   await phone.getByRole("button", { name: "Continue" }).click();
   await phone.getByRole("textbox").fill("400");

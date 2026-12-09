@@ -28,7 +28,7 @@ function postToHost(message: { type: "resize" | "submitted"; height?: number }) 
   if (window.parent !== window) window.parent.postMessage({ source: "formline", ...message }, "*");
 }
 
-export function PublicForm({ slug, form, hidden, showBadge, turnstileSiteKey, apiBase, embed }: Props) {
+export function PublicForm({ slug, form, hidden, showBadge, brand, turnstileSiteKey, apiBase, embed }: Props) {
   const base = `${apiBase ?? ""}/api/public/${encodeURIComponent(slug)}`;
   const session = useRef<Promise<Session | null> | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
@@ -104,7 +104,7 @@ export function PublicForm({ slug, form, hidden, showBadge, turnstileSiteKey, ap
 
   return (
     <>
-      <FormRenderer form={form} hidden={hidden} showBadge={showBadge} callbacks={callbacks} />
+      <FormRenderer form={form} hidden={hidden} showBadge={showBadge} brand={brand} callbacks={callbacks} />
       {reportOpen ? <ReportDialog base={base} onClose={() => setReportOpen(false)} /> : null}
     </>
   );

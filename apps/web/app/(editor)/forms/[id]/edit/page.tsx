@@ -1,3 +1,4 @@
+import { brandNameOf } from "@/lib/public-forms";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -35,6 +36,7 @@ async function EditorLoader({ params }: { params: Promise<{ id: string }> }) {
       isPro={member.workspace.plan === "PRO"}
       notifications={{ notifyOwner: form.notifyOwner, confirmRespondent: form.confirmRespondent }}
       showBadge={form.showBadge}
+      brandName={brandNameOf(member.workspace.name)}
       blocked={form.moderation === "BLOCKED"}
     />
   );

@@ -109,15 +109,32 @@ export function NewForm({ ai }: { ai: AiInfo }) {
         {mode === "template" ? (
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-label="Templates">
             {TEMPLATES.map((t) => {
-              const vars = themeToCssVars(t.form.theme);
+              const theme = t.form.theme;
+              const vars = themeToCssVars(theme);
               return (
                 <li key={t.key}>
                   <form action={createFormAction}>
                     <input type="hidden" name="template" value={t.key} />
                     <button type="submit" className="flex w-full flex-col gap-2 text-left">
-                      <span aria-hidden="true" className="flex h-28 w-full flex-col justify-between rounded-card p-3.5 outline-1 outline-rule hover:outline-2 hover:outline-green" style={{ background: vars["--fl-bg"], color: vars["--fl-text"], outlineStyle: "solid" }}>
-                        <span className="font-mono text-[10px] uppercase opacity-70">{t.category}</span>
-                        <span style={{ fontFamily: vars["--fl-font-display"], fontSize: 20, lineHeight: 1.1 }}>{t.form.welcome?.title ?? t.form.title}</span>
+                      <span
+                        aria-hidden="true"
+                        className="flex h-28 w-full flex-col justify-between rounded-card p-3.5 outline-1 outline-rule hover:outline-2 hover:outline-green"
+                        style={{
+                          background: vars["--fl-bg"],
+                          // Photo themes show their picture under the wash, as the form does.
+                          backgroundImage: theme.background.type === "image" && vars["--fl-bg-image"] ? `linear-gradient(90deg, ${theme.background.overlay?.color ?? "#000"}E6, ${theme.background.overlay?.color ?? "#000"}40), ${vars["--fl-bg-image"]}` : undefined,
+                          backgroundSize: "cover",
+                          backgroundPosition: vars["--fl-bg-position"],
+                          color: vars["--fl-text"],
+                          outlineStyle: "solid",
+                        }}
+                      >
+                        {/* The theme's secondary colour: readable on its background (AA). */}
+                        <span className="flex items-center justify-between font-mono text-[10px] uppercase" style={{ color: vars["--fl-secondary"] }}>
+                          <span>{t.category}</span>
+                          {theme.tier === "pro" ? <span className="rounded-[3px] border border-current px-1">Pro</span> : null}
+                        </span>
+                        <span style={{ fontFamily: vars["--fl-font-display"], fontSize: 20, lineHeight: 1.1, fontWeight: theme.chrome === "zine" ? 700 : undefined }}>{t.form.welcome?.title ?? t.form.title}</span>
                       </span>
                       <span className="text-ui font-medium">
                         <span className="sr-only">Use template: </span>

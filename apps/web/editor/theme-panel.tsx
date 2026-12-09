@@ -5,6 +5,7 @@ import { Segmented } from "@/components/ui/segmented";
 import { Select } from "@/components/ui/select";
 import { useEditor } from "./context";
 import { FieldRow, ProBadge, Section, inputClass } from "./panel-ui";
+import { PhotoPanel } from "./photo-panel";
 import { UploadButton } from "./upload-button";
 
 function ThemeCard({ preset, selected, locked, onPick }: { preset: ThemePreset; selected: boolean; locked: boolean; onPick: () => void }) {
@@ -13,7 +14,15 @@ function ThemeCard({ preset, selected, locked, onPick }: { preset: ThemePreset; 
     <button type="button" onClick={onPick} aria-pressed={selected} className="flex flex-col gap-1.5 text-left" aria-label={`${preset.id} theme${locked ? " (Pro)" : ""}`}>
       <span
         className={`flex h-[108px] w-full flex-col justify-between rounded-[7px] p-3 ${selected ? "outline-2 outline-offset-2 outline-green" : "outline-1 outline-rule"}`}
-        style={{ background: vars["--fl-bg"], color: vars["--fl-text"], outlineStyle: "solid" }}
+        style={{
+          background: vars["--fl-bg"],
+          // Image themes show their picture under the same wash as the form.
+          backgroundImage: vars["--fl-bg-image"] && preset.background.type === "image" ? `linear-gradient(90deg, ${preset.background.overlay?.color ?? "#000"}D9, ${preset.background.overlay?.color ?? "#000"}33), ${vars["--fl-bg-image"]}` : undefined,
+          backgroundSize: "cover",
+          backgroundPosition: vars["--fl-bg-position"],
+          color: vars["--fl-text"],
+          outlineStyle: "solid",
+        }}
       >
         <span style={{ fontFamily: vars["--fl-font-display"], fontSize: 22, lineHeight: 1 }}>Aa</span>
         <span className="flex flex-col gap-1">
@@ -127,6 +136,12 @@ export function ThemePanel({ isPro }: { isPro: boolean }) {
           <FieldRow label={`Corners · ${theme.radius}px`}>
             {(id) => <input id={id} type="range" min={0} max={16} value={theme.radius} onChange={(e) => updateTheme((t) => void (t.radius = Number(e.target.value)), "radius")} className="accent-green" />}
           </FieldRow>
+          {theme.background.type === "image" && theme.background.image ? (
+            <div className="flex flex-col gap-1.5">
+              <span className="text-caption font-medium text-ink">Background photo</span>
+              <PhotoPanel theme={theme} />
+            </div>
+          ) : (
           <FieldRow label="Background image">
             {(id) => (
               <div className="flex items-start gap-2">
@@ -138,7 +153,7 @@ export function ThemePanel({ isPro }: { isPro: boolean }) {
                 onChange={(e) =>
                   updateTheme((t) => {
                     const url = e.target.value.trim();
-                    if (url) t.background = { ...t.background, type: "image", image: url, overlay: t.background.overlay ?? { color: t.colors.background, opacity: 0.6, direction: "even" } };
+                    if (url) t.background = { ...t.background, type: "image", image: url, overlay: t.background.overlay ?? { color: t.colors.background, opacity: 0.6, direction: "text-side", minContrast: 4.5 } };
                     else t.background = { type: "color" };
                   }, "bg-image")
                 }
@@ -148,7 +163,7 @@ export function ThemePanel({ isPro }: { isPro: boolean }) {
                   accept="image/png,image/jpeg,image/webp,image/avif"
                   onUploaded={(m) =>
                     updateTheme((t) => {
-                      t.background = { ...t.background, type: "image", image: m.url, overlay: t.background.overlay ?? { color: t.colors.background, opacity: 0.6, direction: "even" } };
+                      t.background = { ...t.background, type: "image", image: m.url, overlay: t.background.overlay ?? { color: t.colors.background, opacity: 0.6, direction: "text-side", minContrast: 4.5 } };
                     })
                   }
                 />
@@ -156,6 +171,7 @@ export function ThemePanel({ isPro }: { isPro: boolean }) {
               </div>
             )}
           </FieldRow>
+          )}
           <FieldRow label="Logo">
             {(id) => (
               <div className="flex items-start gap-2">

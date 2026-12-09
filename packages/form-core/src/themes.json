@@ -23,7 +23,8 @@
         "type": "color"
       },
       "mediaPosition": "above",
-      "default": true
+      "default": true,
+      "chrome": "ledger"
     },
     {
       "id": "studio",
@@ -122,7 +123,8 @@
         "offsetShadow": "4px 4px 0"
       },
       "monoFont": "space-mono",
-      "note": "overprint colour is decoration only; never carries text"
+      "note": "overprint colour is decoration only; never carries text",
+      "chrome": "zine"
     },
     {
       "id": "fern",
@@ -223,10 +225,11 @@
         "focalPoint": [
           0.68,
           0.58
-        ]
+        ],
+        "image": "/_formline/themes/hinterland.svg"
       },
       "mediaPosition": "none",
-      "proposed": true
+      "chrome": "poster"
     }
   ]
 }

@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { revalidateTag } from "next/cache";
+import { revalidateTag, updateTag } from "next/cache";
 import { db } from "@formline/db";
 import { InviteEmail, sendEmail } from "@formline/email";
 import { PLAN_LIMITS } from "@formline/form-core";
@@ -32,6 +32,9 @@ export async function updateWorkspaceAction(input: { name: string; notificationE
   if (!name) return { ok: false, error: "Give the workspace a name." };
   if (notificationEmail && !EMAIL.test(notificationEmail)) return { ok: false, error: "Enter a valid email for notifications." };
   await member.db.workspace.update({ where: { id: member.workspace.id }, data: { name, notificationEmail: notificationEmail || null } });
+  // The name appears in every public form's header.
+  const forms = await member.db.form.findMany({ where: { publishedVersionId: { not: null } }, select: { slug: true } });
+  for (const form of forms) updateTag(publicFormTag(form.slug));
   return { ok: true };
 }
 

@@ -30,6 +30,13 @@ export interface RespondentMessages {
   pressEnter: string;
   shiftEnterHint: string;
   questionOf: (current: number, total: number) => string;
+  /** Eyebrow above a question in themes that spell it out ("Question 3 of 7"). */
+  questionLabel: (current: number, total: number) => string;
+  /** Button label in themes that say "Continue" instead of "OK". */
+  continue: string;
+  orPressEnter: string;
+  /** Short "Next" button label (zine themes). */
+  nextStep: string;
   previous: string;
   next: string;
   madeWith: string;
@@ -83,6 +90,10 @@ const en: RespondentMessages = {
   pressEnter: "press Enter ↵",
   shiftEnterHint: "Shift + Enter for a new line",
   questionOf: (current, total) => `${current} of ${total}`,
+  questionLabel: (current, total) => `Question ${current} of ${total}`,
+  continue: "Continue",
+  orPressEnter: "or press Enter",
+  nextStep: "Next",
   previous: "Previous question",
   next: "Next question",
   madeWith: "Made with Formline",
@@ -137,6 +148,10 @@ const pt: RespondentMessages = {
   pressEnter: "pressione Enter ↵",
   shiftEnterHint: "Shift + Enter para nova linha",
   questionOf: (current, total) => `${current} de ${total}`,
+  questionLabel: (current, total) => `Pergunta ${current} de ${total}`,
+  continue: "Continuar",
+  orPressEnter: "ou pressione Enter",
+  nextStep: "Próxima",
   previous: "Pergunta anterior",
   next: "Próxima pergunta",
   madeWith: "Feito com Formline",
@@ -191,6 +206,10 @@ const es: RespondentMessages = {
   pressEnter: "pulsa Enter ↵",
   shiftEnterHint: "Shift + Enter para nueva línea",
   questionOf: (current, total) => `${current} de ${total}`,
+  questionLabel: (current, total) => `Pregunta ${current} de ${total}`,
+  continue: "Continuar",
+  orPressEnter: "o pulsa Enter",
+  nextStep: "Siguiente",
   previous: "Pregunta anterior",
   next: "Siguiente pregunta",
   madeWith: "Hecho con Formline",
