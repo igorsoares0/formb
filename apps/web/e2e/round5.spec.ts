@@ -163,6 +163,6 @@ test("deleting the account takes forms offline and blocks sign-in", async ({ pag
   await page.goto("/login");
   await signInHere(page, email);
   await expect(page.locator("p[role=alert]")).toHaveText("This account was deleted.");
-  await page.goto("/");
+  await page.goto("/settings");
   await expect(page).toHaveURL(/\/login/);
 });

@@ -7,7 +7,7 @@ import { getSessionCookie } from "better-auth/cookies";
  * 2. App host: optimistic redirect to /login when there is no session cookie.
  *    Real authorization happens in every page, action and route handler.
  */
-const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/invite/", "/f/", "/api/", "/_next/", "/_formline/", "/embed.js"];
+const PUBLIC_PATHS = ["/home", "/terms", "/privacy", "/refunds", "/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/invite/", "/f/", "/api/", "/_next/", "/_formline/", "/embed.js"];
 /** Public forms may be embedded anywhere; everything else refuses to be framed (clickjacking). */
 const FRAMEABLE_PATHS = ["/f/", "/_formline/", "/embed.js", "/api/public/"];
 
@@ -35,6 +35,12 @@ export function proxy(request: NextRequest) {
   }
 
   if (PUBLIC_PATHS.some((p) => pathname.startsWith(p))) return withFrameProtection(NextResponse.next(), pathname);
+  // Visitors without a session see the landing page at the root; members see their forms.
+  if (pathname === "/" && !getSessionCookie(request)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/home";
+    return withFrameProtection(NextResponse.rewrite(url), pathname);
+  }
   if (!getSessionCookie(request)) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";

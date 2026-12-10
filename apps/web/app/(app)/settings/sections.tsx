@@ -144,7 +144,7 @@ export function MembersPanel({ members, invites, isOwner, isPro, seatsLeft }: { 
       ) : null}
       {isOwner && !isPro ? (
         <p className="rounded-control bg-sunken px-3 py-2.5 text-caption text-ink-2">
-          Invite up to 2 teammates with Pro. <a href="#billing" className="text-green underline-offset-2 hover:underline">See Pro</a>
+          Invite up to 2 teammates with Pro. <a href="#billing" className="text-green underline underline-offset-2">See Pro</a>
         </p>
       ) : null}
       {error ? (

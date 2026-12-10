@@ -112,6 +112,10 @@ test("a closed form shows the closed message", async ({ page, browser }) => {
 test("unknown forms and other hosts' paths", async ({ page }) => {
   await page.goto("http://forms.localhost:3100/does-not-exist");
   await expect(page.getByRole("heading", { name: "Form not found" })).toBeVisible();
-  const res = await page.request.get("/");
+  // Visitors see the landing page at the root; app pages still ask them to sign in.
+  const landing = await page.request.get("/");
+  expect(landing.url()).not.toContain("/login");
+  expect(await landing.text()).toContain("Forms people actually enjoy filling in.");
+  const res = await page.request.get("/settings");
   expect(res.url()).toContain("/login");
 });

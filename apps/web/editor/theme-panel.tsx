@@ -255,7 +255,7 @@ export function ThemePanel({ isPro }: { isPro: boolean }) {
         {!isPro ? (
           <p className="text-caption text-ink-2">
             Custom colours, fonts, backgrounds and a logo come with Pro.{" "}
-            <a href="/settings#billing" className="font-medium text-green underline-offset-2 hover:underline">
+            <a href="/settings#billing" className="font-medium text-green underline underline-offset-2">
               Upgrade
             </a>
           </p>

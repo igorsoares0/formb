@@ -36,7 +36,7 @@ test("no session until the email is confirmed", async ({ page }) => {
   await page.goto("/signup");
   await signUpHere(page, email);
   await expect(page.getByText(`We sent a confirmation link to ${email}`)).toBeVisible();
-  await page.goto("/");
+  await page.goto("/settings");
   await expect(page).toHaveURL(/\/login/);
 
   // Signing in first sends a fresh link.
@@ -77,7 +77,7 @@ test("forgot password: the emailed link sets a new password", async ({ page, bro
   await expect(visitor.getByText("This reset link has expired or was already used.")).toBeVisible();
 
   // Other sessions were signed out; the old password no longer works.
-  await page.goto("/");
+  await page.goto("/settings");
   await expect(page).toHaveURL(/\/login/);
   await signInHere(page, email);
   await expect(page.locator("p[role=alert]")).toHaveText("That email and password don't match.");
