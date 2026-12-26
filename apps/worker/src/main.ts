@@ -1,3 +1,4 @@
+import { enforceEnv } from "@formline/config";
 import { QUEUES, getBoss, type AbuseScanJob, type ResponseJob, type WebhookJob } from "@formline/jobs";
 import { scanForm, scanTraffic } from "./handlers/abuse-scan";
 import { closeScheduledForms, purgeDeleted } from "./handlers/maintenance";
@@ -22,6 +23,7 @@ function logged<T>(queue: string, handler: (jobs: T) => Promise<void>) {
 }
 
 async function main() {
+  enforceEnv("worker");
   const boss = await getBoss();
 
   await boss.work<ResponseJob>(QUEUES.notifyOwner, logged(QUEUES.notifyOwner, async (jobs) => {

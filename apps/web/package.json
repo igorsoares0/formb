@@ -26,6 +26,7 @@
     "@fontsource/instrument-serif": "^5.3.0",
     "@fontsource/italiana": "^5.3.1",
     "@fontsource/space-mono": "^5.3.0",
+    "@formline/config": "workspace:*",
     "@formline/db": "workspace:*",
     "@formline/email": "workspace:*",
     "@formline/form-core": "workspace:*",

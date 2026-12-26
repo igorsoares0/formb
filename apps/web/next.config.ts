@@ -8,6 +8,13 @@ const rootEnv = path.join(import.meta.dirname, "../../.env");
 if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 
 const nextConfig: NextConfig = {
+  // Always baked in, even when empty: otherwise the server would pick up a value at start-up
+  // that the browser bundle never got, and the start-up check (instrumentation.ts) would miss it.
+  env: {
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "",
+    NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN ?? "",
+    NEXT_PUBLIC_PADDLE_ENVIRONMENT: process.env.NEXT_PUBLIC_PADDLE_ENVIRONMENT ?? "",
+  },
   experimental: {
     agentFeedback: true,
   },

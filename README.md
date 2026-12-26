@@ -13,6 +13,7 @@ Product spec: `docs/spec/`. Design handoff: `docs/formline-handoff/`.
 | `packages/db` | Prisma schema, migrations, seed and the workspace-isolation client extension |
 | `packages/email` | React Email templates; sends with Resend, or writes to a local outbox without a key |
 | `packages/storage` | S3-compatible storage (Cloudflare R2 in production, MinIO locally) |
+| `packages/config` | Start-up check that production has every key it needs |
 | `packages/jobs` | pg-boss queues, webhook signing and delivery checks |
 | `apps/worker` | Queue consumer: notifications, respondent copies, webhooks, scheduled closing, trash purge |
 
