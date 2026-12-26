@@ -109,3 +109,11 @@ test("an unknown address shows the not-found page", async ({ page }) => {
   await page.getByRole("link", { name: "Go to Formline" }).click();
   await expect(page.getByRole("heading", { name: "Forms", exact: true })).toBeVisible();
 });
+
+test("health checks answer without a session", async ({ request }) => {
+  for (const path of ["/api/health", "/api/health/live"]) {
+    const response = await request.get(path);
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toEqual({ ok: true });
+  }
+});

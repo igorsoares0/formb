@@ -43,6 +43,19 @@ pnpm test        # Vitest: form-core, db (against formline_test), renderer
 pnpm test:e2e    # Playwright against a production build on the test database
 ```
 
+## Production
+
+`Dockerfile` builds two images, `web` and `worker`; `docker-compose.prod.yml` runs them after a one-off `migrate`
+step that applies database migrations. Postgres and storage (Cloudflare R2) are separate. In Coolify, create a Docker
+Compose resource from this repository with that file and set the variables of `.env.example`; `NEXT_PUBLIC_*` values
+must also be available at build time.
+
+- `GET /api/health`: 200 when the app reaches its database, 503 otherwise. Point the uptime monitor here.
+- `GET /api/health/live`: 200 while the process answers. Used by the container health check, which ignores the
+  database so that visitors still get our error pages during an outage.
+- The worker is healthy while it has reached the database in the last 2 minutes.
+- Run a single `web` instance: rate limits are kept in memory.
+
 ## Webhooks
 
 Each completed response is POSTed as JSON to the form's webhook URL with the header

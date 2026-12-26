@@ -1,0 +1,19 @@
+# Everything here stays out of the images: secrets, local state and build output.
+.git
+.github
+.env
+.env.*
+!.env.example
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+**/test-results
+**/playwright-report
+apps/web/e2e
+apps/web/public/_formline
+apps/web/public/embed.js
+packages/db/src/generated
+packages/renderer/dist
+docs
+docker-compose*.yml
+Dockerfile

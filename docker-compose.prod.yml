@@ -1,0 +1,67 @@
+# Production: the web app, the worker and a one-off migration that runs before both.
+# Postgres is a separate resource (Coolify); every value comes from the environment.
+# Without Coolify: docker compose --env-file <file> -f docker-compose.prod.yml up -d --build
+x-shared: &shared
+  APP_URL: ${APP_URL:?}
+  DATABASE_URL: ${DATABASE_URL:?}
+  RESEND_API_KEY: ${RESEND_API_KEY:-}
+  EMAIL_FROM: ${EMAIL_FROM:-}
+  STORAGE_ENDPOINT: ${STORAGE_ENDPOINT:-}
+  STORAGE_REGION: ${STORAGE_REGION:-auto}
+  STORAGE_ACCESS_KEY_ID: ${STORAGE_ACCESS_KEY_ID:-}
+  STORAGE_SECRET_ACCESS_KEY: ${STORAGE_SECRET_ACCESS_KEY:-}
+  STORAGE_PRIVATE_BUCKET: ${STORAGE_PRIVATE_BUCKET:-}
+  STORAGE_PUBLIC_BUCKET: ${STORAGE_PUBLIC_BUCKET:-}
+  STORAGE_PUBLIC_URL: ${STORAGE_PUBLIC_URL:-}
+
+services:
+  migrate:
+    image: formline-worker
+    build: { context: ., target: worker }
+    working_dir: /repo/packages/db
+    command: ["node_modules/.bin/prisma", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?}
+    healthcheck: { disable: true }
+    restart: "no"
+
+  web:
+    image: formline-web
+    build:
+      context: .
+      target: web
+      args:
+        NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
+        NEXT_PUBLIC_PADDLE_CLIENT_TOKEN: ${NEXT_PUBLIC_PADDLE_CLIENT_TOKEN:-}
+        NEXT_PUBLIC_PADDLE_ENVIRONMENT: ${NEXT_PUBLIC_PADDLE_ENVIRONMENT:-}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    environment:
+      <<: *shared
+      PUBLIC_FORMS_HOST: ${PUBLIC_FORMS_HOST:-}
+      PUBLIC_FORMS_URL: ${PUBLIC_FORMS_URL:-}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-}
+      RESPONSE_SECRET: ${RESPONSE_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      PADDLE_ENVIRONMENT: ${PADDLE_ENVIRONMENT:-}
+      PADDLE_API_KEY: ${PADDLE_API_KEY:-}
+      PADDLE_WEBHOOK_SECRET: ${PADDLE_WEBHOOK_SECRET:-}
+      PADDLE_PRICE_MONTHLY: ${PADDLE_PRICE_MONTHLY:-}
+      PADDLE_PRICE_YEARLY: ${PADDLE_PRICE_YEARLY:-}
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+    expose: ["3000"]
+    restart: unless-stopped
+
+  worker:
+    image: formline-worker
+    build: { context: ., target: worker }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    environment: *shared
+    # Longer than the 20 s the worker gives running jobs to finish.
+    stop_grace_period: 30s
+    restart: unless-stopped

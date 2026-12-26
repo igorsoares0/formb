@@ -5,6 +5,7 @@ import { closeScheduledForms, purgeDeleted } from "./handlers/maintenance";
 import { notifyOwner } from "./handlers/notify-owner";
 import { respondentConfirmation } from "./handlers/respondent-confirmation";
 import { deliverWebhook } from "./handlers/webhook-deliver";
+import { startHeartbeat } from "./heartbeat";
 
 /**
  * The worker: consumes the pg-boss queues kept in Postgres. Runs next to the web app
@@ -60,6 +61,7 @@ async function main() {
   await boss.schedule(QUEUES.abuseScan, "15 * * * *");
   await boss.schedule(QUEUES.purgeDeleted, "30 3 * * *");
 
+  startHeartbeat();
   console.info("Formline worker started.");
 
   const shutdown = async (signal: string) => {
