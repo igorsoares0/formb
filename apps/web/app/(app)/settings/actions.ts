@@ -8,8 +8,9 @@ import { db } from "@formline/db";
 import { InviteEmail, sendEmail } from "@formline/email";
 import { PLAN_LIMITS } from "@formline/form-core";
 import { auth } from "@/lib/auth";
-import { cancelImmediately, customerPortalUrl } from "@/lib/billing/portal";
+import { customerPortalUrl, stopBilling } from "@/lib/billing/portal";
 import { env } from "@/lib/env";
+import { LEGAL } from "@/lib/legal";
 import { publicFormTag } from "@/lib/public-forms";
 import { ACTIVE_WORKSPACE_COOKIE, requireMember, requireOwner } from "@/lib/session";
 import type { ActionResult } from "@/app/(app)/forms/actions";
@@ -129,7 +130,8 @@ export async function openBillingPortalAction(): Promise<ActionResult<{ url: str
 
 /**
  * Deletes the account: the user's own workspaces go offline now and are purged after 30 days
- * (with forms, responses and files); memberships elsewhere end; billing stops.
+ * (with forms, responses and files); memberships elsewhere end. Billing stops first: if that
+ * fails nothing is deleted, or the customer would keep paying for an account they cannot open.
  */
 export async function deleteAccountAction(confirmEmail: string): Promise<ActionResult> {
   const member = await requireMember();
@@ -141,12 +143,9 @@ export async function deleteAccountAction(confirmEmail: string): Promise<ActionR
   const ownedIds = owned.map((m) => m.workspaceId);
 
   const subscriptions = await db.subscription.findMany({ where: { workspaceId: { in: ownedIds }, status: { not: "CANCELED" } } });
-  for (const subscription of subscriptions) {
-    const canceled = await cancelImmediately(subscription.paddleSubscriptionId).catch((error) => {
-      console.error("[billing] could not cancel subscription on account deletion", error);
-      return false;
-    });
-    if (!canceled) console.warn(`[billing] subscription ${subscription.paddleSubscriptionId} must be canceled in Paddle by hand`);
+  const stopped = await Promise.all(subscriptions.map((s) => stopBilling(s.paddleSubscriptionId)));
+  if (stopped.includes(false)) {
+    return { ok: false, error: `We couldn't cancel your Pro subscription, so nothing was deleted. Try again in a few minutes or write to ${LEGAL.supportEmail}.` };
   }
 
   const forms = await db.form.findMany({ where: { workspaceId: { in: ownedIds } }, select: { slug: true } });

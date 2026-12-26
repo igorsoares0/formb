@@ -1,6 +1,7 @@
 import "server-only";
 import { Environment, Paddle } from "@paddle/paddle-node-sdk";
 import { billingConfig } from "./config";
+import { stopSubscription } from "./stop";
 
 let client: Paddle | null | undefined;
 
@@ -21,10 +22,12 @@ export async function customerPortalUrl(customerId: string, subscriptionId: stri
   return session.urls.general.overview;
 }
 
-/** Stops billing right away (used when an account is deleted). */
-export async function cancelImmediately(subscriptionId: string): Promise<boolean> {
+/** Stops billing right away (used when an account is deleted). False when it may still charge. */
+export async function stopBilling(subscriptionId: string): Promise<boolean> {
   const paddle = paddleClient();
-  if (!paddle) return false;
-  await paddle.subscriptions.cancel(subscriptionId, { effectiveFrom: "immediately" });
-  return true;
+  if (!paddle) {
+    console.error(`[billing] could not cancel subscription ${subscriptionId}: PADDLE_API_KEY is not set`);
+    return false;
+  }
+  return stopSubscription(paddle.subscriptions, subscriptionId);
 }

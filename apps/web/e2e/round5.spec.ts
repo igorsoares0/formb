@@ -165,3 +165,27 @@ test("deleting the account takes forms offline and blocks sign-in", async ({ pag
   await page.goto("/settings");
   await expect(page).toHaveURL(/\/login/);
 });
+
+test("an account with a running subscription is only deleted once billing has stopped", async ({ page }) => {
+  const email = await signIn(page);
+  const { workspaceId } = await whoami(page);
+  const { publicUrl } = await createAndPublish(page, /Contact form/);
+  await sendWebhook(page.request, subscriptionEvent("subscription.created", workspaceId));
+
+  // The tests have no Paddle API key, so canceling fails: nothing may be deleted.
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Delete account…" }).click();
+  await page.getByLabel(`Type ${email} to confirm`).fill(email);
+  await page.getByRole("button", { name: "Delete account", exact: true }).click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText("nothing was deleted");
+  expect((await whoami(page)).workspaceId).toBe(workspaceId);
+  await page.goto(publicUrl);
+  await expect(page.getByRole("heading", { name: "Form not found" })).toHaveCount(0);
+
+  await sendWebhook(page.request, subscriptionEvent("subscription.canceled", workspaceId, { status: "canceled" }));
+  await page.goto("/settings");
+  await page.getByRole("button", { name: "Delete account…" }).click();
+  await page.getByLabel(`Type ${email} to confirm`).fill(email);
+  await page.getByRole("button", { name: "Delete account", exact: true }).click();
+  await expect(page.getByText("Your account was deleted.")).toBeVisible();
+});
