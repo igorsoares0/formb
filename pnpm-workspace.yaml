@@ -14,3 +14,10 @@ onlyBuiltDependencies:
 # Keep the package store in the Linux home. A global pnpm config inherited from Windows
 # points at a C:\ path, which pnpm on WSL would otherwise create inside the repository.
 storeDir: ~/.local/share/pnpm/store
+
+# Security fixes for packages we only use indirectly; the packages that bring them in still
+# pin older versions. Remove each line once `pnpm audit --prod` stays clean without it.
+overrides:
+  domutils: ^4.1.0
+  effect: ^3.22.1
+  mysql2: ^3.25.0
