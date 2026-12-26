@@ -2,6 +2,14 @@ import Link from "next/link";
 import { Logo } from "@/components/logo";
 import { buttonClass } from "@/components/ui/button";
 
+export const LEGAL_LINKS = [
+  { href: "/terms", label: "Terms" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/refunds", label: "Refunds" },
+  { href: "/acceptable-use", label: "Acceptable use" },
+  { href: "/dpa", label: "DPA" },
+] as const;
+
 /** Header of the public marketing pages. */
 export function SiteHeader() {
   return (
@@ -40,15 +48,11 @@ export function SiteFooter() {
           <Link href="/#pricing" className="hover:text-ink">
             Pricing
           </Link>
-          <Link href="/terms" className="hover:text-ink">
-            Terms
-          </Link>
-          <Link href="/privacy" className="hover:text-ink">
-            Privacy
-          </Link>
-          <Link href="/refunds" className="hover:text-ink">
-            Refunds
-          </Link>
+          {LEGAL_LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className="hover:text-ink">
+              {link.label}
+            </Link>
+          ))}
           <a href="mailto:hello@formline.app" className="hover:text-ink">
             Contact
           </a>

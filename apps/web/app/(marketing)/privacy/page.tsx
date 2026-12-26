@@ -1,19 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LegalPage, Mail, Section } from "@/components/marketing/legal-page";
-import { LEGAL } from "@/lib/legal";
+import { LegalPage, Mail, ProcessorTable, Section } from "@/components/marketing/legal-page";
+import { LEGAL, PROCESSORS } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Privacy policy" };
-
-const PROCESSORS = [
-  { name: "Hetzner Online", purpose: "Servers and the database", location: "Germany (EU)" },
-  { name: "Cloudflare", purpose: "File storage (R2) and bot protection on forms (Turnstile)", location: "Global network; EU and US" },
-  { name: "Resend", purpose: "Sending emails: confirmations, password resets, notifications", location: "United States" },
-  { name: "Paddle", purpose: "Checkout, payments, invoices and tax (Merchant of Record)", location: "United Kingdom" },
-  { name: "Anthropic", purpose: "Drafting forms from your description, only when you use “Describe it”", location: "United States" },
-  { name: "Sentry", purpose: "Error reports, so we can fix bugs", location: "United States or EU" },
-  { name: "Google", purpose: "Sign-in, only if you choose “Continue with Google”", location: "United States" },
-];
 
 export default function PrivacyPage() {
   return (
@@ -33,7 +23,7 @@ export default function PrivacyPage() {
         <p>
           <strong>For answers to a form</strong>, the person or organisation that made the form decides what to ask and what to do with the answers. They are the
           controller and we process the answers on their behalf. If you answered a form and have a question about your answers, contact the form&apos;s owner first;
-          we will help them respond, and you can also write to us.
+          we will help them respond, and you can also write to us. Our <Link href="/dpa">data processing agreement</Link> sets out what we do for form owners.
         </p>
       </Section>
 
@@ -54,7 +44,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             <strong>Security data:</strong> to stop spam and abuse we keep a one-way hash of the IP address that sent a response, not the address itself, and we run
-            automatic checks on published forms for phishing.
+            automatic checks on published forms for phishing. For each response we also store the browser and device type the browser reports, which the
+            form&apos;s owner sees as &ldquo;Device&rdquo;. For your own account, we keep the IP address and browser of each sign-in session.
           </li>
           <li>
             <strong>Text you give the AI:</strong> when you use &ldquo;Describe it&rdquo;, your description is sent to Anthropic to draft the form. It is processed under terms
@@ -74,32 +65,7 @@ export default function PrivacyPage() {
 
       <Section title="4. Who we share it with">
         <p>Only with the providers that run parts of Formline for us, each bound to use the data only for that job:</p>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] border-collapse text-left text-[14px]">
-            <thead>
-              <tr className="border-b border-rule-strong text-ink">
-                <th scope="col" className="py-2 pr-4 font-medium">
-                  Provider
-                </th>
-                <th scope="col" className="py-2 pr-4 font-medium">
-                  What for
-                </th>
-                <th scope="col" className="py-2 font-medium">
-                  Where
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {PROCESSORS.map((p) => (
-                <tr key={p.name} className="border-b border-rule align-top">
-                  <td className="py-2.5 pr-4 text-ink">{p.name}</td>
-                  <td className="py-2.5 pr-4">{p.purpose}</td>
-                  <td className="py-2.5">{p.location}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ProcessorTable rows={PROCESSORS.map((p) => ({ name: p.name, purpose: p.purpose, location: p.location }))} />
         <p>
           When you connect a webhook, answers go to the address you chose; that is your decision and your provider. We may also share data when the law requires
           it, and we will push back on requests that are not lawful.

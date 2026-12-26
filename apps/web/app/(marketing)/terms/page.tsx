@@ -36,24 +36,18 @@ export default function TermsPage() {
           <li>answering requests from respondents about their data. We will help you do that.</li>
         </ul>
         <p>
-          We handle respondents&apos; answers on your behalf, as described in our <Link href="/privacy">privacy policy</Link>. If you need a data processing
-          agreement, write to <Mail to={LEGAL.privacyEmail} />.
+          We handle respondents&apos; answers on your behalf. Our <Link href="/dpa">data processing agreement</Link> says how and is part of these terms.
         </p>
       </Section>
 
       <Section id="acceptable-use" title="3. Acceptable use">
-        <p>Formline is for honest forms. You may not use it to:</p>
-        <ul>
-          <li>trick people into giving away passwords, card numbers, bank details or other credentials (phishing), or pretend to be another person or company;</li>
-          <li>collect payment card data or passwords at all. Free forms that ask for them can&apos;t be published;</li>
-          <li>send spam, run scams, or collect personal data you have no right to collect;</li>
-          <li>publish illegal content, malware, or content that harasses, threatens or exploits anyone, including children;</li>
-          <li>overload, probe or get around the limits and security of the service, or resell it without our agreement.</li>
-        </ul>
         <p>
-          Free plans include unlimited responses under fair use: up to 60 submissions a minute per form, and we review workspaces above 10,000 responses a month.
-          Anyone can report a form with the &ldquo;Report this form&rdquo; link or at <Mail to={LEGAL.abuseEmail} />. We review reports and automatic flags, and we may take
-          a form offline or suspend an account that breaks these rules, without notice when people are at risk.
+          Formline is for honest forms. Our <Link href="/acceptable-use">acceptable use policy</Link> is part of these terms. In short: no phishing or
+          impersonation, no collecting passwords or payment card data, no spam or scams, no illegal or harmful content, and no attacks on the service.
+        </p>
+        <p>
+          It also covers fair use of the Free plan and how we handle reports. We may take a form offline or suspend an account that breaks these rules, without
+          notice when people are at risk.
         </p>
       </Section>
 

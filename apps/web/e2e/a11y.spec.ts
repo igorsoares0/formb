@@ -24,7 +24,7 @@ test("WCAG 2.2 AA: app screens and public forms", async ({ page, browser }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Forms people actually enjoy filling in." })).toBeVisible();
   found.push(...(await audit(page, "landing")));
-  for (const path of ["/terms", "/privacy", "/refunds"]) {
+  for (const path of ["/terms", "/privacy", "/refunds", "/acceptable-use", "/dpa"]) {
     await page.goto(path);
     found.push(...(await audit(page, path)));
   }
