@@ -1,10 +1,10 @@
-import type { InputHTMLAttributes, TextareaHTMLAttributes } from "react";
+import type { ComponentProps, TextareaHTMLAttributes } from "react";
 
 const BASE =
   "w-full rounded-control border border-field-line bg-surface text-ui text-ink placeholder:text-ink-3 input-focus " +
   "aria-[invalid=true]:border-error";
 
-export function Input({ className = "", ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ className = "", ...rest }: ComponentProps<"input">) {
   return <input className={`${BASE} h-9 px-2.5 ${className}`} {...rest} />;
 }
 

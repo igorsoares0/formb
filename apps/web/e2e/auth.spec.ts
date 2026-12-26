@@ -60,6 +60,8 @@ test("forgot password: the emailed link sets a new password", async ({ page, bro
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto("/login");
   await visitor.getByRole("link", { name: "Forgot password?" }).click();
+  // The sign-in page also has an "Email" field, so wait until it is gone.
+  await expect(visitor.getByRole("heading", { name: "Reset your password" })).toBeVisible();
   await field(visitor, "Email").fill(email);
   await visitor.getByRole("button", { name: "Send reset link" }).click();
   await expect(visitor.getByText("Check your email")).toBeVisible();
@@ -97,6 +99,7 @@ test("settings: change password", async ({ page }) => {
   await expect(page.getByText("Password changed", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/login/);
   await signInHere(page, email, "another good password");
   await expect(page.getByRole("heading", { name: "Forms" })).toBeVisible();
 });
@@ -117,3 +120,22 @@ test("health checks answer without a session", async ({ request }) => {
     expect(await response.json()).toEqual({ ok: true });
   }
 });
+
+for (const [path, button] of [["/login", "Sign in"], ["/signup", "Create account"], ["/forgot-password", "Send reset link"]] as const) {
+  test(`${path}: text typed before the scripts load still counts`, async ({ page }) => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page.goto(path, { waitUntil: "commit" });
+    await field(page, "Email").fill("early@example.com");
+    if (path !== "/forgot-password") await field(page, "Password").fill(PASSWORD);
+    const submit = page.getByRole("button", { name: button, exact: true });
+    await expect(submit).toBeDisabled();
+    release();
+    await expect(submit).toBeEnabled();
+    await expect(field(page, "Email")).toHaveValue("early@example.com");
+  });
+}

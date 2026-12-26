@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
@@ -12,9 +12,27 @@ export function AuthField({
   hint,
   error,
   password,
+  value,
+  onChange,
   ...input
-}: InputHTMLAttributes<HTMLInputElement> & { label: string; aside?: ReactNode; hint?: string; error?: string | null; password?: boolean }) {
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> & {
+  label: string;
+  value: string;
+  onChange: (event: { target: { value: string } }) => void;
+  aside?: ReactNode;
+  hint?: string;
+  error?: string | null;
+  password?: boolean;
+}) {
   const id = useId();
+  const ref = useRef<HTMLInputElement>(null);
+  // Text typed or autofilled before the page's scripts ran never reached React, which would leave
+  // the submit button disabled under a filled-in form.
+  useEffect(() => {
+    const typed = ref.current?.value;
+    if (typed && typed !== value) onChange({ target: { value: typed } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the field first becomes interactive
+  }, []);
   const [visible, setVisible] = useState(false);
   const describedBy = [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ") || undefined;
   return (
@@ -27,7 +45,10 @@ export function AuthField({
       </div>
       <div className="relative">
         <Input
+          ref={ref}
           id={id}
+          value={value}
+          onChange={onChange}
           {...input}
           type={password ? (visible ? "text" : "password") : input.type}
           className={password ? "pr-16" : ""}
