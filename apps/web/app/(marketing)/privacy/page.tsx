@@ -112,7 +112,7 @@ export default function PrivacyPage() {
       <Section title="5. How long we keep it">
         <ul>
           <li>Account and workspace data: while your account exists.</li>
-          <li>Forms and responses: until you delete them. Forms in the trash are removed for good after 30 days.</li>
+          <li>Forms and responses: until you delete them. Forms in the trash are removed after 30 days. Copies in our backups expire within another 30 days.</li>
           <li>
             When you delete your account, public links go offline at once and everything is deleted within {LEGAL.deletionDays} days, backups included.
           </li>

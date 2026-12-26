@@ -20,6 +20,7 @@ import {
   revokeInviteAction,
   updateWorkspaceAction,
 } from "./actions";
+import { LEGAL } from "@/lib/legal";
 
 export function SettingsSection({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
   return (
@@ -261,7 +262,7 @@ export function DeleteAccount({ email, formCount }: { email: string; formCount: 
   return (
     <div className="flex flex-wrap items-start justify-between gap-4">
       <p className="max-w-[520px] text-body text-ink-2">
-        Removes your workspace, its {formCount} form{formCount === 1 ? "" : "s"} and every response within 30 days, backups included. Export CSVs first if you need them.
+        Removes your workspace, its {formCount} form{formCount === 1 ? "" : "s"} and every response within {LEGAL.deletionDays} days, backups included. Export CSVs first if you need them.
       </p>
       <Button variant="destructive" onClick={() => setOpen(true)}>
         Delete account…
@@ -281,7 +282,7 @@ export function DeleteAccount({ email, formCount }: { email: string; formCount: 
             Delete your account?
           </h2>
           <p className="mt-2 text-body text-ink-2">
-            Your public links go offline now. Forms, responses and files are deleted for good after 30 days, and any subscription stops.
+            Your public links go offline now. Forms, responses and files are deleted after 30 days and leave our backups within {LEGAL.deletionDays} days. Any subscription stops.
           </p>
           <div className="mt-4">
             <Label htmlFor="delete-confirm">Type {email} to confirm</Label>

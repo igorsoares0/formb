@@ -4,6 +4,7 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { googleEnabled } from "@/lib/auth";
 import { safeNext } from "@/lib/safe-next";
 import { LoginForm } from "./login-form";
+import { LEGAL } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -13,7 +14,7 @@ async function LoginContent({ searchParams }: Pick<PageProps<"/login">, "searchP
     <>
       {params.deleted ? (
         <p role="status" className="mt-6 rounded-control bg-sunken px-3 py-2.5 text-caption text-ink-2">
-          Your account was deleted. Your data will be removed within 30 days.
+          Your account was deleted. Your data will be removed within {LEGAL.deletionDays} days, backups included.
         </p>
       ) : null}
       {params.reset ? (

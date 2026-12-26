@@ -92,7 +92,7 @@ Cada área abaixo descreve o comportamento esperado no MVP. O que é exclusivo d
 - Login por link mágico (Resend) e Google OAuth. Sem senha no MVP.
 - Cada conta nasce com um workspace pessoal; todos os dados pertencem ao workspace.
 - **Pro:** convidar até 3 membros por e-mail; papéis Dono e Membro.
-- Configurações: nome do workspace, e-mail de notificação, exclusão da conta (apaga forms e respostas em até 30 dias).
+- Configurações: nome do workspace, e-mail de notificação, exclusão da conta (apaga forms e respostas em até 60 dias, contando os backups).
 
 ### Painel
 
@@ -235,7 +235,7 @@ A página pública do formulário é o ponto mais sensível: ela precisa ser rá
 | Resposta do envio | < 300 ms no p95 |
 | Salvamento do editor | percebido como instantâneo; nunca perder mais de 1 s de edição |
 | Disponibilidade | 99,5% por mês (permite uma VPS única) |
-| Backup do banco | diário para o R2, retenção de 30 dias, restauração testada antes do lançamento |
+| Backup do banco | diário para o R2, retenção de 28 dias (para cumprir os 60 dias da exclusão de conta), restauração testada antes do lançamento |
 | Acessibilidade | WCAG 2.2 AA na página pública e no editor |
 | Navegadores | duas últimas versões de Chrome, Safari, Firefox e Edge; iOS 16+ e Android 10+ |
 
@@ -252,7 +252,7 @@ A página pública do formulário é o ponto mais sensível: ela precisa ser rá
 
 - O Formline é operador dos dados dos respondentes; o cliente é o controlador.
 - Publicados no lançamento: termos de uso, política de privacidade, política de reembolso, política de uso aceitável, DPA e lista de subprocessadores (Hetzner, Cloudflare, Resend, Paddle, provedor de IA).
-- Exclusão de conta apaga dados em até 30 dias, inclusive dos backups ao fim da retenção.
+- Exclusão de conta apaga os dados do app após 30 dias e dos backups em até 60 dias no total.
 - IP do respondente guardado só como hash, para rate limit e anti-spam.
 
 **Anti-abuso**
