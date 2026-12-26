@@ -38,6 +38,29 @@ test("embed script: inline auto-height, submit from the iframe, popup", async ({
   await expect(dialog).toHaveCount(0);
 });
 
+test("embed script: auto-height works while the form page is still loading", async ({ page, browser }) => {
+  await signIn(page);
+  const { publicUrl } = await createAndPublish(page, /Customer feedback/);
+  const slug = new URL(publicUrl).pathname.slice(1);
+  const base = new URL(publicUrl).origin;
+
+  const host = await browser.newPage();
+  // An image that never finishes keeps the iframe's load event from firing.
+  await host.route("**/never-loads.png", () => {});
+  await host.route(`${base}/${slug}?*`, async (route) => {
+    // Same page through the app host: Node does not resolve *.localhost.
+    const response = await route.fetch({ url: `${new URL(page.url()).origin}/f/${slug}?embed=1` });
+    await route.fulfill({ response, body: (await response.text()).replace("</body>", '<img src="/never-loads.png" alt=""></body>') });
+  });
+  await host.setContent(
+    `<!doctype html><html><body><div id="inline" data-formline="${slug}" data-formline-height="auto"></div><script src="${base}/embed.js" data-base="${base}"></script></body></html>`,
+    { waitUntil: "commit" },
+  );
+  const iframe = host.locator("#inline iframe");
+  await expect.poll(async () => (await iframe.boundingBox())?.height ?? 0, { timeout: 10_000 }).toBeGreaterThan(900);
+  await host.close();
+});
+
 test("the app refuses to be framed; public forms can be", async ({ request }) => {
   const login = await request.get("/login");
   expect(login.headers()["x-frame-options"]).toBe("DENY");

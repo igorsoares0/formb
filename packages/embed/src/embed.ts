@@ -17,7 +17,7 @@ const VERSION = "1";
 const script = document.currentScript as HTMLScriptElement | null;
 const base = (script?.dataset.base || (script ? new URL(script.src).origin : location.origin)).replace(/\/$/, "");
 const baseOrigin = new URL(base, location.href).origin;
-const frameByWindow = new Map<Window, HTMLIFrameElement>();
+const frames = new Set<HTMLIFrameElement>();
 
 function formUrl(slug: string): string {
   const url = new URL(`${base}/${encodeURIComponent(slug)}`, location.href);
@@ -34,6 +34,7 @@ function createFrame(slug: string, title: string): HTMLIFrameElement {
   frame.loading = "lazy";
   frame.allow = "clipboard-write";
   frame.style.cssText = "display:block;width:100%;border:0;";
+  frames.add(frame);
   return frame;
 }
 
@@ -44,7 +45,6 @@ function mountInline(el: HTMLElement) {
   frame.style.height = `${Number(el.dataset.formlineHeight) || 560}px`;
   frame.dataset.formlineAuto = el.dataset.formlineHeight === "auto" ? "1" : "";
   el.appendChild(frame);
-  frame.addEventListener("load", () => frame.contentWindow && frameByWindow.set(frame.contentWindow, frame));
 }
 
 let overlay: HTMLDivElement | null = null;
@@ -52,6 +52,7 @@ let lastFocus: Element | null = null;
 
 function close() {
   if (!overlay) return;
+  overlay.querySelectorAll("iframe").forEach((frame) => frames.delete(frame));
   overlay.remove();
   overlay = null;
   document.documentElement.style.overflow = "";
@@ -82,7 +83,6 @@ function open(slug: string) {
   overlay.appendChild(box);
   document.body.appendChild(overlay);
   document.documentElement.style.overflow = "hidden";
-  frame.addEventListener("load", () => frame.contentWindow && frameByWindow.set(frame.contentWindow, frame));
   button.focus();
 }
 
@@ -90,7 +90,8 @@ addEventListener("keydown", (e) => e.key === "Escape" && close());
 
 addEventListener("message", (event: MessageEvent<FormlineMessage>) => {
   if (event.origin !== baseOrigin || event.data?.source !== "formline") return;
-  const frame = frameByWindow.get(event.source as Window);
+  // Matched on arrival: the form reports its height before the frame's load event fires.
+  const frame = [...frames].find((f) => f.contentWindow === event.source);
   if (!frame) return;
   if (event.data.type === "resize" && frame.dataset.formlineAuto && typeof event.data.height === "number") {
     frame.style.height = `${Math.max(200, Math.min(event.data.height, 20000))}px`;
