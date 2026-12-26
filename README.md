@@ -67,4 +67,3 @@ only by verified webhooks at `/api/webhooks/paddle`, is the source of truth for 
 - Webhooks need a public URL: expose the dev server (e.g. a Cloudflare Tunnel or ngrok), create a notification
   destination in Paddle pointing at `<public URL>/api/webhooks/paddle` for the `subscription.*` events, and put its
   secret in `PADDLE_WEBHOOK_SECRET`.
-- The first `FOUNDER_SLOTS` (200) subscribers get the founder monthly price instead of the regular one.

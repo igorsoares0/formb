@@ -5,7 +5,6 @@ import { db } from "@formline/db";
 import { PLAN_LIMITS } from "@formline/form-core";
 import { getAiQuota } from "@/lib/ai";
 import { billingConfig, checkoutConfigured } from "@/lib/billing/config";
-import { founderSlotsLeft } from "@/lib/billing/events";
 import { requireMemberPage } from "@/lib/session";
 import { storageUsedBytes } from "@/lib/uploads";
 import { UpgradeCard, type CheckoutOffer } from "./checkout";
@@ -74,17 +73,15 @@ async function SettingsContent() {
   const config = billingConfig();
   let offer: CheckoutOffer | null = null;
   if (isOwner && !isPro && checkoutConfigured(config)) {
-    const slots = await founderSlotsLeft();
     offer = {
       workspaceId,
       email: member.user.email,
       monthlyPriceId: config.prices.monthly!,
       yearlyPriceId: config.prices.yearly!,
-      founder: config.prices.founder ? { priceId: config.prices.founder, slotsLeft: slots, total: config.founderSlots } : null,
     };
   }
   const limits = PLAN_LIMITS[member.workspace.plan];
-  const price = subscription?.founder ? "$15 a month" : subscription?.interval === "YEAR" ? "$228 a year" : "$25 a month";
+  const price = subscription?.interval === "YEAR" ? "$228 a year" : "$25 a month";
 
   return (
     <>
@@ -101,15 +98,11 @@ async function SettingsContent() {
           {isPro && subscription ? (
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="flex items-center gap-2">
-                  <span className="font-serif text-[34px] leading-none" data-testid="plan-name">
-                    Pro
-                  </span>
-                  {subscription.founder ? <span className="rounded-[3px] border border-green px-1 font-mono text-[10.5px] text-green">FOUNDER</span> : null}
+                <p className="font-serif text-[34px] leading-none" data-testid="plan-name">
+                  Pro
                 </p>
                 <p className="mt-2 max-w-[480px] text-body text-ink-2" data-testid="plan-details">
-                  {price}
-                  {subscription.founder ? ", kept for as long as this subscription stays active" : ""}.{" "}
+                  {price}.{" "}
                   {subscription.cancelAtPeriodEnd ? (
                     <>Canceled: Pro stays until <strong className="font-medium text-ink">{longDay.format(subscription.currentPeriodEnd)}</strong>.</>
                   ) : subscription.status === "PAST_DUE" ? (

@@ -30,8 +30,7 @@ export default function RefundsPage() {
           </li>
         </ul>
         <p>
-          A refunded subscription ends straight away and the workspace returns to Free. You keep every form and response. A founder price that is refunded can&apos;t
-          be restored later.
+          A refunded subscription ends straight away and the workspace returns to Free. You keep every form and response.
         </p>
       </Section>
 

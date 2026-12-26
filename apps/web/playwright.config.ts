@@ -28,7 +28,6 @@ const SERVER_ENV = {
   NEXT_PUBLIC_PADDLE_ENVIRONMENT: "sandbox",
   PADDLE_PRICE_MONTHLY: "pri_e2e_monthly",
   PADDLE_PRICE_YEARLY: "pri_e2e_yearly",
-  PADDLE_PRICE_FOUNDER: "pri_e2e_founder",
   ADMIN_EMAILS: "reviewer@e2e.example",
   // Tests never call the real model.
   AI_PROVIDER: "fake",

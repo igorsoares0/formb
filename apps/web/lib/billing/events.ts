@@ -1,6 +1,5 @@
 import "server-only";
 import { db, type BillingInterval, type Plan, type SubscriptionStatus } from "@formline/db";
-import { billingConfig } from "./config";
 
 /** The subset of a Paddle subscription entity the app relies on (snake_case, as sent). */
 interface PaddleSubscription {
@@ -59,7 +58,6 @@ export async function applyPaddleEvent(event: PaddleEvent): Promise<ApplyResult>
     return { applied: false, reason: "stale" };
   }
 
-  const config = billingConfig();
   const price = sub.items[0]?.price;
   const status = STATUS[sub.status] ?? "CANCELED";
   const plan = planFor(status);
@@ -74,7 +72,6 @@ export async function applyPaddleEvent(event: PaddleEvent): Promise<ApplyResult>
     status,
     currentPeriodEnd: new Date(periodEnd),
     cancelAtPeriodEnd: sub.scheduled_change?.action === "cancel",
-    founder: Boolean(config.prices.founder && price?.id === config.prices.founder),
     lastEventAt: occurredAt,
   };
 
@@ -85,12 +82,4 @@ export async function applyPaddleEvent(event: PaddleEvent): Promise<ApplyResult>
     db.paddleEvent.create({ data: { id: event.event_id, type: event.event_type } }),
   ]);
   return { applied: true, workspaceId, plan };
-}
-
-/** Founder seats left (the first N subscribers keep the founder price while subscribed). */
-export async function founderSlotsLeft(): Promise<number> {
-  const config = billingConfig();
-  if (!config.prices.founder) return 0;
-  const taken = await db.subscription.count({ where: { founder: true } });
-  return Math.max(0, config.founderSlots - taken);
 }

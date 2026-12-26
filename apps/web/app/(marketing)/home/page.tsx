@@ -216,10 +216,7 @@ export default function LandingPage() {
                     "Up to 3 members, 50 AI drafts a month, 1 GB uploads, 50 GB storage",
                   ]}
                 />
-                <p className="mt-6 rounded-control bg-green-tint px-3 py-2.5 text-caption text-ink">
-                  The first 200 subscribers pay <strong className="font-medium">$15 a month</strong> for as long as they stay subscribed.
-                </p>
-                <Link href="/signup" className={buttonClass("primary", "md", "mt-4 h-11 w-full text-[14px]")}>
+                <Link href="/signup" className={buttonClass("primary", "md", "mt-6 h-11 w-full text-[14px]")}>
                   Start free, upgrade when ready
                 </Link>
               </div>

@@ -358,7 +358,6 @@ model Subscription {
   currentPeriodEnd     DateTime
   /// Canceled by the customer; stays Pro until currentPeriodEnd.
   cancelAtPeriodEnd    Boolean            @default(false)
-  founder              Boolean            @default(false)
   /// occurred_at of the last applied Paddle event; older events are ignored.
   lastEventAt          DateTime
   createdAt            DateTime           @default(now())

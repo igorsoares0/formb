@@ -11,8 +11,6 @@ export interface CheckoutOffer {
   email: string;
   monthlyPriceId: string;
   yearlyPriceId: string;
-  /** Founder price replaces the monthly one while seats last. */
-  founder: { priceId: string; slotsLeft: number; total: number } | null;
 }
 
 let paddlePromise: Promise<Paddle | undefined> | null = null;
@@ -33,8 +31,7 @@ export function UpgradeCard({ offer }: { offer: CheckoutOffer }) {
   const router = useRouter();
   const [interval, setInterval] = useState<"month" | "year">("month");
   const [state, setState] = useState<"idle" | "opening" | "activating" | "error">("idle");
-  const founder = offer.founder && offer.founder.slotsLeft > 0 ? offer.founder : null;
-  const priceId = interval === "year" ? offer.yearlyPriceId : (founder?.priceId ?? offer.monthlyPriceId);
+  const priceId = interval === "year" ? offer.yearlyPriceId : offer.monthlyPriceId;
 
   // After payment, Paddle notifies the server by webhook; wait for it, then refresh the page.
   const waitForPro = async () => {
@@ -87,16 +84,10 @@ export function UpgradeCard({ offer }: { offer: CheckoutOffer }) {
       </div>
       <p className="mt-4 flex items-baseline gap-2">
         <span className="font-serif text-[34px] leading-none" data-testid="pro-price">
-          {interval === "year" ? "$19" : founder ? "$15" : "$25"}
+          {interval === "year" ? "$19" : "$25"}
         </span>
         <span className="text-body text-ink-2">a month{interval === "year" ? ", billed $228 yearly" : ""}</span>
-        {interval === "month" && founder ? <span className="rounded-[3px] border border-green px-1 font-mono text-[10.5px] text-green">FOUNDER</span> : null}
       </p>
-      {interval === "month" && founder ? (
-        <p className="mt-1 text-caption text-ink-2">
-          Founder price for the first {founder.total} subscribers, kept for as long as you stay subscribed. {founder.slotsLeft} left.
-        </p>
-      ) : null}
       <div className="mt-4 flex items-center gap-3">
         <button type="button" className={buttonClass("publish")} onClick={() => void open()} disabled={state === "opening" || state === "activating"}>
           {state === "activating" ? "Activating Pro…" : state === "opening" ? "Opening checkout…" : "Upgrade to Pro"}

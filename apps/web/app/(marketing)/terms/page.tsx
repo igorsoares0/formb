@@ -72,9 +72,6 @@ export default function TermsPage() {
         <ul>
           <li>Subscriptions renew automatically at the end of each period until you cancel.</li>
           <li>You can cancel at any time in Settings. Pro stays active until the end of the period you paid for, then the workspace returns to Free.</li>
-          <li>
-            Founder pricing is kept for as long as that subscription stays active. If it is cancelled and ends, the founder price can&apos;t be restored.
-          </li>
           <li>We may change prices for future periods. We will email the workspace owner at least 30 days before a change affects them.</li>
           <li>
             Refunds follow our <Link href="/refunds">refund policy</Link>.

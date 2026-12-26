@@ -22,7 +22,7 @@ function subscriptionEvent(type: string, workspaceId: string, over: Record<strin
       status: "active",
       customer_id: `ctm_e2e_${workspaceId}`,
       custom_data: { workspaceId },
-      items: [{ price: { id: "pri_e2e_founder", billing_cycle: { interval: "month", frequency: 1 } } }],
+      items: [{ price: { id: "pri_e2e_monthly", billing_cycle: { interval: "month", frequency: 1 } } }],
       current_billing_period: { starts_at: new Date().toISOString(), ends_at: "2027-01-04T00:00:00.000Z" },
       next_billed_at: "2027-01-04T00:00:00.000Z",
       scheduled_change: null,
@@ -38,13 +38,13 @@ async function sendWebhook(request: APIRequestContext, event: object, secret = S
   return request.post("/api/webhooks/paddle", { data: body, headers: { "content-type": "application/json", "paddle-signature": `ts=${ts};h1=${h1}` } });
 }
 
-test("Paddle webhooks drive the plan: founder upgrade, cancel at period end, downgrade", async ({ page, browser }) => {
+test("Paddle webhooks drive the plan: upgrade, cancel at period end, downgrade", async ({ page, browser }) => {
   await signIn(page);
   const { workspaceId } = await whoami(page);
 
   await page.goto("/settings");
   await expect(page.getByTestId("plan-name")).toHaveText("Free");
-  await expect(page.getByTestId("pro-price")).toHaveText("$15");
+  await expect(page.getByTestId("pro-price")).toHaveText("$25");
   await page.getByRole("radio", { name: "Yearly" }).click();
   await expect(page.getByTestId("pro-price")).toHaveText("$19");
 
@@ -56,8 +56,7 @@ test("Paddle webhooks drive the plan: founder upgrade, cancel at period end, dow
 
   await page.reload();
   await expect(page.getByTestId("plan-name")).toContainText("Pro");
-  await expect(page.getByText("FOUNDER").first()).toBeVisible();
-  await expect(page.getByTestId("plan-details")).toContainText("$15 a month");
+  await expect(page.getByTestId("plan-details")).toContainText("$25 a month");
   await expect(page.getByTestId("plan-details")).toContainText("Renews January 4, 2027");
 
   // A Pro form with a Pro theme and no badge.

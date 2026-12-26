@@ -4,8 +4,7 @@ export interface BillingConfig {
   environment: "sandbox" | "production";
   apiKey?: string;
   webhookSecret?: string;
-  prices: { monthly?: string; yearly?: string; founder?: string };
-  founderSlots: number;
+  prices: { monthly?: string; yearly?: string };
 }
 
 export function billingConfig(): BillingConfig {
@@ -15,8 +14,7 @@ export function billingConfig(): BillingConfig {
     environment: env.PADDLE_ENVIRONMENT === "production" ? "production" : "sandbox",
     apiKey: opt(env.PADDLE_API_KEY),
     webhookSecret: opt(env.PADDLE_WEBHOOK_SECRET),
-    prices: { monthly: opt(env.PADDLE_PRICE_MONTHLY), yearly: opt(env.PADDLE_PRICE_YEARLY), founder: opt(env.PADDLE_PRICE_FOUNDER) },
-    founderSlots: Number.parseInt(env.FOUNDER_SLOTS ?? "200", 10) || 0,
+    prices: { monthly: opt(env.PADDLE_PRICE_MONTHLY), yearly: opt(env.PADDLE_PRICE_YEARLY) },
   };
 }
 

@@ -33,7 +33,7 @@ O MVP lança com os planos Free e Pro. O Business entra quando white-label e mú
 | Respostas | Tabela, detalhe, filtros simples, export CSV, exclusão, respostas parciais e funil (Pro) | Gráficos por pergunta, resumo com IA, tags |
 | Notificações | E-mail ao dono por resposta, confirmação ao respondente (Pro) | Resumo diário, Slack |
 | Integrações | Webhook assinado | Google Sheets, Notion, Slack, Mailchimp, HubSpot, Zapier/Make, API pública |
-| Cobrança | Paddle: Free e Pro, mensal e anual, preço de fundador | Plano Business |
+| Cobrança | Paddle: Free e Pro, mensal e anual | Plano Business |
 | Idioma | App em inglês; interface do respondente em inglês, português e espanhol | Formulários multi-idioma, app traduzido |
 
 Ficam fora do MVP também: pagamentos no formulário, assinatura, agendamento, matriz, ranking, teste A/B e white-label.
@@ -216,8 +216,6 @@ O Pro custa $25/mês ou $19/mês no plano anual. Respostas são ilimitadas em to
 
 **Uso justo no Free:** até 60 envios por minuto por formulário e alerta interno acima de 10 mil respostas/mês por workspace, para revisão manual.
 
-**Preço de fundador:** os primeiros 200 assinantes pagam $15/mês no Pro enquanto a assinatura estiver ativa.
-
 **Integração com o Paddle**
 
 - Checkout em overlay (Paddle.js) com `customData.workspaceId`.
@@ -331,7 +329,7 @@ O formulário vive como JSON em duas formas: o rascunho editável em `Form` e c�
 | `File` | id, workspaceId, responseId, key, name, size, mime | objeto privado no R2 |
 | `Webhook` | id, formId, url, secret, active | um por formulário no MVP |
 | `WebhookDelivery` | id, webhookId, responseId, status, attempts, lastStatusCode, nextAttemptAt | histórico visível no app |
-| `Subscription` | workspaceId, paddleSubscriptionId, paddleCustomerId, plan, interval, status, currentPeriodEnd, founder | fonte de verdade do plano |
+| `Subscription` | workspaceId, paddleSubscriptionId, paddleCustomerId, plan, interval, status, currentPeriodEnd | fonte de verdade do plano |
 | `AiUsage` | workspaceId, month, generations | controla a cota mensal |
 | `AbuseReport` | formId, reason, details, createdAt, status | alimenta a revisão manual |
 
@@ -424,7 +422,7 @@ A métrica norte é o tempo entre o cadastro e o primeiro formulário publicado 
 
 - [ ] Definir o domínio separado dos formulários públicos.
 - [ ] Confirmar o Better Auth para login (link mágico + Google) ou outra biblioteca.
-- [ ] Confirmar os números propostos nesta spec: cotas de IA (5/50/200), armazenamento (1/50/200 GB), limite de 60 envios por minuto e preço de fundador ($15 para os 200 primeiros).
+- [ ] Confirmar os números propostos nesta spec: cotas de IA (5/50/200), armazenamento (1/50/200 GB) e limite de 60 envios por minuto.
 - [ ] Escolher o provedor de IA para gerar formulários.
 - [ ] Confirmar se o modo clássico entra no MVP ou fica para logo depois.
 - [ ] Definir os 8 temas e os \~20 templates de lançamento (etapa de design).
