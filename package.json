@@ -15,7 +15,7 @@
     "test:e2e": "pnpm --filter @formline/web test:e2e",
     "db:generate": "pnpm --filter @formline/db generate",
     "db:migrate": "pnpm --filter @formline/db migrate",
-    "db:deploy": "pnpm --filter @formline/db deploy",
+    "db:deploy": "pnpm --filter @formline/db run deploy",
     "db:seed": "pnpm --filter @formline/db seed",
     "db:studio": "pnpm --filter @formline/db studio",
     "worker": "pnpm --filter @formline/worker start"
