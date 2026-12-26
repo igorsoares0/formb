@@ -33,11 +33,10 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - name: Start MinIO (S3 stand-in) with the test buckets
+      - name: Start the storage stand-in (in-memory S3)
         run: |
-          docker run -d --name minio -p 9100:9000 -e MINIO_ROOT_USER=formline -e MINIO_ROOT_PASSWORD=formline-dev-secret minio/minio server /data
-          for i in $(seq 1 30); do curl -sf http://localhost:9100/minio/health/ready && break; sleep 1; done
-          docker run --rm --network host --entrypoint sh minio/mc -c "mc alias set local http://localhost:9100 formline formline-dev-secret && mc mb --ignore-existing local/formline-private-test local/formline-public-test && mc anonymous set download local/formline-public-test"
+          node .github/scripts/storage-stub.mjs > /tmp/storage-stub.log 2>&1 &
+          curl -sf --retry 10 --retry-connrefused --retry-delay 1 http://localhost:9100/health
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:generate
       - run: pnpm db:deploy
