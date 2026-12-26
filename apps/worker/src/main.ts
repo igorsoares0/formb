@@ -1,9 +1,11 @@
 import { enforceEnv } from "@formline/config";
 import { QUEUES, getBoss, type AbuseScanJob, type ResponseJob, type WebhookJob } from "@formline/jobs";
+import { isBackupConfigured } from "@formline/storage/backups";
 import { scanForm, scanTraffic } from "./handlers/abuse-scan";
 import { closeScheduledForms, purgeDeleted } from "./handlers/maintenance";
 import { notifyOwner } from "./handlers/notify-owner";
 import { respondentConfirmation } from "./handlers/respondent-confirmation";
+import { backupDatabase } from "./handlers/db-backup";
 import { deliverWebhook } from "./handlers/webhook-deliver";
 import { startHeartbeat } from "./heartbeat";
 
@@ -57,9 +59,17 @@ async function main() {
     }
   }));
 
+  await boss.work(QUEUES.dbBackup, logged(QUEUES.dbBackup, async () => {
+    const { backup, removed } = await backupDatabase(process.env["DATABASE_URL"]!);
+    console.info(`[db-backup] saved ${backup.key} (${backup.size} bytes), removed ${removed} old backup(s)`);
+  }));
+
   await boss.schedule(QUEUES.closeScheduledForms, "*/5 * * * *");
   await boss.schedule(QUEUES.abuseScan, "15 * * * *");
   await boss.schedule(QUEUES.purgeDeleted, "30 3 * * *");
+  // After the purge, so that deleted data is not copied once more. Off on developer machines.
+  if (isBackupConfigured()) await boss.schedule(QUEUES.dbBackup, "0 4 * * *");
+  else await boss.unschedule(QUEUES.dbBackup);
 
   startHeartbeat();
   console.info("Formline worker started.");

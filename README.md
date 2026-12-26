@@ -56,6 +56,21 @@ must also be available at build time.
 - The worker is healthy while it has reached the database in the last 2 minutes.
 - Run a single `web` instance: rate limits are kept in memory.
 
+### Backups
+
+The worker dumps the database every day at 04:00 UTC to the private bucket `STORAGE_BACKUP_BUCKET` and deletes dumps
+older than 28 days. Uploaded files are not in the dump; they stay in their own buckets. In the worker container
+(`/repo/apps/worker`):
+
+```sh
+node --import tsx src/backup-cli.ts run      # back up now
+node --import tsx src/backup-cli.ts list
+RESTORE_DATABASE_URL=postgresql://… node --import tsx src/backup-cli.ts restore latest
+```
+
+Restore into a new, empty database, then point `DATABASE_URL` to it and restart. Pending jobs (emails, webhooks) are not
+restored. Accounts and responses deleted after the backup was taken come back: delete them again.
+
 ## Webhooks
 
 Each completed response is POSTed as JSON to the form's webhook URL with the header

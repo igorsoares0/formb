@@ -16,6 +16,7 @@ const complete = {
   STORAGE_SECRET_ACCESS_KEY: "secret",
   STORAGE_PRIVATE_BUCKET: "private",
   STORAGE_PUBLIC_BUCKET: "public",
+  STORAGE_BACKUP_BUCKET: "backups",
   STORAGE_PUBLIC_URL: "https://media.example.com",
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: "site",
   TURNSTILE_SECRET_KEY: "secret",

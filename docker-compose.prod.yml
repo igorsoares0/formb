@@ -61,7 +61,9 @@ services:
     build: { context: ., target: worker }
     depends_on:
       migrate: { condition: service_completed_successfully }
-    environment: *shared
+    environment:
+      <<: *shared
+      STORAGE_BACKUP_BUCKET: ${STORAGE_BACKUP_BUCKET:-}
     # Longer than the 20 s the worker gives running jobs to finish.
     stop_grace_period: 30s
     restart: unless-stopped

@@ -44,6 +44,11 @@ RUN rm -rf node_modules && pnpm install --offline --frozen-lockfile --prod --fil
 
 FROM node:24-bookworm-slim AS worker
 ENV NODE_ENV=production
+# pg_dump and pg_restore for backups. The major version must not be older than the server's (Postgres 17).
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates postgresql-common \
+  && /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y \
+  && apt-get install -y --no-install-recommends postgresql-client-17 \
+  && rm -rf /var/lib/apt/lists/*
 COPY --from=worker-build /repo /repo
 USER node
 WORKDIR /repo/apps/worker
