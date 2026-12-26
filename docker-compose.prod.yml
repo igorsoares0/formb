@@ -63,7 +63,10 @@ services:
       migrate: { condition: service_completed_successfully }
     environment:
       <<: *shared
+      # Only here: the web app must not be able to reach the backups.
       STORAGE_BACKUP_BUCKET: ${STORAGE_BACKUP_BUCKET:-}
+      STORAGE_BACKUP_ACCESS_KEY_ID: ${STORAGE_BACKUP_ACCESS_KEY_ID:-}
+      STORAGE_BACKUP_SECRET_ACCESS_KEY: ${STORAGE_BACKUP_SECRET_ACCESS_KEY:-}
     # Longer than the 20 s the worker gives running jobs to finish.
     stop_grace_period: 30s
     restart: unless-stopped

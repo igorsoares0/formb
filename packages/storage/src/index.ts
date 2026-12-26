@@ -44,8 +44,7 @@ function readConfig(): StorageConfig | null {
 
 let cached: { config: StorageConfig; client: S3Client } | null | undefined;
 
-/** The shared client; internal to this package. */
-export function storage() {
+function storage() {
   if (cached === undefined) {
     const config = readConfig();
     cached = config

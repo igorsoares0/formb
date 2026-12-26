@@ -72,7 +72,11 @@ export function checkEnv(env: Env, service: Service): EnvReport {
   need("STORAGE_PUBLIC_BUCKET", "form media needs a bucket");
   if (env.WEBHOOK_ALLOW_PRIVATE === "1") errors.push("WEBHOOK_ALLOW_PRIVATE must not be set: webhooks could reach the internal network.");
 
-  if (service === "worker") need("STORAGE_BACKUP_BUCKET", "the database would have no backups");
+  if (service === "worker") {
+    for (const name of ["STORAGE_BACKUP_BUCKET", "STORAGE_BACKUP_ACCESS_KEY_ID", "STORAGE_BACKUP_SECRET_ACCESS_KEY"]) need(name, "the database would have no backups");
+    if (env.STORAGE_BACKUP_BUCKET && [env.STORAGE_PRIVATE_BUCKET, env.STORAGE_PUBLIC_BUCKET].includes(env.STORAGE_BACKUP_BUCKET)) errors.push("STORAGE_BACKUP_BUCKET must be a separate bucket.");
+    if (env.STORAGE_BACKUP_ACCESS_KEY_ID && env.STORAGE_BACKUP_ACCESS_KEY_ID === env.STORAGE_ACCESS_KEY_ID) errors.push("STORAGE_BACKUP_ACCESS_KEY_ID must be a separate key: the web app's key must not reach the backups.");
+  }
   if (service === "web") checkWeb(env, { errors, warnings, need, needHttps });
   return { enforced: true, errors, warnings };
 }

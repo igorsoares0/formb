@@ -17,6 +17,8 @@ const complete = {
   STORAGE_PRIVATE_BUCKET: "private",
   STORAGE_PUBLIC_BUCKET: "public",
   STORAGE_BACKUP_BUCKET: "backups",
+  STORAGE_BACKUP_ACCESS_KEY_ID: "backup-key",
+  STORAGE_BACKUP_SECRET_ACCESS_KEY: "backup-secret",
   STORAGE_PUBLIC_URL: "https://media.example.com",
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: "site",
   TURNSTILE_SECRET_KEY: "secret",
@@ -73,6 +75,11 @@ describe("checkEnv", () => {
   it("explains that public values belong to the build", () => {
     expect(errors({ NEXT_PUBLIC_TURNSTILE_SITE_KEY: "" }).join()).toContain("before `pnpm build`");
     expect(errors({ TURNSTILE_SECRET_KEY: "" }).join()).not.toContain("pnpm build");
+  });
+
+  it("keeps backups in their own bucket, behind their own key", () => {
+    expect(errors({ STORAGE_BACKUP_ACCESS_KEY_ID: complete.STORAGE_ACCESS_KEY_ID, STORAGE_BACKUP_BUCKET: complete.STORAGE_PUBLIC_BUCKET }, "worker")).toHaveLength(2);
+    expect(errors({ STORAGE_BACKUP_BUCKET: "", STORAGE_BACKUP_ACCESS_KEY_ID: "", STORAGE_BACKUP_SECRET_ACCESS_KEY: "" }, "web")).toEqual([]);
   });
 
   it("never prints values, and asks the worker only for what it uses", () => {

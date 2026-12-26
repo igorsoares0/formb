@@ -10,8 +10,22 @@ describe("pgEnv", () => {
       PGPASSWORD: "p@ss/word",
       PGDATABASE: "formline",
       PGCONNECT_TIMEOUT: "15",
-      PGSSLMODE: "require",
+      PGSSLROOTCERT: "system",
+      PGSSLMODE: "verify-full",
     });
+  });
+
+  it("checks the certificate whenever the app does", () => {
+    const ssl = (query: string) => {
+      const { PGSSLMODE, PGSSLROOTCERT } = pgEnv(`postgresql://a:b@h/d?${query}`);
+      return [PGSSLMODE, PGSSLROOTCERT];
+    };
+    for (const query of ["ssl=true", "sslmode=prefer", "sslmode=verify-ca", "sslmode=verify-full"]) expect(ssl(query)).toEqual(["verify-full", "system"]);
+    expect(ssl("sslmode=require&sslrootcert=/ca.pem")).toEqual(["verify-full", "/ca.pem"]);
+    expect(ssl("sslmode=disable")).toEqual(["disable", undefined]);
+    expect(ssl("schema=public")).toEqual([undefined, undefined]);
+    expect(() => ssl("sslmode=typo")).toThrow();
+    expect(() => ssl("sslmode=require&uselibpqcompat=true")).toThrow();
   });
 });
 

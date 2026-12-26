@@ -22,9 +22,32 @@ export function pgEnv(databaseUrl: string): Record<string, string> {
     PGDATABASE: decodeURIComponent(url.pathname.slice(1)),
     PGCONNECT_TIMEOUT: "15",
   };
-  const sslMode = url.searchParams.get("sslmode");
-  if (sslMode) env["PGSSLMODE"] = sslMode;
-  return env;
+  return { ...env, ...sslEnv(url.searchParams) };
+}
+
+/**
+ * The app's driver (pg) checks the server's certificate for sslmode=prefer, require and verify-ca too,
+ * while libpq does not. Ask libpq for the strict mode, so a dump is never less protected than the app.
+ */
+function sslEnv(params: URLSearchParams): Record<string, string> {
+  for (const param of ["uselibpqcompat", "sslnegotiation"]) {
+    if (params.has(param)) throw new Error(`Backups don't support ${param} in DATABASE_URL.`);
+  }
+  const env: Record<string, string> = {};
+  for (const [param, name] of [["sslcert", "PGSSLCERT"], ["sslkey", "PGSSLKEY"], ["sslrootcert", "PGSSLROOTCERT"]] as const) {
+    const value = params.get(param);
+    if (value) env[name] = value;
+  }
+  const mode = params.get("sslmode") ?? (["true", "1"].includes(params.get("ssl") ?? "") ? "require" : null);
+  if (mode === null) {
+    if (Object.keys(env).length > 0) throw new Error("DATABASE_URL has SSL certificates but no sslmode; add sslmode=verify-full.");
+    return env;
+  }
+  if (mode === "disable") return { PGSSLMODE: "disable" };
+  if (mode === "no-verify") return { ...env, PGSSLMODE: "require" };
+  if (!["prefer", "require", "verify-ca", "verify-full"].includes(mode)) throw new Error("DATABASE_URL has an unknown sslmode.");
+  // "system" is the operating system's list of trusted authorities.
+  return { PGSSLROOTCERT: "system", ...env, PGSSLMODE: "verify-full" };
 }
 
 /** Backups past the retention period. */

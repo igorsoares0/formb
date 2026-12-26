@@ -68,6 +68,10 @@ node --import tsx src/backup-cli.ts list
 RESTORE_DATABASE_URL=postgresql://… node --import tsx src/backup-cli.ts restore latest
 ```
 
+Create two R2 API tokens: one limited to the private and public buckets (`STORAGE_ACCESS_KEY_ID`), one limited to the
+backup bucket (`STORAGE_BACKUP_ACCESS_KEY_ID`). The app can't tell what a token reaches, so this is up to you. A bucket
+lock of 27 days on the backup bucket also stops anyone from deleting recent backups.
+
 Restore into a new, empty database, then point `DATABASE_URL` to it and restart. Pending jobs (emails, webhooks) are not
 restored. Accounts and responses deleted after the backup was taken come back: delete them again.
 
