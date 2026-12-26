@@ -64,7 +64,7 @@ test("three reports put a form in the queue; the queue is staff-only", async ({ 
     expect(res.status()).toBe(201);
   }
   await page.goto("/admin");
-  await expect(page.getByText(/could not be found/i)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Review queue" })).toHaveCount(0);
 
   const context = await browser.newContext();

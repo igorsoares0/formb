@@ -100,3 +100,12 @@ test("settings: change password", async ({ page }) => {
   await signInHere(page, email, "another good password");
   await expect(page.getByRole("heading", { name: "Forms" })).toBeVisible();
 });
+
+test("an unknown address shows the not-found page", async ({ page }) => {
+  await signIn(page);
+  const response = await page.goto("/no-such-page");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await page.getByRole("link", { name: "Go to Formline" }).click();
+  await expect(page.getByRole("heading", { name: "Forms", exact: true })).toBeVisible();
+});

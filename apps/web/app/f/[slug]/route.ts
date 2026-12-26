@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { getMessages, pickHiddenValues } from "@formline/form-core";
 import { renderMessagePage, renderPublicPage } from "@formline/renderer/public-server";
@@ -12,6 +13,20 @@ const HTML_HEADERS = { "content-type": "text/html; charset=utf-8", "cache-contro
  */
 export async function GET(request: NextRequest, ctx: RouteContext<"/f/[slug]">) {
   const { slug } = await ctx.params;
+  try {
+    return await respond(request, slug);
+  } catch (error) {
+    unstable_rethrow(error); // Next.js uses thrown values for its own control flow.
+    console.error(`[public-form] could not render ${slug}`, error);
+    const html = renderMessagePage(
+      { title: "This form can't load right now", body: "Please try again in a few minutes.", lang: "en" },
+      { title: "Formline", assetBase: PUBLIC_ASSET_BASE },
+    );
+    return new Response(html, { status: 500, headers: HTML_HEADERS });
+  }
+}
+
+async function respond(request: NextRequest, slug: string): Promise<Response> {
   const form = await getPublishedForm(slug);
   const shell = { title: "Formline", assetBase: PUBLIC_ASSET_BASE };
   if (!form) {
