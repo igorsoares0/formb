@@ -1650,7 +1650,8 @@ textarea.fl-input {
 .fl-compact-q .fl-field {
   margin-top: 0;
 }
-.fl-compact-q .fl-input {
+.fl-compact-q .fl-input,
+.fl-compact-q .fl-combo {
   max-width: none;
 }
 .fl-compact-label {
