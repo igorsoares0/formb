@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { db, type BillingInterval, type Plan, type Subscription, type SubscriptionStatus } from "@formline/db";
+import { db, lockWorkspace, type BillingInterval, type Plan, type Subscription, type SubscriptionStatus } from "@formline/db";
 import { billingConfig } from "./config";
 import { verifyWorkspaceRef } from "./workspace-ref";
 
@@ -64,8 +64,7 @@ export async function applyPaddleEvent(input: unknown): Promise<ApplyResult> {
 
   return db.$transaction(async (tx) => {
     // One event at a time per workspace, so the checks below still hold when the rows are written.
-    const locked = await tx.$queryRaw<unknown[]>`SELECT 1 FROM workspace WHERE id = ${workspaceId} FOR NO KEY UPDATE`;
-    if (locked.length === 0) return { applied: false, reason: "unknown workspace" };
+    if (!(await lockWorkspace(tx, workspaceId))) return { applied: false, reason: "unknown workspace" };
     if (await tx.paddleEvent.findUnique({ where: { id: event.event_id } })) return { applied: false, reason: "duplicate" };
     await tx.paddleEvent.create({ data: { id: event.event_id, type: event.event_type } });
 

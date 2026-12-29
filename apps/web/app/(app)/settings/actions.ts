@@ -6,7 +6,6 @@ import { redirect } from "next/navigation";
 import { revalidateTag, updateTag } from "next/cache";
 import { db } from "@formline/db";
 import { InviteEmail, sendEmail } from "@formline/email";
-import { PLAN_LIMITS } from "@formline/form-core";
 import { auth } from "@/lib/auth";
 import { customerPortalUrl, stopBilling } from "@/lib/billing/portal";
 import { env } from "@/lib/env";
@@ -14,11 +13,11 @@ import { LEGAL } from "@/lib/legal";
 import { containsLink } from "@/lib/names";
 import { publicFormTag } from "@/lib/public-forms";
 import { limits } from "@/lib/rate-limit";
+import { inviteExpiry, withSeatToInvite } from "@/lib/seats";
 import { ACTIVE_WORKSPACE_COOKIE, requireMember, requireOwner } from "@/lib/session";
 import type { ActionResult } from "@/app/(app)/forms/actions";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const INVITE_DAYS = 7;
 
 export async function switchWorkspaceAction(workspaceId: string) {
   const member = await requireMember();
@@ -45,14 +44,6 @@ export async function updateWorkspaceAction(input: { name: string; notificationE
   return { ok: true };
 }
 
-async function seatsInUse(workspaceId: string) {
-  const [members, invites] = await Promise.all([
-    db.member.count({ where: { workspaceId } }),
-    db.invite.count({ where: { workspaceId, expiresAt: { gt: new Date() } } }),
-  ]);
-  return members + invites;
-}
-
 /** Invites go to people who may not know the sender. Returns what to tell the owner when they must wait. */
 function inviteEmailRefusal(workspaceId: string, email: string): string | null {
   if (!limits.invitesPerAddress().hit(`${workspaceId}:${email}`)) return "We just emailed this person. Try again in 10 minutes.";
@@ -77,34 +68,35 @@ export async function inviteMemberAction(rawEmail: string): Promise<ActionResult
   const member = await requireOwner();
   const email = rawEmail.trim().toLowerCase();
   if (!EMAIL.test(email)) return { ok: false, error: "Enter a valid email address." };
-  if (member.workspace.plan !== "PRO") return { ok: false, error: "Inviting members is part of Pro." };
-  if ((await seatsInUse(member.workspace.id)) >= PLAN_LIMITS.PRO.members) {
-    return { ok: false, error: `Pro workspaces have up to ${PLAN_LIMITS.PRO.members} people. Remove someone or a pending invite first.` };
-  }
   const existing = await db.member.findFirst({ where: { workspaceId: member.workspace.id, user: { email } } });
   if (existing) return { ok: false, error: "That person is already in the workspace." };
-  const refusal = inviteEmailRefusal(member.workspace.id, email);
-  if (refusal) return { ok: false, error: refusal };
-  await db.invite.deleteMany({ where: { workspaceId: member.workspace.id, email } });
-  const invite = await member.db.invite.create({
-    data: {
-      workspaceId: member.workspace.id,
-      email,
-      token: randomBytes(32).toString("base64url"),
-      expiresAt: new Date(Date.now() + INVITE_DAYS * 24 * 3600 * 1000),
-    },
+  const workspaceId = member.workspace.id;
+  let inviteId = "";
+  const refusal = await withSeatToInvite(workspaceId, { email }, async (tx) => {
+    const tooMany = inviteEmailRefusal(workspaceId, email);
+    if (tooMany) return tooMany;
+    await tx.invite.deleteMany({ where: { workspaceId, email } });
+    const invite = await tx.invite.create({ data: { workspaceId, email, token: randomBytes(32).toString("base64url"), expiresAt: inviteExpiry() } });
+    inviteId = invite.id;
+    return null;
   });
-  await sendInvite(invite.id, member.user.name || member.user.email);
+  if (refusal) return { ok: false, error: refusal };
+  await sendInvite(inviteId, member.user.name || member.user.email);
   return { ok: true };
 }
 
+/** Sends an invite again and renews it, which takes a seat if it had expired. */
 export async function resendInviteAction(inviteId: string): Promise<ActionResult> {
   const member = await requireOwner();
   const invite = await member.db.invite.findFirst({ where: { id: inviteId } });
   if (!invite) return { ok: false, error: "Invite not found." };
-  const refusal = inviteEmailRefusal(member.workspace.id, invite.email);
+  const refusal = await withSeatToInvite(member.workspace.id, { id: invite.id }, async (tx) => {
+    const tooMany = inviteEmailRefusal(member.workspace.id, invite.email);
+    if (tooMany) return tooMany;
+    const { count } = await tx.invite.updateMany({ where: { id: invite.id }, data: { expiresAt: inviteExpiry() } });
+    return count === 1 ? null : "Invite not found.";
+  });
   if (refusal) return { ok: false, error: refusal };
-  await member.db.invite.update({ where: { id: invite.id }, data: { expiresAt: new Date(Date.now() + INVITE_DAYS * 24 * 3600 * 1000) } });
   await sendInvite(invite.id, member.user.name || member.user.email);
   return { ok: true };
 }

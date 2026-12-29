@@ -1,5 +1,5 @@
 import "server-only";
-import { db, type Prisma } from "@formline/db";
+import { db, lockWorkspace, type Prisma } from "@formline/db";
 import { PLAN_LIMITS } from "@formline/form-core";
 import { UPLOAD_URL_TTL_SECONDS } from "@formline/storage";
 
@@ -41,7 +41,7 @@ export async function reserveFile(
   const { workspaceId } = file;
   return db.$transaction(async (tx) => {
     // One reservation at a time per workspace, so parallel requests cannot pass the limits together.
-    await tx.$queryRaw`SELECT 1 FROM workspace WHERE id = ${workspaceId} FOR NO KEY UPDATE`;
+    await lockWorkspace(tx, workspaceId);
     if (respondent) {
       const { responseId, blockId, maxFiles, ipHash } = respondent;
       if ((await tx.file.count({ where: { responseId, blockId } })) >= maxFiles + EXTRA_FILES_PER_QUESTION) return "too many files";

@@ -5,6 +5,7 @@ import { io } from "next/cache";
 import { db } from "@formline/db";
 import { Logo } from "@/components/logo";
 import { buttonClass } from "@/components/ui/button";
+import { joinRefusal } from "@/lib/seats";
 import { getSession } from "@/lib/session";
 import { acceptInviteAction } from "./actions";
 
@@ -42,6 +43,15 @@ async function InviteContent({ params }: { params: Promise<{ token: string }> })
         <p className="mt-3 text-body text-ink-2">
           It was sent to {invite.email}, and you&apos;re signed in as {session.user.email}. Sign out and sign in with the invited address.
         </p>
+      </>
+    );
+  }
+  const isMember = await db.member.count({ where: { workspaceId: invite.workspaceId, userId: session.user.id } });
+  if (!isMember && (await joinRefusal(db, invite.workspaceId))) {
+    return (
+      <>
+        <h1 className="font-serif text-page">You can&apos;t join right now</h1>
+        <p className="mt-3 text-body text-ink-2">{invite.workspace.name} has no free seat on its plan. Ask the workspace owner to make room, then open this link again.</p>
       </>
     );
   }
