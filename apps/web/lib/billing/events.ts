@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { db, type BillingInterval, type Plan, type Subscription, type SubscriptionStatus } from "@formline/db";
+import { billingConfig } from "./config";
 import { verifyWorkspaceRef } from "./workspace-ref";
 
 /** Events that are not about subscriptions only need this much. */
@@ -69,10 +70,11 @@ export async function applyPaddleEvent(input: unknown): Promise<ApplyResult> {
     await tx.paddleEvent.create({ data: { id: event.event_id, type: event.event_type } });
 
     const current = await tx.subscription.findUnique({ where: { workspaceId } });
-    const refusal = current ? reasonToSkip(current, event) : null;
+    const data = subscriptionData(event, current?.paddleSubscriptionId === sub.id ? current.priceId : null);
+    if (!data) return { applied: false, reason: "unknown price" };
+    const refusal = current ? reasonToSkip(current, data) : null;
     if (refusal) return { applied: false, reason: refusal };
 
-    const data = subscriptionData(event, current?.paddleSubscriptionId === sub.id ? current.priceId : "");
     // One subscription per workspace: a new one (after a cancellation) replaces the old row.
     await tx.subscription.upsert({ where: { workspaceId }, create: { workspaceId, ...data }, update: data });
     await tx.workspace.update({ where: { id: workspaceId }, data: { plan: data.plan } });
@@ -80,27 +82,38 @@ export async function applyPaddleEvent(input: unknown): Promise<ApplyResult> {
   });
 }
 
+type SubscriptionData = NonNullable<ReturnType<typeof subscriptionData>>;
+
 /** Paddle retries for days and does not keep the order, so an event can be older than what is stored. */
-function reasonToSkip(current: Subscription, { data: sub, occurred_at }: SubscriptionEvent): string | null {
-  const older = occurred_at < current.lastEventAt;
-  if (current.paddleSubscriptionId === sub.id) return older ? "stale" : null;
+function reasonToSkip(current: Subscription, next: SubscriptionData): string | null {
+  const older = next.lastEventAt < current.lastEventAt;
+  if (current.paddleSubscriptionId === next.paddleSubscriptionId) return older ? "stale" : null;
   // Another subscription may only take over by granting Pro: the end of a replaced one changes nothing.
-  if (planFor(STATUS[sub.status]) !== "PRO") return "replaced subscription";
-  if (sub.created_at > current.paddleCreatedAt) return null;
+  if (next.plan !== "PRO") return "replaced subscription";
+  if (next.paddleCreatedAt > current.paddleCreatedAt) return null;
   // An earlier one counts again only if the current one has ended since.
   return current.plan === "PRO" || older ? "replaced subscription" : null;
 }
 
-function subscriptionData(event: SubscriptionEvent, previousPriceId: string) {
+/**
+ * The row for an event, or null when a new subscription is not for one of our prices (the Paddle
+ * account can sell other things, and the browser chooses the price). Subscribers keep the price
+ * they joined with after it stops being sold; `storedPriceId` is that price.
+ */
+function subscriptionData(event: SubscriptionEvent, storedPriceId: string | null) {
   const sub = event.data;
-  const price = sub.items[0]?.price;
+  const { monthly, yearly } = billingConfig().prices;
+  const granting = [monthly, yearly, storedPriceId].filter(Boolean);
+  const price = sub.items.map((item) => item.price).find((p) => p && granting.includes(p.id));
+  const priceId = price?.id ?? storedPriceId;
+  if (!priceId) return null;
   const status = STATUS[sub.status];
-  const interval: BillingInterval = price?.billing_cycle?.interval === "year" ? "YEAR" : "MONTH";
+  const interval: BillingInterval = (price ?? sub.items[0]?.price)?.billing_cycle?.interval === "year" ? "YEAR" : "MONTH";
   return {
     paddleSubscriptionId: sub.id,
     paddleCustomerId: sub.customer_id,
-    priceId: price?.id ?? previousPriceId,
-    plan: planFor(status),
+    priceId,
+    plan: price ? planFor(status) : ("FREE" as const),
     interval,
     status,
     currentPeriodEnd: sub.current_billing_period?.ends_at ?? sub.scheduled_change?.effective_at ?? sub.next_billed_at ?? sub.canceled_at ?? event.occurred_at,

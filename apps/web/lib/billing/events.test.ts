@@ -136,3 +136,24 @@ describe("a workspace that subscribes again", () => {
     expect(results.filter((r) => r.applied)).toHaveLength(1);
   });
 });
+
+describe("prices that grant Pro", () => {
+  it("accepts both prices on sale", async () => {
+    expect(await applyPaddleEvent(event({ priceId: "pri_unit_yearly" }))).toMatchObject({ applied: true, plan: "PRO" });
+  });
+
+  it("ignores a new subscription to any other price in the Paddle account", async () => {
+    expect(await applyPaddleEvent(event({ priceId: "pri_unit_other_product" }))).toMatchObject({ applied: false, reason: "unknown price" });
+    expect(await state()).toEqual({ plan: "FREE", subscription: null });
+  });
+
+  it("keeps Pro for a subscriber whose price is no longer on sale, but not after moving to an unknown one", async () => {
+    await applyPaddleEvent(event());
+    await db.subscription.update({ where: { workspaceId }, data: { priceId: "pri_unit_retired" } });
+    expect(await applyPaddleEvent(event({ priceId: "pri_unit_retired", occurredAt: at(1) }))).toMatchObject({ applied: true, plan: "PRO" });
+    for (const minute of [2, 3]) {
+      expect(await applyPaddleEvent(event({ priceId: "pri_unit_other_product", occurredAt: at(minute) }))).toMatchObject({ applied: true, plan: "FREE" });
+    }
+    expect(await applyPaddleEvent(event({ priceId: "pri_unit_retired", occurredAt: at(4) }))).toMatchObject({ applied: true, plan: "PRO" });
+  });
+});
