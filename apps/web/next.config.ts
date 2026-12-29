@@ -7,7 +7,18 @@ import type { NextConfig } from "next";
 const rootEnv = path.join(import.meta.dirname, "../../.env");
 if (existsSync(rootEnv)) process.loadEnvFile(rootEnv);
 
+/** Sent with every response. Policies that depend on the page are in proxy.ts and lib/csp.ts. */
+const SECURITY_HEADERS = [
+  // Browsers ignore it over plain http, so it does not get in the way of development.
+  { key: "Strict-Transport-Security", value: "max-age=31536000" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  headers: async () => [{ source: "/:path*", headers: SECURITY_HEADERS }],
   // Always baked in, even when empty: otherwise the server would pick up a value at start-up
   // that the browser bundle never got, and the start-up check (instrumentation.ts) would miss it.
   env: {

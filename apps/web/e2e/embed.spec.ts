@@ -48,8 +48,8 @@ test("embed script: auto-height works while the form page is still loading", asy
   // An image that never finishes keeps the iframe's load event from firing.
   await host.route("**/never-loads.png", () => {});
   await host.route(`${base}/${slug}?*`, async (route) => {
-    // Same page through the app host: Node does not resolve *.localhost.
-    const response = await route.fetch({ url: `${new URL(page.url()).origin}/f/${slug}?embed=1` });
+    // Node does not resolve *.localhost, so name the host in the header.
+    const response = await route.fetch({ url: `${new URL(page.url()).origin}/${slug}?embed=1`, headers: { host: new URL(base).host } });
     await route.fulfill({ response, body: (await response.text()).replace("</body>", '<img src="/never-loads.png" alt=""></body>') });
   });
   await host.setContent(
@@ -69,4 +69,30 @@ test("the app refuses to be framed; public forms can be", async ({ request }) =>
   expect(script.ok()).toBeTruthy();
   expect(script.headers()["x-frame-options"]).toBeUndefined();
   expect((await script.text()).length).toBeLessThan(5 * 1024);
+});
+
+test("every host sends its security headers", async ({ page, request }) => {
+  await signIn(page);
+  const { publicUrl } = await createAndPublish(page, /Contact form/);
+  const slug = new URL(publicUrl).pathname.slice(1);
+
+  // Pages the browser would complain about under the stricter policy that is not enforced yet.
+  const reports: string[] = [];
+  page.on("console", (m) => /Content Security Policy/i.test(m.text()) && reports.push(m.text()));
+  for (const path of ["/", "/settings", "/forms/new", "/login", "/home"]) {
+    const headers = (await page.goto(path))!.headers();
+    expect(headers["strict-transport-security"], path).toContain("max-age=");
+    expect(headers["x-content-type-options"], path).toBe("nosniff");
+    expect(headers["referrer-policy"], path).toBeTruthy();
+    expect(headers["permissions-policy"], path).toBeTruthy();
+    expect(headers["x-powered-by"], path).toBeUndefined();
+    await page.waitForLoadState("networkidle");
+  }
+  const form = (await page.goto(`/f/${slug}?ref=1`))!;
+  expect(form.url()).toBe(`${publicUrl}?ref=1`);
+  expect(form.headers()["content-security-policy"]).toContain("default-src 'none'");
+  expect(form.headers()["x-content-type-options"]).toBe("nosniff");
+  await expect(page.locator("html[data-hydrated]")).toBeAttached();
+  expect(reports).toEqual([]);
+  expect((await request.get("/api/public/none/visit")).headers()["x-content-type-options"]).toBe("nosniff");
 });

@@ -2,10 +2,11 @@ import { unstable_rethrow } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { getMessages, pickHiddenValues } from "@formline/form-core";
 import { renderMessagePage, renderPublicPage } from "@formline/renderer/public-server";
+import { formPageCsp } from "@/lib/csp";
 import { checkAvailability, getPublishedForm } from "@/lib/public-forms";
 import { PUBLIC_ASSET_BASE, themeFonts } from "@/lib/public-page";
 
-const HTML_HEADERS = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" };
+const htmlHeaders = () => ({ "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "content-security-policy": formPageCsp() });
 
 /**
  * The public form page. Served as plain HTML rendered with Preact and hydrated by a small
@@ -22,7 +23,7 @@ export async function GET(request: NextRequest, ctx: RouteContext<"/f/[slug]">) 
       { title: "This form can't load right now", body: "Please try again in a few minutes.", lang: "en" },
       { title: "Formline", assetBase: PUBLIC_ASSET_BASE },
     );
-    return new Response(html, { status: 500, headers: HTML_HEADERS });
+    return new Response(html, { status: 500, headers: htmlHeaders() });
   }
 }
 
@@ -31,7 +32,7 @@ async function respond(request: NextRequest, slug: string): Promise<Response> {
   const shell = { title: "Formline", assetBase: PUBLIC_ASSET_BASE };
   if (!form) {
     const t = getMessages("en");
-    return new Response(renderMessagePage({ title: t.notFoundTitle, body: t.notFoundBody, lang: "en" }, shell), { status: 404, headers: HTML_HEADERS });
+    return new Response(renderMessagePage({ title: t.notFoundTitle, body: t.notFoundBody, lang: "en" }, shell), { status: 404, headers: htmlHeaders() });
   }
   const doc = form.document;
   const fonts = themeFonts(doc.theme);
@@ -42,7 +43,7 @@ async function respond(request: NextRequest, slug: string): Promise<Response> {
       { title: t.closedTitle, body: doc.settings.closedMessage || t.closedDefault, lang: doc.settings.locale, theme: doc.theme },
       { ...shell, fontsCss: fonts.css },
     );
-    return new Response(html, { status: 200, headers: HTML_HEADERS });
+    return new Response(html, { status: 200, headers: htmlHeaders() });
   }
 
   const query = Object.fromEntries(request.nextUrl.searchParams);
@@ -58,5 +59,5 @@ async function respond(request: NextRequest, slug: string): Promise<Response> {
     },
     { title: doc.title || "Formline", assetBase: PUBLIC_ASSET_BASE, fontsCss: fonts.css, preloadFonts: fonts.preload },
   );
-  return new Response(html, { status: 200, headers: HTML_HEADERS });
+  return new Response(html, { status: 200, headers: htmlHeaders() });
 }

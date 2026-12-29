@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// In browsers, validate without generated code, which a content security policy blocks. Before any schema is made.
+if ("window" in globalThis) z.config({ jitless: true });
+
 /**
  * The form document. One schema serves the editor, the renderer, the API and the AI.
  * Bump SCHEMA_VERSION and add a migration in `migrate.ts` whenever the shape changes
