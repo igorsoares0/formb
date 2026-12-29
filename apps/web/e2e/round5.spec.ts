@@ -8,11 +8,13 @@ let sequence = 0;
 async function whoami(page: Page) {
   const res = await page.request.get("/api/dev/whoami");
   expect(res.ok()).toBeTruthy();
-  return (await res.json()) as { workspaceId: string; userId: string };
+  return (await res.json()) as { workspaceId: string; userId: string; workspaceRef: { workspaceId: string; workspaceSignature: string } };
 }
 
-function subscriptionEvent(type: string, workspaceId: string, over: Record<string, unknown> = {}, occurredAt = new Date()) {
+/** `workspaceRef` is what the checkout sends to Paddle and Paddle sends back. */
+function subscriptionEvent(type: string, workspaceRef: { workspaceId: string; workspaceSignature: string }, over: Record<string, unknown> = {}, occurredAt = new Date()) {
   sequence += 1;
+  const { workspaceId } = workspaceRef;
   return {
     event_id: `evt_e2e_${Date.now()}_${sequence}`,
     event_type: type,
@@ -21,7 +23,7 @@ function subscriptionEvent(type: string, workspaceId: string, over: Record<strin
       id: `sub_e2e_${workspaceId}`,
       status: "active",
       customer_id: `ctm_e2e_${workspaceId}`,
-      custom_data: { workspaceId },
+      custom_data: workspaceRef,
       items: [{ price: { id: "pri_e2e_monthly", billing_cycle: { interval: "month", frequency: 1 } } }],
       current_billing_period: { starts_at: new Date().toISOString(), ends_at: "2027-01-04T00:00:00.000Z" },
       next_billed_at: "2027-01-04T00:00:00.000Z",
@@ -40,7 +42,7 @@ async function sendWebhook(request: APIRequestContext, event: object, secret = S
 
 test("Paddle webhooks drive the plan: upgrade, cancel at period end, downgrade", async ({ page, browser }) => {
   await signIn(page);
-  const { workspaceId } = await whoami(page);
+  const { workspaceRef } = await whoami(page);
 
   await page.goto("/settings");
   await expect(page.getByTestId("plan-name")).toHaveText("Free");
@@ -48,8 +50,8 @@ test("Paddle webhooks drive the plan: upgrade, cancel at period end, downgrade",
   await page.getByRole("radio", { name: "Yearly" }).click();
   await expect(page.getByTestId("pro-price")).toHaveText("$19");
 
-  expect((await sendWebhook(page.request, subscriptionEvent("subscription.created", workspaceId), "wrong-secret")).status()).toBe(401);
-  const created = subscriptionEvent("subscription.created", workspaceId);
+  expect((await sendWebhook(page.request, subscriptionEvent("subscription.created", workspaceRef), "wrong-secret")).status()).toBe(401);
+  const created = subscriptionEvent("subscription.created", workspaceRef);
   const res = await sendWebhook(page.request, created);
   expect(await res.json()).toMatchObject({ applied: true, plan: "PRO" });
   expect(await (await sendWebhook(page.request, created)).json()).toMatchObject({ applied: false, reason: "duplicate" });
@@ -77,16 +79,16 @@ test("Paddle webhooks drive the plan: upgrade, cancel at period end, downgrade",
   await expect(visitor.locator(".fl-root")).toHaveAttribute("style", /--fl-accent:\s*#2B3FD6/);
 
   // Customer cancels: still Pro until the period ends.
-  await sendWebhook(page.request, subscriptionEvent("subscription.updated", workspaceId, { scheduled_change: { action: "cancel", effective_at: "2027-01-04T00:00:00.000Z" } }));
+  await sendWebhook(page.request, subscriptionEvent("subscription.updated", workspaceRef, { scheduled_change: { action: "cancel", effective_at: "2027-01-04T00:00:00.000Z" } }));
   await page.goto("/settings");
   await expect(page.getByTestId("plan-details")).toContainText("Canceled: Pro stays until January 4, 2027");
 
   // An older event arriving late is ignored.
-  const stale = await sendWebhook(page.request, subscriptionEvent("subscription.updated", workspaceId, {}, new Date(Date.now() - 3600_000)));
+  const stale = await sendWebhook(page.request, subscriptionEvent("subscription.updated", workspaceRef, {}, new Date(Date.now() - 3600_000)));
   expect(await stale.json()).toMatchObject({ applied: false, reason: "stale" });
 
   // Period over: back to Free; the badge returns and the Pro theme falls back to Paper.
-  await sendWebhook(page.request, subscriptionEvent("subscription.canceled", workspaceId, { status: "canceled", scheduled_change: null }));
+  await sendWebhook(page.request, subscriptionEvent("subscription.canceled", workspaceRef, { status: "canceled", scheduled_change: null }));
   await page.goto("/settings");
   await expect(page.getByTestId("plan-name")).toHaveText("Free");
   await visitor.reload();
@@ -168,9 +170,9 @@ test("deleting the account takes forms offline and blocks sign-in", async ({ pag
 
 test("an account with a running subscription is only deleted once billing has stopped", async ({ page }) => {
   const email = await signIn(page);
-  const { workspaceId } = await whoami(page);
+  const { workspaceId, workspaceRef } = await whoami(page);
   const { publicUrl } = await createAndPublish(page, /Contact form/);
-  await sendWebhook(page.request, subscriptionEvent("subscription.created", workspaceId));
+  await sendWebhook(page.request, subscriptionEvent("subscription.created", workspaceRef));
 
   // The tests have no Paddle API key, so canceling fails: nothing may be deleted.
   await page.goto("/settings");
@@ -182,7 +184,7 @@ test("an account with a running subscription is only deleted once billing has st
   await page.goto(publicUrl);
   await expect(page.getByRole("heading", { name: "Form not found" })).toHaveCount(0);
 
-  await sendWebhook(page.request, subscriptionEvent("subscription.canceled", workspaceId, { status: "canceled" }));
+  await sendWebhook(page.request, subscriptionEvent("subscription.canceled", workspaceRef, { status: "canceled" }));
   await page.goto("/settings");
   await page.getByRole("button", { name: "Delete account…" }).click();
   await page.getByLabel(`Type ${email} to confirm`).fill(email);

@@ -1,33 +1,37 @@
 import "server-only";
+import { z } from "zod";
 import { db, type BillingInterval, type Plan, type SubscriptionStatus } from "@formline/db";
+import { verifyWorkspaceRef } from "./workspace-ref";
 
-/** The subset of a Paddle subscription entity the app relies on (snake_case, as sent). */
-interface PaddleSubscription {
-  id: string;
-  status: "active" | "trialing" | "past_due" | "paused" | "canceled";
-  customer_id: string;
-  custom_data?: { workspaceId?: string } | null;
-  items: { price?: { id: string; billing_cycle?: { interval: string } | null } | null }[];
-  current_billing_period?: { ends_at: string } | null;
-  next_billed_at?: string | null;
-  scheduled_change?: { action: "cancel" | "pause" | "resume"; effective_at: string } | null;
-  canceled_at?: string | null;
-}
+/** Events that are not about subscriptions only need this much. */
+const envelopeSchema = z.object({ event_id: z.string().min(1), event_type: z.string().min(1) });
 
-export interface PaddleEvent {
-  event_id: string;
-  event_type: string;
-  occurred_at: string;
-  data: Record<string, unknown>;
-}
+const time = z.coerce.date();
 
-const STATUS: Record<PaddleSubscription["status"], SubscriptionStatus> = {
+/** The subset of a Paddle subscription event the app relies on (snake_case, as sent). */
+const subscriptionEventSchema = envelopeSchema.extend({
+  occurred_at: time,
+  data: z.object({
+    id: z.string().min(1),
+    status: z.enum(["active", "trialing", "past_due", "paused", "canceled"]),
+    customer_id: z.string().min(1),
+    // Written by the browser at checkout: anything but a well-formed reference counts as none.
+    custom_data: z.object({ workspaceId: z.string(), workspaceSignature: z.string() }).nullish().catch(null),
+    items: z.array(z.object({ price: z.object({ id: z.string(), billing_cycle: z.object({ interval: z.string() }).nullish() }).nullish() })),
+    current_billing_period: z.object({ ends_at: time }).nullish(),
+    next_billed_at: time.nullish(),
+    scheduled_change: z.object({ action: z.string(), effective_at: time }).nullish(),
+    canceled_at: time.nullish(),
+  }),
+});
+
+const STATUS = {
   active: "ACTIVE",
   trialing: "TRIALING",
   past_due: "PAST_DUE",
   paused: "PAUSED",
   canceled: "CANCELED",
-};
+} as const satisfies Record<string, SubscriptionStatus>;
 
 /** Pro while the subscription is paid, in trial, or being retried after a failed payment. */
 export function planFor(status: SubscriptionStatus): Plan {
@@ -40,17 +44,23 @@ export type ApplyResult = { applied: true; workspaceId: string; plan: Plan } | {
  * Applies one Paddle event. The Subscription table is the only source of truth for the plan;
  * the workspace's cached plan is updated alongside. Duplicate and out-of-order events are ignored.
  */
-export async function applyPaddleEvent(event: PaddleEvent): Promise<ApplyResult> {
-  if (!event.event_type.startsWith("subscription.")) return { applied: false, reason: "ignored event type" };
+export async function applyPaddleEvent(input: unknown): Promise<ApplyResult> {
+  const envelope = envelopeSchema.safeParse(input);
+  if (!envelope.success) return { applied: false, reason: "invalid event" };
+  if (!envelope.data.event_type.startsWith("subscription.")) return { applied: false, reason: "ignored event type" };
+  const parsed = subscriptionEventSchema.safeParse(input);
+  if (!parsed.success) return { applied: false, reason: "invalid event" };
+  const event = parsed.data;
 
   const already = await db.paddleEvent.findUnique({ where: { id: event.event_id } });
   if (already) return { applied: false, reason: "duplicate" };
 
-  const sub = event.data as unknown as PaddleSubscription;
-  const occurredAt = new Date(event.occurred_at);
+  const sub = event.data;
+  const occurredAt = event.occurred_at;
   const existing = await db.subscription.findUnique({ where: { paddleSubscriptionId: sub.id } });
-  const workspaceId = sub.custom_data?.workspaceId ?? existing?.workspaceId;
-  if (!workspaceId) return { applied: false, reason: "no workspace" };
+  // A known subscription never changes workspace; a new one needs the signature from our checkout.
+  const workspaceId = existing?.workspaceId ?? (sub.custom_data && verifyWorkspaceRef(sub.custom_data) ? sub.custom_data.workspaceId : null);
+  if (!workspaceId) return { applied: false, reason: "no verified workspace" };
   const workspace = await db.workspace.findUnique({ where: { id: workspaceId }, select: { id: true } });
   if (!workspace) return { applied: false, reason: "unknown workspace" };
   if (existing && existing.lastEventAt > occurredAt) {
@@ -59,10 +69,9 @@ export async function applyPaddleEvent(event: PaddleEvent): Promise<ApplyResult>
   }
 
   const price = sub.items[0]?.price;
-  const status = STATUS[sub.status] ?? "CANCELED";
+  const status = STATUS[sub.status];
   const plan = planFor(status);
   const interval: BillingInterval = price?.billing_cycle?.interval === "year" ? "YEAR" : "MONTH";
-  const periodEnd = sub.current_billing_period?.ends_at ?? sub.scheduled_change?.effective_at ?? sub.next_billed_at ?? sub.canceled_at ?? event.occurred_at;
   const data = {
     paddleSubscriptionId: sub.id,
     paddleCustomerId: sub.customer_id,
@@ -70,7 +79,7 @@ export async function applyPaddleEvent(event: PaddleEvent): Promise<ApplyResult>
     plan,
     interval,
     status,
-    currentPeriodEnd: new Date(periodEnd),
+    currentPeriodEnd: sub.current_billing_period?.ends_at ?? sub.scheduled_change?.effective_at ?? sub.next_billed_at ?? sub.canceled_at ?? occurredAt,
     cancelAtPeriodEnd: sub.scheduled_change?.action === "cancel",
     lastEventAt: occurredAt,
   };

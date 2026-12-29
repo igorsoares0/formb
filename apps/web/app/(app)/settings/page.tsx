@@ -5,6 +5,7 @@ import { db } from "@formline/db";
 import { PLAN_LIMITS } from "@formline/form-core";
 import { getAiQuota } from "@/lib/ai";
 import { billingConfig, checkoutConfigured } from "@/lib/billing/config";
+import { createWorkspaceRef } from "@/lib/billing/workspace-ref";
 import { requireMemberPage } from "@/lib/session";
 import { storageUsedBytes } from "@/lib/uploads";
 import { UpgradeCard, type CheckoutOffer } from "./checkout";
@@ -74,7 +75,7 @@ async function SettingsContent() {
   let offer: CheckoutOffer | null = null;
   if (isOwner && !isPro && checkoutConfigured(config)) {
     offer = {
-      workspaceId,
+      workspaceRef: createWorkspaceRef(workspaceId),
       email: member.user.email,
       monthlyPriceId: config.prices.monthly!,
       yearlyPriceId: config.prices.yearly!,

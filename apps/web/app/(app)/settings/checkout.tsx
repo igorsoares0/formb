@@ -7,7 +7,8 @@ import { buttonClass } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
 
 export interface CheckoutOffer {
-  workspaceId: string;
+  /** Identifies the workspace to our Paddle webhook, signed by the server. */
+  workspaceRef: { workspaceId: string; workspaceSignature: string };
   email: string;
   monthlyPriceId: string;
   yearlyPriceId: string;
@@ -56,7 +57,7 @@ export function UpgradeCard({ offer }: { offer: CheckoutOffer }) {
       paddle.Checkout.open({
         items: [{ priceId, quantity: 1 }],
         customer: { email: offer.email },
-        customData: { workspaceId: offer.workspaceId },
+        customData: offer.workspaceRef,
         settings: { displayMode: "overlay", theme: "light", allowLogout: false },
       });
       setState("idle");
