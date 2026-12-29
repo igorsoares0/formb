@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { hashPassword } from "better-auth/crypto";
 import { db, type Prisma } from "@formline/db";
 import { createBlock, formSchema, type BlockType, type FormDocument } from "@formline/form-core";
 import { createBlankForm } from "@formline/form-core/samples";
@@ -14,6 +15,10 @@ export function fixtures(label: string) {
       const id = `${label}-${randomUUID()}`;
       userIds.push(id);
       return db.user.create({ data: { id, name: label, email: `${id}@example.com`, emailVerified: true, ...over } });
+    },
+    /** Lets a user sign in with a password, as sign-up does. */
+    async password(userId: string, password: string) {
+      await db.account.create({ data: { id: randomUUID(), accountId: userId, providerId: "credential", userId, password: await hashPassword(password) } });
     },
     async workspace(over: Partial<Prisma.WorkspaceUncheckedCreateInput> = {}) {
       const workspace = await db.workspace.create({ data: { name: label, ...over } });

@@ -3,6 +3,8 @@ import "server-only";
 export interface RateLimiter {
   /** Records a hit for `key`; returns false when the key is over its limit. */
   hit(key: string): boolean;
+  /** Forgets the hits of `key`. */
+  reset(key: string): void;
 }
 
 /**
@@ -29,6 +31,10 @@ export class MemoryRateLimiter implements RateLimiter {
     return current.count <= this.limit;
   }
 
+  reset(key: string): void {
+    this.windows.delete(key);
+  }
+
   private sweep(now: number) {
     for (const [key, value] of this.windows) {
       if (now - value.start >= this.windowMs) this.windows.delete(key);
@@ -48,5 +54,7 @@ export const limits = {
   submitPerForm: () => limiter("submit-form", 60, 60_000),
   writesPerIp: () => limiter("writes-ip", 120, 60_000),
   startsPerIp: () => limiter("starts-ip", 30, 60_000),
+  /** Password attempts on one account, whatever the address; cleared by a successful sign-in. */
+  signInPerEmail: () => limiter("signin-email", 20, 15 * 60_000),
   reportsPerIp: () => limiter("reports-ip", 5, 60 * 60_000),
 };

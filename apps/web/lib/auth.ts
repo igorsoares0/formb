@@ -6,11 +6,18 @@ import { nextCookies } from "better-auth/next-js";
 import { db } from "@formline/db";
 import { env } from "./env";
 import { ExistingAccountEmail, ResetPasswordEmail, VerifyEmail, sendEmail } from "@formline/email";
+import { limits } from "./rate-limit";
+import { CLIENT_IP_HEADER } from "./respondent-security";
 import { createPersonalWorkspace } from "./workspace";
 
 const google = env.google;
 
 export const PASSWORD_MIN_LENGTH = 8;
+
+function signInEmail(body: unknown): string {
+  const email = (body as { email?: unknown } | undefined)?.email;
+  return typeof email === "string" ? email.trim().toLowerCase() : "";
+}
 
 export const auth = betterAuth({
   baseURL: env.appUrl,
@@ -38,6 +45,7 @@ export const auth = betterAuth({
     },
     // The reset link went to the inbox, which proves the address too.
     onPasswordReset: async ({ user }) => {
+      limits.signInPerEmail().reset(user.email);
       if (!user.emailVerified) await db.user.update({ where: { id: user.id }, data: { emailVerified: true } });
     },
     resetPasswordTokenExpiresIn: 60 * 60,
@@ -79,6 +87,8 @@ export const auth = betterAuth({
   advanced: {
     useSecureCookies: env.appUrl.startsWith("https://"),
     defaultCookieAttributes: { httpOnly: true, sameSite: "lax" },
+    // Without this, limits use x-forwarded-for, which shows the proxy or whatever the visitor wrote.
+    ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] },
   },
   rateLimit: {
     enabled: true,
@@ -95,13 +105,20 @@ export const auth = betterAuth({
     },
   },
   hooks: {
-    // Deleted accounts get a clear message instead of a generic session error.
     before: createAuthMiddleware(async (ctx) => {
       if (ctx.path !== "/sign-in/email") return;
-      const email = typeof ctx.body?.email === "string" ? ctx.body.email.trim().toLowerCase() : "";
+      const email = signInEmail(ctx.body);
       if (!email) return;
+      // Applies to unknown addresses too, so it says nothing about which accounts exist.
+      if (!limits.signInPerEmail().hit(email)) {
+        throw new APIError("TOO_MANY_REQUESTS", { message: "Too many attempts for this account.", code: "TOO_MANY_SIGN_INS" });
+      }
+      // Deleted accounts get a clear message instead of a generic session error.
       const user = await db.user.findUnique({ where: { email }, select: { deletedAt: true } });
       if (user?.deletedAt) throw new APIError("FORBIDDEN", { message: "This account was deleted.", code: "ACCOUNT_DELETED" });
+    }),
+    after: createAuthMiddleware(async (ctx) => {
+      if (ctx.path === "/sign-in/email" && ctx.context.newSession) limits.signInPerEmail().reset(signInEmail(ctx.body));
     }),
   },
   databaseHooks: {

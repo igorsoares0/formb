@@ -23,11 +23,13 @@ const MESSAGES: Record<string, string> = {
   PASSWORD_TOO_LONG: "Use at most 128 characters.",
   INVALID_PASSWORD: "That's not your current password.",
   INVALID_TOKEN: "This reset link has expired or was already used. Ask for a new one.",
+  TOO_MANY_SIGN_INS: "Too many attempts for this account. Wait 15 minutes, or reset your password.",
   ACCOUNT_DELETED: "This account was deleted.",
   EMAIL_NOT_VERIFIED: "Confirm your email first. We just sent a new link to your inbox.",
 };
 
 export function authErrorMessage(error: { code?: string; message?: string; status?: number }, fallback = "Something went wrong. Try again."): string {
-  if (error.status === 429) return "Too many attempts. Wait a minute and try again.";
-  return (error.code && MESSAGES[error.code]) || error.message || fallback;
+  const known = error.code && MESSAGES[error.code];
+  if (known) return known;
+  return error.status === 429 ? "Too many attempts. Wait a minute and try again." : error.message || fallback;
 }
