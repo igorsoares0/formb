@@ -1,9 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { hashPassword } from "better-auth/crypto";
-import { db, type Prisma } from "@formline/db";
+import { db, forWorkspace, type Prisma } from "@formline/db";
 import { createBlock, formSchema, type BlockType, type FormDocument } from "@formline/form-core";
 import { createBlankForm } from "@formline/form-core/samples";
 import { createResponseToken } from "@/lib/respondent-security";
+import type { MemberContext } from "@/lib/session";
 
 /** Rows for one test file; `cleanup()` removes them all, with everything they own. */
 export function fixtures(label: string) {
@@ -24,6 +25,12 @@ export function fixtures(label: string) {
       const workspace = await db.workspace.create({ data: { name: label, ...over } });
       workspaceIds.push(workspace.id);
       return workspace;
+    },
+    /** An owner in a new workspace, as `getMember()` returns it (tests stand in for the session). */
+    async owner(over: Partial<Prisma.WorkspaceUncheckedCreateInput> = {}): Promise<MemberContext> {
+      const [user, workspace] = [await this.user(), await this.workspace(over)];
+      await db.member.create({ data: { workspaceId: workspace.id, userId: user.id, role: "OWNER" } });
+      return { user, workspace, role: "OWNER", db: forWorkspace(db, workspace.id) };
     },
     async publishedForm(workspaceId: string, document: FormDocument, over: Partial<Prisma.FormUncheckedCreateInput> = {}) {
       const form = await db.form.create({

@@ -39,16 +39,17 @@ export class ClaudeGenerator implements FormGenerator {
       return response.parsed_output;
     } catch (error) {
       if (error instanceof GenerationError) throw error;
-      if (error instanceof Anthropic.RateLimitError) throw new GenerationError("The AI is busy right now. Try again in a minute.", 429);
+      if (error instanceof Anthropic.RateLimitError) throw new GenerationError("The AI is busy right now. Try again in a minute.", 429, true);
       if (error instanceof Anthropic.AuthenticationError || error instanceof Anthropic.PermissionDeniedError) {
         console.error("[ai] Anthropic credentials were rejected", error.message);
-        throw new GenerationError("AI generation is not available right now.", 503);
+        throw new GenerationError("AI generation is not available right now.", 503, true);
       }
+      if (error instanceof Anthropic.APIConnectionTimeoutError) throw new GenerationError("The AI took too long. Please try again.", 504);
+      if (error instanceof Anthropic.APIConnectionError) throw new GenerationError("The AI couldn't be reached. Please try again.", 502, true);
       if (error instanceof Anthropic.APIError) {
         console.error(`[ai] Anthropic API error ${error.status}`, error.message);
-        throw new GenerationError("The AI couldn't respond. Please try again.", 502);
+        throw new GenerationError("The AI couldn't respond. Please try again.", 502, true);
       }
-      if (error instanceof Anthropic.APIConnectionError) throw new GenerationError("The AI couldn't be reached. Please try again.", 502);
       throw error;
     }
   }

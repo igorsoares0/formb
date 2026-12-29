@@ -20,6 +20,8 @@ export class GenerationError extends Error {
   constructor(
     message: string,
     readonly status = 422,
+    /** The provider never answered (busy, down, rejected): the request costs nothing and is given back. */
+    readonly unanswered = false,
   ) {
     super(message);
     this.name = "GenerationError";

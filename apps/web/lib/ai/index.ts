@@ -33,12 +33,30 @@ export async function getAiQuota(workspaceId: string, plan: "FREE" | "PRO"): Pro
   return { used, limit, remaining: Math.max(0, limit - used) };
 }
 
-/** Counts one successful generation against this month's quota. */
-export async function recordGeneration(workspaceId: string): Promise<void> {
+/** One generation taken from the month's quota before the model is called. */
+export interface Reservation {
+  quota: AiQuota;
+  /** Gives it back. */
+  release(): Promise<void>;
+}
+
+/**
+ * Takes one generation from this month's quota, or returns null when none is left. The check
+ * and the increment are one statement, so parallel requests cannot go over the limit.
+ */
+export async function reserveGeneration(workspaceId: string, plan: "FREE" | "PRO"): Promise<Reservation | null> {
   const month = currentMonth();
-  await db.aiUsage.upsert({
-    where: { workspaceId_month: { workspaceId, month } },
-    create: { workspaceId, month, generations: 1 },
-    update: { generations: { increment: 1 } },
+  const limit = PLAN_LIMITS[plan].aiGenerationsPerMonth;
+  await db.aiUsage.createMany({ data: { workspaceId, month }, skipDuplicates: true });
+  const [row] = await db.aiUsage.updateManyAndReturn({
+    where: { workspaceId, month, generations: { lt: limit } },
+    data: { generations: { increment: 1 } },
   });
+  if (!row) return null;
+  return {
+    quota: { used: row.generations, limit, remaining: limit - row.generations },
+    release: async () => {
+      await db.aiUsage.updateMany({ where: { id: row.id, generations: { gt: 0 } }, data: { generations: { decrement: 1 } } });
+    },
+  };
 }
