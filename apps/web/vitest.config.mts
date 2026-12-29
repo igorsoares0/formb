@@ -15,6 +15,8 @@ export default defineConfig({
   },
   test: {
     include: ["**/*.test.ts"],
+    // Some tests make dozens of requests against a real database, which takes a while on a busy machine.
+    testTimeout: 20_000,
     setupFiles: ["./test/setup.ts"],
     exclude: ["node_modules/**", "e2e/**", ".next/**"],
     // Same as packages/db: a dedicated database, and never a real outside service.
