@@ -101,7 +101,7 @@ export async function publishAction(formId: string): Promise<ActionResult<{ vers
   });
   updateTag(publicFormTag(form.slug));
   // Content review runs in the worker; publishing never waits for it.
-  await enqueue(QUEUES.abuseScan, { formId }, { singletonKey: `abuse-scan:${formId}:${version}` }).catch((error) => console.error("[publish] could not queue abuse scan", error));
+  await enqueue(QUEUES.abuseScan, { formId }, { workspaceId: member.workspace.id, singletonKey: `abuse-scan:${formId}:${version}` }).catch((error) => console.error("[publish] could not queue abuse scan", error));
   return { ok: true, data: { version } };
 }
 

@@ -1,5 +1,6 @@
-import { ConfirmationEmail, sendEmail } from "@formline/email";
+import { ConfirmationEmail } from "@formline/email";
 import { loadCompletedResponse } from "../answers";
+import { sendQueuedEmail } from "../send";
 
 /** Pro: sends the respondent a copy of their answers, to the first answered email block. */
 export async function respondentConfirmation(responseId: string): Promise<void> {
@@ -8,7 +9,7 @@ export async function respondentConfirmation(responseId: string): Promise<void> 
   const emailBlock = response.form.blocks.find((b) => b.type === "email" && typeof response.answers[b.id] === "string");
   if (!emailBlock) return;
   const to = String(response.answers[emailBlock.id]);
-  const result = await sendEmail({
+  const result = await sendQueuedEmail({
     to,
     subject: response.form.title || "Your response",
     react: ConfirmationEmail({ formTitle: response.form.title || "Form", rows: response.rows, locale: response.form.settings.locale }),

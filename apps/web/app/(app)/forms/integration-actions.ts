@@ -5,6 +5,7 @@ import { db } from "@formline/db";
 import { BlockedDestinationError, QUEUES, assertDeliverableUrl, enqueue } from "@formline/jobs";
 import { revalidateTag } from "next/cache";
 import { publicFormTag } from "@/lib/public-forms";
+import { limits } from "@/lib/rate-limit";
 import { requireMember } from "@/lib/session";
 import type { ActionResult } from "./actions";
 
@@ -103,8 +104,9 @@ export async function sendTestWebhookAction(formId: string): Promise<ActionResul
   const member = await requireMember();
   const webhook = await member.db.webhook.findFirst({ where: { formId } });
   if (!webhook) return { ok: false, error: "Save a webhook URL first." };
+  if (!limits.testWebhooksPerWorkspace().hit(member.workspace.id)) return { ok: false, error: "Too many tests. Try again in a minute." };
   const delivery = await db.webhookDelivery.create({ data: { webhookId: webhook.id, test: true } });
-  await enqueue(QUEUES.webhookDeliver, { deliveryId: delivery.id }, { singletonKey: `webhook:${delivery.id}:1` });
+  await enqueue(QUEUES.webhookDeliver, { deliveryId: delivery.id }, { workspaceId: member.workspace.id, singletonKey: `webhook:${delivery.id}:1` });
   return { ok: true };
 }
 

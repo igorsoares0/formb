@@ -1,7 +1,8 @@
 import { db } from "@formline/db";
-import { NewResponseEmail, sendEmail } from "@formline/email";
+import { NewResponseEmail } from "@formline/email";
 import { PLAN_LIMITS } from "@formline/form-core";
 import { appUrl, loadCompletedResponse, type LoadedResponse } from "../answers";
+import { sendQueuedEmail } from "../send";
 
 /** How many of the workspace's responses that day, this one included, called for an email. */
 async function positionInDay({ workspaceId, completedAt }: LoadedResponse): Promise<number> {
@@ -19,7 +20,7 @@ export async function notifyOwner(responseId: string): Promise<void> {
   if (position > limit) return;
   const responsesUrl = `${appUrl()}/forms/${response.formId}/responses?response=${response.id}`;
   for (const to of response.notifyEmails) {
-    const result = await sendEmail({
+    const result = await sendQueuedEmail({
       to,
       subject: `New response: ${response.form.title || "Untitled form"}`,
       react: NewResponseEmail({

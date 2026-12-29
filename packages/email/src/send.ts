@@ -12,7 +12,7 @@ export interface SendEmailInput {
   idempotencyKey: string;
 }
 
-export type SendEmailResult = { ok: true; id?: string } | { ok: false; error: string; retryable: boolean };
+export type SendEmailResult = { ok: true; id?: string } | { ok: false; error: string; retryable: boolean; rateLimited: boolean };
 
 let client: Resend | null | undefined;
 
@@ -44,7 +44,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
   if (error) {
     // 4xx validation and domain errors will not succeed on retry; rate limits and 5xx might.
     const retryable = /rate|internal|timeout|unavailable/i.test(`${error.name} ${error.message}`);
-    return { ok: false, error: `${error.name}: ${error.message}`, retryable };
+    return { ok: false, error: `${error.name}: ${error.message}`, retryable, rateLimited: error.name === "rate_limit_exceeded" };
   }
   return { ok: true, id: data?.id };
 }

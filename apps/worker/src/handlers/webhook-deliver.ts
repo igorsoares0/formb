@@ -23,7 +23,7 @@ export async function deliverWebhook(deliveryId: string): Promise<void> {
   const delivery = await db.webhookDelivery.findUnique({
     where: { id: deliveryId },
     include: {
-      webhook: { include: { form: { select: { id: true, draft: true, publishedVersion: { select: { schema: true } } } } } },
+      webhook: { include: { form: { select: { id: true, workspaceId: true, draft: true, publishedVersion: { select: { schema: true } } } } } },
       response: { include: { version: { select: { schema: true } } } },
     },
   });
@@ -45,7 +45,7 @@ export async function deliverWebhook(deliveryId: string): Promise<void> {
         nextAttemptAt: canRetry ? new Date(Date.now() + delay * 1000) : null,
       },
     });
-    if (canRetry) await enqueue(QUEUES.webhookDeliver, { deliveryId: delivery.id }, { startAfter: delay, singletonKey: `webhook:${delivery.id}:${attempt + 1}` });
+    if (canRetry) await enqueue(QUEUES.webhookDeliver, { deliveryId: delivery.id }, { workspaceId: webhook.form.workspaceId, startAfter: delay, singletonKey: `webhook:${delivery.id}:${attempt + 1}` });
   };
 
   if (!webhook.active && !delivery.test) return fail("Webhook is turned off", null, null, false);

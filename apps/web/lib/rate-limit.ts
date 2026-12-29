@@ -56,5 +56,6 @@ export const limits = {
   startsPerIp: () => limiter("starts-ip", 30, 60_000),
   /** Password attempts on one account, whatever the address; cleared by a successful sign-in. */
   signInPerEmail: () => limiter("signin-email", 20, 15 * 60_000),
+  testWebhooksPerWorkspace: () => limiter("test-webhooks", 10, 60_000),
   reportsPerIp: () => limiter("reports-ip", 5, 60 * 60_000),
 };
