@@ -108,6 +108,7 @@ model Workspace {
   files        File[]
   subscription Subscription?
   aiUsage      AiUsage[]
+  copies       RespondentCopy[]
 
   @@map("workspace")
 }
@@ -283,6 +284,24 @@ model FormVisit {
 
   @@id([formId, day])
   @@map("form_visit")
+}
+
+/// Who was sent a copy of their answers on a UTC day. Kept apart from the responses, so that
+/// deleting one does not allow another email; removed after a few days.
+model RespondentCopy {
+  workspaceId   String
+  formId        String
+  /// SHA-256 of the form and the address.
+  recipientHash String
+  day           DateTime @db.Date
+  /// The response that was copied, so that a failed email can be tried again.
+  responseId    String
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@id([formId, recipientHash, day])
+  @@index([workspaceId, day])
+  @@map("respondent_copy")
 }
 
 /* ------------------------------------------------------------------ */

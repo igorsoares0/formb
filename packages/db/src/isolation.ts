@@ -1,7 +1,7 @@
 import type { PrismaClient } from "./generated/client";
 
 /** Models that carry a workspaceId column. */
-const DIRECT_MODELS = new Set(["Form", "File", "Member", "Invite", "AiUsage", "Subscription"]);
+const DIRECT_MODELS = new Set(["Form", "File", "Member", "Invite", "AiUsage", "Subscription", "RespondentCopy"]);
 /** Models that belong to a workspace through their form. */
 const FORM_MODELS = new Set(["FormVersion", "Response", "Webhook", "AbuseReport", "FormVisit"]);
 /** Auth internals that member code never touches. */

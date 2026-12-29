@@ -16,12 +16,14 @@ export interface PlanLimits {
   partialResponses: boolean;
   /** Response emails per workspace and UTC day, so a flooded form does not flood an inbox. */
   notificationEmailsPerDay: number;
+  /** Copies of answers per workspace and UTC day. They go to addresses nobody has confirmed. */
+  confirmationEmailsPerDay: number;
 }
 
 /** Numbers from the MVP spec ("Planos, limites e cobrança"). */
 export const PLAN_LIMITS: Record<PlanId, PlanLimits> = {
-  FREE: { proThemes: false, customTheme: false, removeBadge: false, uploadMbPerFile: 10, storageGb: 1, members: 1, aiGenerationsPerMonth: 5, partialResponses: false, notificationEmailsPerDay: 200 },
-  PRO: { proThemes: true, customTheme: true, removeBadge: true, uploadMbPerFile: 1024, storageGb: 50, members: 3, aiGenerationsPerMonth: 50, partialResponses: true, notificationEmailsPerDay: 1000 },
+  FREE: { proThemes: false, customTheme: false, removeBadge: false, uploadMbPerFile: 10, storageGb: 1, members: 1, aiGenerationsPerMonth: 5, partialResponses: false, notificationEmailsPerDay: 200, confirmationEmailsPerDay: 0 },
+  PRO: { proThemes: true, customTheme: true, removeBadge: true, uploadMbPerFile: 1024, storageGb: 50, members: 3, aiGenerationsPerMonth: 50, partialResponses: true, notificationEmailsPerDay: 1000, confirmationEmailsPerDay: 500 },
 };
 
 /** True when the form's theme differs from the curated preset it is based on. */

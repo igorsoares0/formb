@@ -183,7 +183,7 @@ test("Pro: partial responses, funnel and respondent confirmation", async ({ page
   await expect(partial.getByRole("heading", { name: "Your email" })).toBeVisible();
   await partial.waitForTimeout(500);
 
-  const copy = await outbox(page, respondentEmail, "Contact us");
+  const copy = await outbox(page, respondentEmail, "Copy of your answers");
   expect(copy.text).toContain("Quote please");
   expect(copy.replyTo).toBe(owner);
 

@@ -37,7 +37,7 @@ export function NotificationsSection({ formId, initial, isPro, hasEmailBlock }: 
         <div className="flex-1">
           <ToggleRow
             label="Send respondents a copy"
-            hint={hasEmailBlock ? "Goes to the first email answer." : "Add an Email block to use this."}
+            hint={hasEmailBlock ? "Goes to the first email answer, once a day per address." : "Add an Email block to use this."}
             checked={settings.confirmRespondent}
             onChange={(v) => (isPro ? void save({ ...settings, confirmRespondent: v }) : toast("Respondent confirmations are part of Pro."))}
           />
