@@ -8,6 +8,7 @@ const created: string[] = [];
 let sequence = 0;
 let workspaceId: string;
 let subscriptionId: string;
+let old: string;
 
 const unique = (name: string) => `${name}_${Date.now()}_${sequence++}`;
 const at = (minutes: number) => new Date(Date.UTC(2026, 11, 1, 12, minutes));
@@ -18,9 +19,10 @@ interface EventOptions {
   occurredAt?: Date;
   customData?: unknown;
   priceId?: string;
+  createdAt?: Date;
 }
 
-function event({ id = subscriptionId, status = "active", occurredAt = at(0), customData = createWorkspaceRef(workspaceId), priceId = "pri_unit_monthly" }: EventOptions = {}) {
+function event({ id = subscriptionId, status = "active", occurredAt = at(0), customData = createWorkspaceRef(workspaceId), priceId = "pri_unit_monthly", createdAt = at(0) }: EventOptions = {}) {
   return {
     event_id: unique("evt_unit"),
     event_type: "subscription.updated",
@@ -29,6 +31,7 @@ function event({ id = subscriptionId, status = "active", occurredAt = at(0), cus
       id,
       status,
       customer_id: `ctm_${id}`,
+      created_at: createdAt.toISOString(),
       custom_data: customData,
       items: [{ price: { id: priceId, billing_cycle: { interval: "month", frequency: 1 } } }],
       current_billing_period: { starts_at: at(0).toISOString(), ends_at: "2027-01-01T12:00:00.000Z" },
@@ -50,6 +53,7 @@ async function state(id = workspaceId) {
 beforeEach(async () => {
   workspaceId = await newWorkspace();
   subscriptionId = unique("sub_unit");
+  old = unique("sub_unit_old");
 });
 
 afterAll(async () => {
@@ -88,5 +92,47 @@ describe("which workspace a Paddle event belongs to", () => {
     const other = await newWorkspace();
     expect(await applyPaddleEvent(event({ customData: createWorkspaceRef(other), occurredAt: at(5) }))).toMatchObject({ applied: true, workspaceId });
     expect(await state(other)).toEqual({ plan: "FREE", subscription: null });
+  });
+});
+
+describe("a workspace that subscribes again", () => {
+  it("ignores late events from the subscription that was replaced", async () => {
+    await applyPaddleEvent(event({ id: old, occurredAt: at(0) }));
+    await applyPaddleEvent(event({ id: old, status: "canceled", occurredAt: at(1) }));
+    expect(await applyPaddleEvent(event({ occurredAt: at(2), createdAt: at(2) }))).toMatchObject({ applied: true, plan: "PRO" });
+
+    for (const [status, occurredAt] of [["canceled", at(1)], ["canceled", at(3)], ["paused", at(3)], ["active", at(1)]] as const) {
+      expect(await applyPaddleEvent(event({ id: old, status, occurredAt })), `${status} ${occurredAt.toISOString()}`).toMatchObject({ applied: false });
+    }
+    expect(await state()).toEqual({ plan: "PRO", subscription: subscriptionId });
+  });
+
+  it("accepts the new subscription even when the old one's cancellation arrives first", async () => {
+    await applyPaddleEvent(event({ id: old, occurredAt: at(0) }));
+    await applyPaddleEvent(event({ id: old, status: "canceled", occurredAt: at(3) }));
+    expect(await applyPaddleEvent(event({ occurredAt: at(2), createdAt: at(2) }))).toMatchObject({ applied: true, plan: "PRO" });
+  });
+
+  it("stays with the newest when two are active and the older one is then canceled", async () => {
+    await applyPaddleEvent(event({ id: old, occurredAt: at(0) }));
+    await applyPaddleEvent(event({ occurredAt: at(2), createdAt: at(2) }));
+    // Scheduling the cancellation sends an update that is still active, then the end.
+    await applyPaddleEvent(event({ id: old, occurredAt: at(5) }));
+    await applyPaddleEvent(event({ id: old, status: "canceled", occurredAt: at(9) }));
+    expect(await state()).toEqual({ plan: "PRO", subscription: subscriptionId });
+  });
+
+  it("goes back to an earlier subscription that is still active when the newest ends", async () => {
+    await applyPaddleEvent(event({ id: old, occurredAt: at(0) }));
+    await applyPaddleEvent(event({ occurredAt: at(2), createdAt: at(2) }));
+    await applyPaddleEvent(event({ status: "canceled", occurredAt: at(3), createdAt: at(2) }));
+    expect(await state()).toMatchObject({ plan: "FREE" });
+    expect(await applyPaddleEvent(event({ id: old, occurredAt: at(6) }))).toMatchObject({ applied: true, plan: "PRO" });
+  });
+
+  it("applies simultaneous deliveries of one event once", async () => {
+    const same = event();
+    const results = await Promise.all(Array.from({ length: 5 }, () => applyPaddleEvent(same)));
+    expect(results.filter((r) => r.applied)).toHaveLength(1);
   });
 });

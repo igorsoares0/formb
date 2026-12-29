@@ -360,6 +360,8 @@ model Subscription {
   cancelAtPeriodEnd    Boolean            @default(false)
   /// occurred_at of the last applied Paddle event; older events are ignored.
   lastEventAt          DateTime
+  /// When Paddle created the subscription: decides which one counts when a workspace has had several.
+  paddleCreatedAt      DateTime
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 

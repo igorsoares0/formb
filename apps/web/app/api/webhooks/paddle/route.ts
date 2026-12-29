@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     // The badge and Pro themes on public pages depend on the plan: refresh those pages now.
     const forms = await db.form.findMany({ where: { workspaceId: result.workspaceId }, select: { slug: true } });
     for (const form of forms) revalidateTag(publicFormTag(form.slug), { expire: 0 });
-  } else if (result.reason !== "duplicate" && result.reason !== "stale" && result.reason !== "ignored event type") {
+  } else if (!["duplicate", "stale", "ignored event type"].includes(result.reason)) {
     const { event_id, event_type } = event as { event_id: string; event_type: string };
     console.warn(`[paddle] event ${event_id} (${event_type}) not applied: ${result.reason}`);
   }

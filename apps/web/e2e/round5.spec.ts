@@ -23,6 +23,7 @@ function subscriptionEvent(type: string, workspaceRef: { workspaceId: string; wo
       id: `sub_e2e_${workspaceId}`,
       status: "active",
       customer_id: `ctm_e2e_${workspaceId}`,
+      created_at: "2026-12-04T00:00:00.000Z",
       custom_data: workspaceRef,
       items: [{ price: { id: "pri_e2e_monthly", billing_cycle: { interval: "month", frequency: 1 } } }],
       current_billing_period: { starts_at: new Date().toISOString(), ends_at: "2027-01-04T00:00:00.000Z" },
