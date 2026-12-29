@@ -7,6 +7,7 @@ import { db } from "@formline/db";
 import { verificationPageUrl } from "./email-verification";
 import { env } from "./env";
 import { ExistingAccountEmail, ResetPasswordEmail, VerifyEmail, sendEmail } from "@formline/email";
+import { containsLink } from "./names";
 import { limits } from "./rate-limit";
 import { CLIENT_IP_HEADER } from "./respondent-security";
 import { createPersonalWorkspace } from "./workspace";
@@ -18,6 +19,10 @@ export const PASSWORD_MIN_LENGTH = 8;
 function signInEmail(body: unknown): string {
   const email = (body as { email?: unknown } | undefined)?.email;
   return typeof email === "string" ? email.trim().toLowerCase() : "";
+}
+
+async function refuseLinkInName(user: { name?: unknown }) {
+  if (typeof user.name === "string" && containsLink(user.name)) throw new APIError("BAD_REQUEST", { message: "Your name can't contain a link." });
 }
 
 export const auth = betterAuth({
@@ -136,11 +141,13 @@ export const auth = betterAuth({
     },
     user: {
       create: {
+        before: refuseLinkInName,
         // Every account starts with a personal workspace that owns all its data.
         after: async (user) => {
           await createPersonalWorkspace(user.id, user.name);
         },
       },
+      update: { before: refuseLinkInName },
     },
   },
   plugins: [

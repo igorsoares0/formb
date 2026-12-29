@@ -3,7 +3,13 @@
 import { Button, Text } from "@react-email/components";
 import { EmailLayout, button, heading, paragraph } from "./layout";
 
-export function InviteEmail({ workspaceName, inviterName, url }: { workspaceName: string; inviterName: string; url: string }) {
+/** Keeps mail apps from turning a name like "Booking.com" into a link: the word joiner is invisible. */
+const unlinked = (name: string) => name.replace(/\.(?=\S)/g, ".\u2060");
+
+export function InviteEmail(props: { workspaceName: string; inviterName: string; url: string }) {
+  const { url } = props;
+  const workspaceName = unlinked(props.workspaceName);
+  const inviterName = unlinked(props.inviterName);
   return (
     <EmailLayout preview={`${inviterName} invited you to ${workspaceName} on Formline`} footer="The invite expires in 7 days. If you weren't expecting it, you can ignore this email.">
       <Text style={heading}>Join {workspaceName}</Text>

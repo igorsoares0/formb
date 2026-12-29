@@ -11,7 +11,9 @@ import { auth } from "@/lib/auth";
 import { customerPortalUrl, stopBilling } from "@/lib/billing/portal";
 import { env } from "@/lib/env";
 import { LEGAL } from "@/lib/legal";
+import { containsLink } from "@/lib/names";
 import { publicFormTag } from "@/lib/public-forms";
+import { limits } from "@/lib/rate-limit";
 import { ACTIVE_WORKSPACE_COOKIE, requireMember, requireOwner } from "@/lib/session";
 import type { ActionResult } from "@/app/(app)/forms/actions";
 
@@ -31,6 +33,7 @@ export async function updateWorkspaceAction(input: { name: string; notificationE
   const name = input.name.trim().slice(0, 100);
   const notificationEmail = input.notificationEmail.trim().toLowerCase();
   if (!name) return { ok: false, error: "Give the workspace a name." };
+  if (containsLink(name)) return { ok: false, error: "The name can't contain a link." };
   // Only people who confirmed their address and joined: otherwise forms could be used to mail strangers.
   if (notificationEmail && !(await db.member.findFirst({ where: { workspaceId: member.workspace.id, user: { email: notificationEmail } } }))) {
     return { ok: false, error: "Choose someone in this workspace for response emails." };
@@ -48,6 +51,13 @@ async function seatsInUse(workspaceId: string) {
     db.invite.count({ where: { workspaceId, expiresAt: { gt: new Date() } } }),
   ]);
   return members + invites;
+}
+
+/** Invites go to people who may not know the sender. Returns what to tell the owner when they must wait. */
+function inviteEmailRefusal(workspaceId: string, email: string): string | null {
+  if (!limits.invitesPerAddress().hit(`${workspaceId}:${email}`)) return "We just emailed this person. Try again in 10 minutes.";
+  if (!limits.invitesPerWorkspace().hit(workspaceId)) return "That's a lot of invites for one day. Try again tomorrow.";
+  return null;
 }
 
 async function sendInvite(inviteId: string, inviterName: string) {
@@ -73,6 +83,8 @@ export async function inviteMemberAction(rawEmail: string): Promise<ActionResult
   }
   const existing = await db.member.findFirst({ where: { workspaceId: member.workspace.id, user: { email } } });
   if (existing) return { ok: false, error: "That person is already in the workspace." };
+  const refusal = inviteEmailRefusal(member.workspace.id, email);
+  if (refusal) return { ok: false, error: refusal };
   await db.invite.deleteMany({ where: { workspaceId: member.workspace.id, email } });
   const invite = await member.db.invite.create({
     data: {
@@ -90,6 +102,8 @@ export async function resendInviteAction(inviteId: string): Promise<ActionResult
   const member = await requireOwner();
   const invite = await member.db.invite.findFirst({ where: { id: inviteId } });
   if (!invite) return { ok: false, error: "Invite not found." };
+  const refusal = inviteEmailRefusal(member.workspace.id, invite.email);
+  if (refusal) return { ok: false, error: refusal };
   await member.db.invite.update({ where: { id: invite.id }, data: { expiresAt: new Date(Date.now() + INVITE_DAYS * 24 * 3600 * 1000) } });
   await sendInvite(invite.id, member.user.name || member.user.email);
   return { ok: true };
