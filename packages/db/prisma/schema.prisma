@@ -95,7 +95,7 @@ model Workspace {
   name      String
   /// Cached copy of the plan; Subscription is the source of truth.
   plan              Plan      @default(FREE)
-  /// Where response notifications go; the owners' emails when empty.
+  /// The member who gets response notifications; the owners when empty or no longer a member.
   notificationEmail String?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt

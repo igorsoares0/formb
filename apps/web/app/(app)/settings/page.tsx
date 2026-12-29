@@ -87,7 +87,7 @@ async function SettingsContent() {
   return (
     <>
       <SettingsSection id="workspace" title="Workspace" description="Everything here belongs to the workspace, not to a person.">
-        <WorkspaceForm name={workspace.name} notificationEmail={workspace.notificationEmail ?? ""} isOwner={isOwner} />
+        <WorkspaceForm name={workspace.name} notificationEmail={workspace.notificationEmail ?? ""} memberEmails={members.map((m) => m.user.email)} isOwner={isOwner} />
       </SettingsSection>
 
       <SettingsSection id="members" title="Members" description="Members create, edit, publish and read responses. Only the owner sees billing.">

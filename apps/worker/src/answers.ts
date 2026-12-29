@@ -14,7 +14,7 @@ export interface LoadedResponse {
   workspaceId: string;
   plan: "FREE" | "PRO";
   ownerEmails: string[];
-  /** Where response notifications go: the workspace setting, else the owners. */
+  /** Where response notifications go: the member chosen in the workspace settings, else the owners. */
   notifyEmails: string[];
   rows: AnswerRow[];
 }
@@ -31,7 +31,7 @@ export async function loadCompletedResponse(responseId: string): Promise<LoadedR
           id: true,
           workspaceId: true,
           deletedAt: true,
-          workspace: { select: { plan: true, notificationEmail: true, members: { where: { role: "OWNER" }, select: { user: { select: { email: true } } } } } },
+          workspace: { select: { plan: true, notificationEmail: true, members: { select: { role: true, user: { select: { email: true } } } } } },
         },
       },
     },
@@ -47,6 +47,10 @@ export async function loadCompletedResponse(responseId: string): Promise<LoadedR
       const text = block.type === "file_upload" && Array.isArray(value) ? value.map((id) => fileNames.get(id) ?? id).join(", ") : formatAnswer(block, value, form.settings.locale);
       return { question: block.title || block.id, answer: text };
     });
+  const { plan, members, notificationEmail } = response.form.workspace;
+  const ownerEmails = members.filter((m) => m.role === "OWNER").map((m) => m.user.email);
+  // Checked again on every email: the chosen person may have left the workspace since.
+  const chosen = members.find((m) => m.user.email === notificationEmail)?.user.email;
   return {
     id: response.id,
     formId: response.form.id,
@@ -57,11 +61,9 @@ export async function loadCompletedResponse(responseId: string): Promise<LoadedR
     endingId: response.endingId,
     completedAt: response.completedAt,
     workspaceId: response.form.workspaceId,
-    plan: response.form.workspace.plan,
-    ownerEmails: response.form.workspace.members.map((m) => m.user.email),
-    notifyEmails: response.form.workspace.notificationEmail
-      ? [response.form.workspace.notificationEmail]
-      : response.form.workspace.members.map((m) => m.user.email),
+    plan,
+    ownerEmails,
+    notifyEmails: chosen ? [chosen] : ownerEmails,
     rows,
   };
 }

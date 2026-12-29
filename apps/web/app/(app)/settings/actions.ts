@@ -31,7 +31,10 @@ export async function updateWorkspaceAction(input: { name: string; notificationE
   const name = input.name.trim().slice(0, 100);
   const notificationEmail = input.notificationEmail.trim().toLowerCase();
   if (!name) return { ok: false, error: "Give the workspace a name." };
-  if (notificationEmail && !EMAIL.test(notificationEmail)) return { ok: false, error: "Enter a valid email for notifications." };
+  // Only people who confirmed their address and joined: otherwise forms could be used to mail strangers.
+  if (notificationEmail && !(await db.member.findFirst({ where: { workspaceId: member.workspace.id, user: { email: notificationEmail } } }))) {
+    return { ok: false, error: "Choose someone in this workspace for response emails." };
+  }
   await member.db.workspace.update({ where: { id: member.workspace.id }, data: { name, notificationEmail: notificationEmail || null } });
   // The name appears in every public form's header.
   const forms = await member.db.form.findMany({ where: { publishedVersionId: { not: null } }, select: { slug: true } });

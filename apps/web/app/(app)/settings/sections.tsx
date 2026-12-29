@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Input, Label } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Menu } from "@/components/ui/menu";
 import { useToast } from "@/components/ui/toast";
 import { MoreIcon } from "@/editor/icons";
@@ -52,8 +53,8 @@ function useAction() {
   return { run, pending, error };
 }
 
-export function WorkspaceForm({ name, notificationEmail, isOwner }: { name: string; notificationEmail: string; isOwner: boolean }) {
-  const [values, setValues] = useState({ name, notificationEmail });
+export function WorkspaceForm({ name, notificationEmail, memberEmails, isOwner }: { name: string; notificationEmail: string; memberEmails: string[]; isOwner: boolean }) {
+  const [values, setValues] = useState({ name, notificationEmail: memberEmails.includes(notificationEmail) ? notificationEmail : "" });
   const { run, pending, error } = useAction();
   return (
     <form
@@ -69,7 +70,14 @@ export function WorkspaceForm({ name, notificationEmail, isOwner }: { name: stri
       </div>
       <div>
         <Label htmlFor="ws-email">Send response emails to</Label>
-        <Input id="ws-email" type="email" placeholder="The owner's email" value={values.notificationEmail} disabled={!isOwner} onChange={(e) => setValues({ ...values, notificationEmail: e.target.value })} />
+        <Select id="ws-email" value={values.notificationEmail} disabled={!isOwner} onChange={(e) => setValues({ ...values, notificationEmail: e.target.value })}>
+          <option value="">The owner</option>
+          {memberEmails.map((email) => (
+            <option key={email} value={email}>
+              {email}
+            </option>
+          ))}
+        </Select>
         <p className="mt-1.5 text-caption text-ink-3">Turn them off per form in its settings.</p>
       </div>
       {error ? (

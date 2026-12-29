@@ -106,7 +106,7 @@ test("invites: a member joins, switches workspaces, and is removed", async ({ pa
 
   await page.goto("/settings");
   await page.getByLabel("Name", { exact: true }).fill("Studio Marlowe");
-  await page.getByLabel("Send response emails to").fill("hello@marlowe.example");
+  await page.getByLabel("Send response emails to").selectOption(owner);
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Workspace saved")).toBeVisible();
 
