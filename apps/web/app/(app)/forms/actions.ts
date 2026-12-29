@@ -17,6 +17,7 @@ import { getTemplate } from "@formline/form-core/templates";
 import { requireMember } from "@/lib/session";
 import { publicFormTag } from "@/lib/public-forms";
 import { createFormRecord } from "@/lib/forms";
+import { LEGAL } from "@/lib/legal";
 
 export type ActionResult<T = undefined> =
   | ({ ok: true } & (T extends undefined ? object : { data: T }))
@@ -78,6 +79,12 @@ export async function publishAction(formId: string): Promise<ActionResult<{ vers
   if (!form) return { ok: false, error: "Form not found." };
   if (form.moderation === "BLOCKED") {
     return { ok: false, error: "This form was taken down after an abuse review.", issues: [{ path: "", message: "This form was taken down after an abuse review and can't be published." }] };
+  }
+  // The same content is easy to rebuild as another form, so a takedown holds the whole workspace
+  // until someone on our side has reviewed it. Forms in the trash count too.
+  if (await member.db.form.findFirst({ where: { moderation: "BLOCKED" }, select: { id: true } })) {
+    const message = `Another form in this workspace was taken down after an abuse review, so nothing new can be published. Write to ${LEGAL.abuseEmail} to have it reviewed.`;
+    return { ok: false, error: message, issues: [{ path: "", message }] };
   }
   const result = validateForm(form.draft);
   if (!result.ok) return { ok: false, error: "Fix the problems below before publishing.", issues: result.issues };
@@ -147,6 +154,7 @@ export async function duplicateFormAction(formId: string): Promise<ActionResult<
   const member = await requireMember();
   const form = await member.db.form.findFirst({ where: { id: formId, deletedAt: null } });
   if (!form) return { ok: false, error: "Form not found." };
+  if (form.moderation === "BLOCKED") return { ok: false, error: "This form was taken down after an abuse review and can't be duplicated." };
   const parsed = formSchema.safeParse(form.draft);
   const title = `${form.title} (copy)`.slice(0, 200);
   const draft = parsed.success ? { ...parsed.data, title } : form.draft;

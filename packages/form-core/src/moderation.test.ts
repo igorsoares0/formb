@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkPlanFeatures, contentFlags, createBlock, findBrandMentions, findSensitiveBlocks, formSchema } from "./index";
 import { createBlankForm, getSampleForm } from "./samples";
+import { TEMPLATES, getTemplate } from "./templates";
 
 function formWith(titles: string[], title = "Form") {
   const form = createBlankForm(title);
@@ -23,6 +24,11 @@ describe("moderation", () => {
     const form = formWith(["PayPal email", "PayPal password"], "Verify your PayPal account");
     expect(findBrandMentions(form)).toEqual(["paypal"]);
     expect(contentFlags(form)[0]).toMatch(/passwords or card details and mentions paypal/);
+  });
+
+  it("queues any mention of a brand that phishing forms imitate, but not our templates", () => {
+    expect(contentFlags(formWith(["Your email"], "PayPal account review"))).toEqual(["Mentions paypal"]);
+    for (const { key } of TEMPLATES) expect(contentFlags(getTemplate(key)!), key).toEqual([]);
   });
 
   it("blocks sensitive questions on Free only", () => {

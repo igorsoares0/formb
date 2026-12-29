@@ -46,5 +46,6 @@ export function contentFlags(form: FormDocument): string[] {
   const brands = findBrandMentions(form);
   if (sensitive.length > 0 && brands.length > 0) flags.push(`Asks for passwords or card details and mentions ${brands.join(", ")}`);
   else if (sensitive.length > 0) flags.push("Asks for passwords or card details");
+  else if (brands.length > 0) flags.push(`Mentions ${brands.join(", ")}`);
   return flags;
 }
