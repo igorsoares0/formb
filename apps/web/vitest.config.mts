@@ -20,6 +20,8 @@ export default defineConfig({
     // Same as packages/db: a dedicated database, and never a real outside service.
     env: {
       DATABASE_URL: process.env.DATABASE_URL_TEST ?? "postgresql://formline:formline@localhost:5436/formline_test",
+      // Commits don't wait for the disk: only a database crash could tell, and it keeps slow disks from timing tests out.
+      PGOPTIONS: "-c synchronous_commit=off",
       BETTER_AUTH_SECRET: "unit-test-auth-secret-0123456789abcdef",
       RESPONSE_SECRET: "unit-test-response-secret-0123456789ab",
       APP_URL: "http://localhost:3000",
