@@ -82,6 +82,7 @@ async function FunnelView({ params, searchParams }: { params: Promise<{ id: stri
             </div>
           ))}
         </dl>
+        {since ? null : <p className="mt-6 text-caption text-ink-2">Unfinished responses are kept for 90 days, so older starts only count if they were submitted.</p>}
         <table className="mt-10 w-full border-collapse text-ui">
           <thead className="text-caption text-ink-2">
             <tr className="border-b border-rule">

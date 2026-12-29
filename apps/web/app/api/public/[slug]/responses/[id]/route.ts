@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@formline/db";
 import { formSchema } from "@formline/form-core";
-import { jsonError, loadOwnedResponse, readJson, sanitizeAnswers } from "@/lib/public-api";
+import { jsonError, loadOwnedResponse, readJson, refuseIfClosed, sanitizeAnswers } from "@/lib/public-api";
 import { limits } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/respondent-security";
 
@@ -16,6 +16,8 @@ export async function PATCH(request: NextRequest, ctx: RouteContext<"/api/public
   const body = await readJson(request);
   if (!body) return jsonError(400, "Invalid request.");
   const form = formSchema.parse(response.version.schema);
+  const refusal = await refuseIfClosed(slug, form);
+  if (refusal) return refusal;
   const answers = sanitizeAnswers(form, body.answers);
   const lastBlockId = typeof body.lastBlockId === "string" && form.blocks.some((b) => b.id === body.lastBlockId) ? body.lastBlockId : undefined;
 

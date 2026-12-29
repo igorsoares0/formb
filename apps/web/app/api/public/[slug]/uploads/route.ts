@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { PLAN_LIMITS, formSchema, getMessages, newId, validateFile } from "@formline/form-core";
 import { isStorageConfigured, objectKey, presignUpload } from "@formline/storage";
-import { jsonError, loadOwnedResponse, readJson } from "@/lib/public-api";
+import { jsonError, loadOwnedResponse, readJson, refuseIfClosed } from "@/lib/public-api";
 import { limits } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/respondent-security";
 import { reserveFile } from "@/lib/uploads";
@@ -20,6 +20,8 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/public/
   const response = await loadOwnedResponse(slug, body.responseId, request.headers.get("x-response-token"));
   if (!response || response.status !== "PARTIAL") return jsonError(404, "Response not found.");
   const form = formSchema.parse(response.version.schema);
+  const refusal = await refuseIfClosed(slug, form);
+  if (refusal) return refusal;
   const block = form.blocks.find((b) => b.id === body.blockId);
   if (!block || block.type !== "file_upload") return jsonError(400, "Invalid request.");
 

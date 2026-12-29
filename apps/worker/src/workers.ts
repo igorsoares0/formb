@@ -4,6 +4,7 @@ import { backupDatabase } from "./handlers/db-backup";
 import { closeScheduledForms, purgeDeleted } from "./handlers/maintenance";
 import { notifyOwner } from "./handlers/notify-owner";
 import { respondentConfirmation } from "./handlers/respondent-confirmation";
+import { purgeUnfinishedResponses } from "./handlers/unfinished";
 import { cleanUploads } from "./handlers/uploads";
 import { deliverWebhook } from "./handlers/webhook-deliver";
 
@@ -60,8 +61,8 @@ export async function registerWorkers(boss: PgBoss): Promise<void> {
     if (closed > 0) console.info(`[close-scheduled-forms] closed ${closed} form(s)`);
   }));
   await boss.work(QUEUES.purgeDeleted, logged(QUEUES.purgeDeleted, async () => {
-    const purged = await purgeDeleted();
-    if (purged.forms + purged.workspaces + purged.users > 0) console.info("[purge-deleted]", purged);
+    const purged = { ...(await purgeDeleted()), unfinished: await purgeUnfinishedResponses() };
+    if (purged.forms + purged.workspaces + purged.users + purged.unfinished > 0) console.info("[purge-deleted]", purged);
   }));
 
   await boss.work(QUEUES.cleanUploads, logged(QUEUES.cleanUploads, async () => {

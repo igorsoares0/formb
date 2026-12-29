@@ -1,12 +1,11 @@
-import { db, type Plan } from "@formline/db";
+import { db } from "@formline/db";
 import { UPLOAD_URL_TTL_SECONDS, headObject, isStorageConfigured } from "@formline/storage";
 import { deleteStoredFiles } from "./maintenance";
+import { unfinished } from "./unfinished";
 
 const HOUR_MS = 3600 * 1000;
 /** A large upload can start just before its URL expires and take a while to arrive. */
 const LONGEST_UPLOAD_MS = HOUR_MS;
-/** How long files wait for a respondent who stopped halfway. Only Pro owners can see those responses. */
-const ABANDONED_AFTER_MS: Record<Plan, number> = { FREE: 24 * HOUR_MS, PRO: 30 * 24 * HOUR_MS };
 const PAGE = 500;
 
 /**
@@ -38,14 +37,11 @@ export async function cleanUploads(now = new Date()): Promise<{ stored: number; 
     after = files.at(-1)!.id;
   }
 
-  for (const plan of ["FREE", "PRO"] as const) {
-    const where = { workspace: { plan }, response: { status: "PARTIAL" as const, updatedAt: { lt: before(ABANDONED_AFTER_MS[plan]) } } };
-    for (;;) {
-      const files = await db.file.findMany({ where, take: PAGE, select: { id: true, key: true } });
-      if (files.length === 0) break;
-      await deleteStoredFiles(files.map((f) => f.key));
-      done.abandoned += (await db.file.deleteMany({ where: { id: { in: files.map((f) => f.id) } } })).count;
-    }
+  const abandoned = { response: unfinished(now, { free: 1, pro: 30 }) };
+  for (;;) {
+    const files = await db.file.findMany({ where: abandoned, take: PAGE, select: { id: true, key: true } });
+    if (files.length === 0) return done;
+    await deleteStoredFiles(files.map((f) => f.key));
+    done.abandoned += (await db.file.deleteMany({ where: { id: { in: files.map((f) => f.id) } } })).count;
   }
-  return done;
 }

@@ -3,8 +3,7 @@ import { db } from "@formline/db";
 import { onResponseCompleted } from "@formline/jobs";
 import { headObject, isStorageConfigured } from "@formline/storage";
 import { formSchema, getMessages, validateResponse, type HiddenValues } from "@formline/form-core";
-import { jsonError, loadOwnedResponse, readJson } from "@/lib/public-api";
-import { checkAvailability, getPublishedForm } from "@/lib/public-forms";
+import { jsonError, loadOwnedResponse, readJson, refuseIfClosed } from "@/lib/public-api";
 import { limits } from "@/lib/rate-limit";
 import { clientIp, verifyTurnstile } from "@/lib/respondent-security";
 
@@ -34,10 +33,8 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/public/
     return jsonError(403, t.submitFailed);
   }
 
-  const published = await getPublishedForm(slug);
-  if (!published) return jsonError(410, t.closedTitle);
-  const availability = await checkAvailability(published);
-  if (!availability.open) return jsonError(410, published.document.settings.closedMessage || t.closedDefault);
+  const refusal = await refuseIfClosed(slug, form);
+  if (refusal) return refusal;
 
   const answers = body.answers && typeof body.answers === "object" ? (body.answers as Record<string, unknown>) : {};
   const result = validateResponse(form, answers, response.hidden as HiddenValues);

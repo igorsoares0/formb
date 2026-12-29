@@ -68,11 +68,14 @@ export function PublicForm({ slug, form, hidden, showBadge, brand, turnstileSite
         const s = await start();
         if (!s) return { ok: false, message: messages.submitFailed };
         const turnstileToken = turnstileSiteKey ? await getTurnstileToken(turnstileSiteKey).catch(() => undefined) : undefined;
-        const { ok, data } = await postJson(
-          `${base}/responses/${s.responseId}/submit`,
-          { answers, trap, turnstileToken },
-          { token: s.token },
-        );
+        const submit = (to: Session) => postJson(`${base}/responses/${to.responseId}/submit`, { answers, trap, turnstileToken }, { token: to.token });
+        let { ok, status, data } = await submit(s);
+        if (status === 404) {
+          // The page stayed open so long that the unfinished response was deleted: send the answers as a new one.
+          session.current = null;
+          const renewed = await start();
+          if (renewed) ({ ok, status, data } = await submit(renewed));
+        }
         if (ok) {
           if (embed) postToHost({ type: "submitted" });
           return { ok: true, endingId: typeof data.endingId === "string" ? data.endingId : undefined };

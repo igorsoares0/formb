@@ -40,7 +40,8 @@ export default function PrivacyPage() {
             number.
           </li>
           <li>
-            <strong>Forms and responses:</strong> the forms you build, the answers and files respondents send, and partial answers if you use that feature.
+            <strong>Forms and responses:</strong> the forms you build, the answers and files respondents send, and the answers of people who start a form without
+            finishing it. Only Pro shows you those.
           </li>
           <li>
             <strong>Security data:</strong> to stop spam and abuse we keep a one-way hash of the IP address that sent a response, not the address itself, and we run
@@ -79,7 +80,11 @@ export default function PrivacyPage() {
         <ul>
           <li>Account and workspace data: while your account exists.</li>
           <li>Forms and responses: until you delete them. Forms in the trash are removed after 30 days. Copies in our backups expire within another 30 days.</li>
-          <li>Files sent in a response that was never finished: up to 1 day on the Free plan and 30 days on Pro.</li>
+          <li>
+            Responses that were never finished: a daily clean-up deletes them 1 day after the last change on the Free plan and after 90 days on Pro, where their files
+            go after 30 days. Workspaces that have had Pro keep the longer periods.
+          </li>
+          <li>When a form emails respondents a copy of their answers: a one-way hash of each address for 3 days, so that nobody gets repeated emails.</li>
           <li>
             When you delete your account, public links go offline at once and everything is deleted within {LEGAL.deletionDays} days, backups included.
           </li>
