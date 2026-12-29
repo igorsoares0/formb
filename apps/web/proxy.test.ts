@@ -5,6 +5,9 @@ import { fixtures, formWith } from "@/test/fixtures";
 import nextConfig from "./next.config";
 import { proxy } from "./proxy";
 
+// A build output, which does not exist yet when CI runs the tests. Only the headers matter here.
+vi.mock("@formline/renderer/public-server", () => ({ renderPublicPage: () => "", renderMessagePage: () => "" }));
+
 const make = fixtures("proxy-test");
 afterAll(make.cleanup);
 
