@@ -5,9 +5,9 @@ import { EmailLayout, button, heading, paragraph } from "./layout";
 
 export function VerifyEmail({ url }: { url: string }) {
   return (
-    <EmailLayout preview="Confirm your email to finish creating your Formline account" footer="If you didn't create a Formline account, you can ignore this email.">
+    <EmailLayout preview="Confirm your email to finish creating your Formline account" footer="If you didn't create a Formline account, ignore this email: nobody can use the account until your address is confirmed.">
       <Text style={heading}>Confirm your email</Text>
-      <Text style={paragraph}>One click and your account is ready. The link expires in 24 hours.</Text>
+      <Text style={paragraph}>Open the link and enter the password you chose, and your account is ready. The link expires in 24 hours.</Text>
       <Button href={url} style={button}>
         Confirm email
       </Button>

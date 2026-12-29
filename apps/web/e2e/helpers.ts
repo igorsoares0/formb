@@ -30,7 +30,7 @@ export async function signIn(page: Page, email = `e2e-${Date.now()}-${Math.floor
   await expect(page.getByText("Check your email")).toBeVisible();
   const first = await waitForEmail(page, email, since);
   if (first.subject.startsWith("Confirm your email")) {
-    await page.goto(first.link);
+    await confirmEmail(page, first.link);
   } else {
     // "You already have an account": sign in; an unconfirmed account gets a new link.
     const retry = new Date().toISOString();
@@ -38,10 +38,17 @@ export async function signIn(page: Page, email = `e2e-${Date.now()}-${Math.floor
     await signInHere(page, email);
     const unconfirmed = page.locator("p[role=alert]").filter({ hasText: "Confirm your email first" });
     await expect(forms.or(unconfirmed)).toBeVisible();
-    if (await unconfirmed.isVisible()) await page.goto((await waitForEmail(page, email, retry, "Confirm your email")).link);
+    if (await unconfirmed.isVisible()) await confirmEmail(page, (await waitForEmail(page, email, retry, "Confirm your email")).link);
   }
   await expect(forms).toBeVisible();
   return email;
+}
+
+/** Opens the emailed confirmation link and enters the password it asks for. */
+export async function confirmEmail(page: Page, link: string, password = PASSWORD) {
+  await page.goto(link);
+  await field(page, "Password").fill(password);
+  await page.getByRole("button", { name: "Confirm email" }).click();
 }
 
 /**

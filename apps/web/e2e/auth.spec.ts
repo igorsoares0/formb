@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { PASSWORD, field, signIn, signInHere, signUpHere, waitForEmail } from "./helpers";
+import { PASSWORD, confirmEmail, field, signIn, signInHere, signUpHere, waitForEmail } from "./helpers";
 
 test("email and password: sign up, sign out, wrong password, sign in", async ({ page }) => {
   await page.goto("/signup");
@@ -47,11 +47,39 @@ test("no session until the email is confirmed", async ({ page }) => {
   // A second confirmation email, sent after the sign-in attempt.
   const fresh = await waitForEmail(page, email, retry, "Confirm your email");
 
-  await page.goto(fresh.link);
+  // The link alone is not enough: it also takes the password chosen at sign-up.
+  await confirmEmail(page, fresh.link, "not the password");
+  await expect(page.locator("p[role=alert]")).toHaveText("That isn't the password chosen when this account was created.");
+  await field(page, "Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Confirm email" }).click();
   await expect(page.getByRole("heading", { name: "Forms" })).toBeVisible();
 
-  await page.goto("/verify-email?error=INVALID_TOKEN");
+  // The link works once.
+  await page.goto(fresh.link);
   await expect(page.getByText("This confirmation link has expired or was already used.")).toBeVisible();
+});
+
+test("an account someone else created with your address becomes yours alone", async ({ page, browser }) => {
+  const email = `claimed-${Date.now()}@example.com`;
+  const since = new Date().toISOString();
+  const stranger = await (await browser.newContext()).newPage();
+  await stranger.goto("/signup");
+  await signUpHere(stranger, email, "the stranger's password");
+
+  await page.goto((await waitForEmail(page, email, since, "Confirm your email")).link);
+  await page.getByRole("link", { name: "Choose a new password" }).click();
+  await expect(page.getByRole("heading", { name: "Reset your password" })).toBeVisible();
+  await field(page, "Email").fill(email);
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await page.goto((await waitForEmail(page, email, since, "Reset")).link);
+  await field(page, "New password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Save new password" }).click();
+  await signInHere(page, email);
+  await expect(page.getByRole("heading", { name: "Forms" })).toBeVisible();
+
+  await stranger.goto("/login");
+  await signInHere(stranger, email, "the stranger's password");
+  await expect(stranger.locator("p[role=alert]")).toHaveText("That email and password don't match.");
 });
 
 test("forgot password: the emailed link sets a new password", async ({ page, browser }) => {

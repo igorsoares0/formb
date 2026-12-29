@@ -7,7 +7,7 @@ import { AuthField, FormError, GoogleSignIn } from "@/components/auth/fields";
 import { authClient, authErrorMessage } from "@/lib/auth-client";
 import { withNext } from "@/lib/safe-next";
 
-/** Where the confirmation link lands: /verify-email shows expired links, then continues to `next`. */
+/** The page the emailed link opens: it asks for the password, signs in and continues to `next`. */
 export function verifyCallback(next: string): string {
   return withNext("/verify-email", next);
 }
@@ -18,7 +18,7 @@ export function CheckYourEmail({ email, next, onBack }: { email: string; next: s
     <div className="mt-8 rounded-card border border-rule bg-surface p-5" role="status">
       <p className="text-title font-medium">Check your email</p>
       <p className="mt-1.5 text-body text-ink-2">
-        We sent a confirmation link to <strong className="font-medium text-ink">{email}</strong>. Open it to finish creating your account.
+        We sent a confirmation link to <strong className="font-medium text-ink">{email}</strong>. Open it and enter your password to finish creating your account.
       </p>
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-caption text-ink-2">
         <button
@@ -65,7 +65,7 @@ export function SignupForm({ googleEnabled, next, minLength }: { googleEnabled: 
       name: values.name.trim() || email.split("@")[0]!,
       email,
       password: values.password,
-      // The confirmation link signs the person in and continues to `next`.
+      // After the address is confirmed, the person continues to `next`.
       callbackURL: verifyCallback(next),
     });
     if (signUpError) {

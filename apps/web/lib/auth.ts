@@ -4,6 +4,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "@formline/db";
+import { verificationPageUrl } from "./email-verification";
 import { env } from "./env";
 import { ExistingAccountEmail, ResetPasswordEmail, VerifyEmail, sendEmail } from "@formline/email";
 import { limits } from "./rate-limit";
@@ -67,13 +68,12 @@ export const auth = betterAuth({
     sendOnSignUp: true,
     // Signing in before confirming sends a fresh link.
     sendOnSignIn: true,
-    autoSignInAfterVerification: true,
     expiresIn: 60 * 60 * 24,
     sendVerificationEmail: async ({ user, url, token }) => {
       const result = await sendEmail({
         to: user.email,
         subject: "Confirm your email for Formline",
-        react: VerifyEmail({ url }),
+        react: VerifyEmail({ url: verificationPageUrl(url, token) }),
         idempotencyKey: `verify-email/${token.slice(-32)}`,
       });
       if (!result.ok) throw new Error(`Could not send the confirmation email: ${result.error}`);
@@ -106,6 +106,9 @@ export const auth = betterAuth({
   },
   hooks: {
     before: createAuthMiddleware(async (ctx) => {
+      // This endpoint confirms the address of whoever opens the link, even if someone else created
+      // the account and knows its password. Our page asks for the password (see confirmEmailAction).
+      if (ctx.path === "/verify-email") throw new APIError("NOT_FOUND");
       if (ctx.path !== "/sign-in/email") return;
       const email = signInEmail(ctx.body);
       if (!email) return;

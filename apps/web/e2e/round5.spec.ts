@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { createAndPublish, publish, signIn, openForm, signInHere, signUpHere, waitForEmail } from "./helpers";
+import { confirmEmail, createAndPublish, publish, signIn, openForm, signInHere, signUpHere, waitForEmail } from "./helpers";
 
 const SECRET = "pdl_ntfset_e2e_secret";
 let sequence = 0;
@@ -128,8 +128,8 @@ test("invites: a member joins, switches workspaces, and is removed", async ({ pa
   await member.getByRole("link", { name: "Create an account" }).click();
   const since = new Date().toISOString();
   await signUpHere(member, memberEmail);
-  // The confirmation link signs them in and returns to the invite.
-  await member.goto((await waitForEmail(member, memberEmail, since, "Confirm your email")).link);
+  // Confirming the address signs them in and returns to the invite.
+  await confirmEmail(member, (await waitForEmail(member, memberEmail, since, "Confirm your email")).link);
   await member.getByRole("button", { name: "Accept invite" }).click();
   await expect(member.getByRole("link", { name: "Contact us" })).toBeVisible();
   await expect(member.getByRole("button", { name: "Switch workspace" })).toContainText("Studio Marlowe");
