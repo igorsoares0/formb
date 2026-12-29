@@ -55,6 +55,9 @@ must also be available at build time.
   database so that visitors still get our error pages during an outage.
 - The worker is healthy while it has reached the database in the last 2 minutes.
 - Run a single `web` instance: rate limits are kept in memory.
+- Put Cloudflare's proxy in front and let the server accept web traffic only from it (a Cloudflare Tunnel, or a firewall
+  limited to Cloudflare's addresses). Rate limits read the visitor's address from `cf-connecting-ip` and nothing else:
+  without Cloudflare all visitors share one limit, and with the server exposed anyone can write that header.
 
 ### Backups
 
@@ -92,11 +95,14 @@ month, Pro 50.
 
 ## Billing (Paddle)
 
-Pro is sold through Paddle Billing (overlay checkout, `customData.workspaceId`). The `Subscription` table, updated
-only by verified webhooks at `/api/webhooks/paddle`, is the source of truth for the plan.
+Pro is sold through Paddle Billing (overlay checkout). The settings page signs the workspace's id for the checkout's
+`customData`, and a new subscription counts only with that signature and one of our two prices. The `Subscription`
+table, updated only by verified webhooks at `/api/webhooks/paddle`, is the source of truth for the plan.
 
 - Sandbox product and prices are in `.env` (`PADDLE_PRICE_*`, `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`).
 - `PADDLE_API_KEY` (server) enables the customer portal (card, invoices, cancel) and cancels billing on account deletion.
 - Webhooks need a public URL: expose the dev server (e.g. a Cloudflare Tunnel or ngrok), create a notification
   destination in Paddle pointing at `<public URL>/api/webhooks/paddle` for the `subscription.*` events, and put its
   secret in `PADDLE_WEBHOOK_SECRET`.
+- Before changing a `PADDLE_PRICE_*`: subscribers keep Pro on the price they joined with. To move them to a new price,
+  deploy the new ID first and then change their subscriptions in Paddle.
