@@ -5,6 +5,7 @@ export const QUEUES = {
   webhookDeliver: "webhook-deliver",
   closeScheduledForms: "close-scheduled-forms",
   purgeDeleted: "purge-deleted",
+  cleanUploads: "clean-uploads",
   abuseScan: "abuse-scan",
   dbBackup: "db-backup",
 } as const;
@@ -31,6 +32,7 @@ export const QUEUE_OPTIONS: Record<QueueName, { retryLimit: number; retryDelay?:
   "webhook-deliver": { retryLimit: 0 },
   "close-scheduled-forms": { retryLimit: 0 },
   "purge-deleted": { retryLimit: 1 },
+  "clean-uploads": { retryLimit: 0 },
   "abuse-scan": { retryLimit: 1 },
   "db-backup": { retryLimit: 2, retryDelay: 600, expireInSeconds: 3600 },
 };

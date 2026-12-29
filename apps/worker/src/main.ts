@@ -15,6 +15,7 @@ async function main() {
   await registerWorkers(boss);
 
   await boss.schedule(QUEUES.closeScheduledForms, "*/5 * * * *");
+  await boss.schedule(QUEUES.cleanUploads, "*/5 * * * *");
   await boss.schedule(QUEUES.abuseScan, "15 * * * *");
   await boss.schedule(QUEUES.purgeDeleted, "30 3 * * *");
   // After the purge, so that deleted data is not copied once more. Off on developer machines.

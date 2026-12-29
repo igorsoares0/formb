@@ -44,6 +44,9 @@ export function fixtures(label: string) {
       const response = await db.response.create({ data: { formId: form.id, versionId: form.publishedVersionId!, ...over } });
       return { ...response, token: createResponseToken(response.id) };
     },
+    async file(workspaceId: string, over: Partial<Prisma.FileUncheckedCreateInput> = {}) {
+      return db.file.create({ data: { workspaceId, key: `${label}/${randomUUID()}`, name: "a.txt", size: 10, mime: "text/plain", ...over } });
+    },
     async cleanup() {
       await db.workspace.deleteMany({ where: { id: { in: workspaceIds } } });
       await db.user.deleteMany({ where: { id: { in: userIds } } });

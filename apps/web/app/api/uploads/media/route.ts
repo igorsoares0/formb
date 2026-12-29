@@ -3,7 +3,7 @@ import { PLAN_LIMITS, newId } from "@formline/form-core";
 import { isStorageConfigured, objectKey, presignUpload, publicObjectUrl } from "@formline/storage";
 import { jsonError, readJson } from "@/lib/public-api";
 import { getMember } from "@/lib/session";
-import { MEDIA_MAX_MB, MEDIA_PREFIX, MEDIA_TYPES, hasStorageRoom } from "@/lib/uploads";
+import { MEDIA_MAX_MB, MEDIA_PREFIX, MEDIA_TYPES, reserveFile } from "@/lib/uploads";
 
 /** Editor uploads (question media, logo, background): images and short videos in the public bucket. */
 export async function POST(request: NextRequest) {
@@ -18,11 +18,11 @@ export async function POST(request: NextRequest) {
   if (!MEDIA_TYPES.has(mime)) return jsonError(422, "Use a PNG, JPEG, WebP, GIF, AVIF image or an MP4/WebM video.");
   const maxMb = Math.min(MEDIA_MAX_MB, PLAN_LIMITS[member.workspace.plan].uploadMbPerFile);
   if (size > maxMb * 1024 * 1024) return jsonError(422, `Files must be ${maxMb} MB or smaller.`);
-  if (!(await hasStorageRoom(member.workspace.id, member.workspace.plan, size))) return jsonError(507, "Your workspace is out of storage.");
 
   const id = newId(16);
   const key = objectKey(`${MEDIA_PREFIX}/${member.workspace.id}`, id, name);
-  await member.db.file.create({ data: { id, workspaceId: member.workspace.id, key, name, size, mime } });
+  const reservation = await reserveFile({ id, workspaceId: member.workspace.id, key, name, size, mime }, member.workspace.plan);
+  if (reservation !== "reserved") return jsonError(507, "Your workspace is out of storage.");
   const upload = await presignUpload({ bucket: "public", key, contentType: mime, contentLength: size });
   return NextResponse.json({ ok: true, url: publicObjectUrl(key), type: mime.startsWith("video/") ? "video" : "image", upload }, { status: 201 });
 }

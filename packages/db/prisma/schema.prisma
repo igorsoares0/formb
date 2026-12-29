@@ -250,21 +250,26 @@ model Response {
 }
 
 model File {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   workspaceId String
   responseId  String?
-  /// Object key in the private bucket.
-  key         String   @unique
+  /// The question a respondent's file answers.
+  blockId     String?
+  /// Object key: form media in the public bucket, respondents' files in the private one.
+  key         String    @unique
   name        String
   size        Int
   mime        String
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
+  /// When the file was seen in storage. Until then the row only reserves room for an upload.
+  storedAt    DateTime?
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   response  Response? @relation(fields: [responseId], references: [id], onDelete: Cascade)
 
   @@index([workspaceId])
   @@index([responseId])
+  @@index([storedAt, createdAt])
   @@map("file")
 }
 

@@ -13,7 +13,7 @@ export async function closeScheduledForms(): Promise<number> {
 const RETENTION_MS = 30 * 24 * 3600 * 1000;
 
 /** Removes stored objects for file rows (respondent files are private, form media public). */
-async function deleteStoredFiles(keys: string[]): Promise<void> {
+export async function deleteStoredFiles(keys: string[]): Promise<void> {
   if (keys.length === 0 || !isStorageConfigured()) return;
   const media = keys.filter((k) => k.startsWith("media/"));
   await deleteObjects("public", media);

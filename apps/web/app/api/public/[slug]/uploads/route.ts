@@ -1,15 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { db } from "@formline/db";
-import { PLAN_LIMITS, formSchema, newId, validateFile } from "@formline/form-core";
+import { PLAN_LIMITS, formSchema, getMessages, newId, validateFile } from "@formline/form-core";
 import { isStorageConfigured, objectKey, presignUpload } from "@formline/storage";
 import { jsonError, loadOwnedResponse, readJson } from "@/lib/public-api";
 import { limits } from "@/lib/rate-limit";
 import { clientIp } from "@/lib/respondent-security";
-import { hasStorageRoom } from "@/lib/uploads";
+import { reserveFile } from "@/lib/uploads";
 
 /**
- * Starts a respondent upload: checks type, size and the workspace's storage, records the
- * file and returns a 10-minute URL the browser PUTs the file to (private bucket).
+ * Starts a respondent upload: checks type, size, the question's limit and the workspace's
+ * storage, records the file and returns a 10-minute URL the browser PUTs the file to (private bucket).
  */
 export async function POST(request: NextRequest, ctx: RouteContext<"/api/public/[slug]/uploads">) {
   const { slug } = await ctx.params;
@@ -32,11 +31,14 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/public/
   const { workspaceId, workspace } = response.form;
   const problem = validateFile(block, { name, size, mime }, PLAN_LIMITS[workspace.plan].uploadMbPerFile, form.settings.locale);
   if (problem) return jsonError(422, problem);
-  if (!(await hasStorageRoom(workspaceId, workspace.plan, size))) return jsonError(507, "This form can't accept more files right now.");
 
   const id = newId(16);
   const key = objectKey(`responses/${response.formId}/${response.id}`, id, name);
-  const file = await db.file.create({ data: { id, workspaceId, responseId: response.id, key, name, size, mime } });
+  const respondent = { responseId: response.id, blockId: block.id, maxFiles: block.maxFiles, ipHash: response.ipHash };
+  const reservation = await reserveFile({ id, workspaceId, key, name, size, mime }, workspace.plan, respondent);
+  if (reservation === "too many files") return jsonError(422, getMessages(form.settings.locale).tooManyFiles(block.maxFiles));
+  if (reservation === "too many pending") return jsonError(429, "Too many uploads. Try again in a few minutes.");
+  if (reservation === "storage full") return jsonError(507, "This form can't accept more files right now.");
   const upload = await presignUpload({ bucket: "private", key, contentType: mime, contentLength: size });
-  return NextResponse.json({ ok: true, fileId: file.id, name: file.name, upload }, { status: 201, headers: { "cache-control": "no-store" } });
+  return NextResponse.json({ ok: true, fileId: id, name, upload }, { status: 201, headers: { "cache-control": "no-store" } });
 }

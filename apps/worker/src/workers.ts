@@ -4,6 +4,7 @@ import { backupDatabase } from "./handlers/db-backup";
 import { closeScheduledForms, purgeDeleted } from "./handlers/maintenance";
 import { notifyOwner } from "./handlers/notify-owner";
 import { respondentConfirmation } from "./handlers/respondent-confirmation";
+import { cleanUploads } from "./handlers/uploads";
 import { deliverWebhook } from "./handlers/webhook-deliver";
 
 /** Logs a failed job before pg-boss records it for retry, so failures are never silent. */
@@ -61,6 +62,11 @@ export async function registerWorkers(boss: PgBoss): Promise<void> {
   await boss.work(QUEUES.purgeDeleted, logged(QUEUES.purgeDeleted, async () => {
     const purged = await purgeDeleted();
     if (purged.forms + purged.workspaces + purged.users > 0) console.info("[purge-deleted]", purged);
+  }));
+
+  await boss.work(QUEUES.cleanUploads, logged(QUEUES.cleanUploads, async () => {
+    const { stored, missing, abandoned } = await cleanUploads();
+    if (missing + abandoned > 0) console.info("[clean-uploads]", { stored, missing, abandoned });
   }));
 
   await boss.work(QUEUES.abuseScan, BATCHES, settled<AbuseScanJob>(QUEUES.abuseScan, "in turn", async (job) => {

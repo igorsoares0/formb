@@ -55,6 +55,7 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/public/
       isStorageConfigured() &&
       (await Promise.all(files.map((f) => headObject("private", f.key)))).every((head, i) => head && head.size === files[i]!.size);
     if (!stored) return jsonError(422, t.submitFailed, { errors: { [block.id]: t.submitFailed } });
+    await db.file.updateMany({ where: { id: { in: ids }, responseId: id, storedAt: null }, data: { storedAt: new Date() } });
   }
 
   // Counted last: only submissions that would be accepted may use up the form's shared limit.

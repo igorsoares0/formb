@@ -240,9 +240,13 @@ function Detail({
                       const file = files.get(fileId);
                       return (
                         <li key={fileId}>
-                          <a href={`/api/files/${fileId}`} className="text-green underline-offset-2 hover:underline">
-                            {file?.name ?? fileId}
-                          </a>
+                          {file ? (
+                            <a href={`/api/files/${fileId}`} className="text-green underline-offset-2 hover:underline">
+                              {file.name}
+                            </a>
+                          ) : (
+                            <span className="text-ink-3">Deleted: the response was never finished</span>
+                          )}
                           {file ? <span className="ml-1.5 text-caption text-ink-3">{Math.max(1, Math.round(file.size / 1024))} KB</span> : null}
                         </li>
                       );
