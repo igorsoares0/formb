@@ -23,8 +23,6 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/public/
   const t = getMessages(form.settings.locale);
   if (response.status !== "PARTIAL") return NextResponse.json({ ok: true, endingId: response.endingId });
 
-  if (!limits.submitPerForm().hit(response.formId)) return jsonError(429, t.submitFailed);
-
   const body = await readJson(request);
   if (!body) return jsonError(400, t.submitFailed);
 
@@ -58,6 +56,9 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/public/
       (await Promise.all(files.map((f) => headObject("private", f.key)))).every((head, i) => head && head.size === files[i]!.size);
     if (!stored) return jsonError(422, t.submitFailed, { errors: { [block.id]: t.submitFailed } });
   }
+
+  // Counted last: only submissions that would be accepted may use up the form's shared limit.
+  if (!limits.submitPerForm().hit(response.formId)) return jsonError(429, t.submitFailed);
 
   const updated = await db.response.updateMany({
     where: { id, status: "PARTIAL" },

@@ -1,0 +1,48 @@
+import { randomUUID } from "node:crypto";
+import { db, type Prisma } from "@formline/db";
+import { createBlock, formSchema, type BlockType, type FormDocument } from "@formline/form-core";
+import { createBlankForm } from "@formline/form-core/samples";
+import { createResponseToken } from "@/lib/respondent-security";
+
+/** Rows for one test file; `cleanup()` removes them all, with everything they own. */
+export function fixtures(label: string) {
+  const workspaceIds: string[] = [];
+  const userIds: string[] = [];
+
+  return {
+    async user(over: Partial<Prisma.UserCreateInput> = {}) {
+      const id = `${label}-${randomUUID()}`;
+      userIds.push(id);
+      return db.user.create({ data: { id, name: label, email: `${id}@example.com`, emailVerified: true, ...over } });
+    },
+    async workspace(over: Partial<Prisma.WorkspaceUncheckedCreateInput> = {}) {
+      const workspace = await db.workspace.create({ data: { name: label, ...over } });
+      workspaceIds.push(workspace.id);
+      return workspace;
+    },
+    async publishedForm(workspaceId: string, document: FormDocument, over: Partial<Prisma.FormUncheckedCreateInput> = {}) {
+      const form = await db.form.create({
+        data: { workspaceId, slug: `${label}-${randomUUID()}`, title: label, draft: document, status: "PUBLISHED", notifyOwner: false, ...over },
+      });
+      const version = await db.formVersion.create({ data: { formId: form.id, number: 1, schema: document, draftRevision: 0 } });
+      return db.form.update({ where: { id: form.id }, data: { publishedVersionId: version.id } });
+    },
+    /** A response the respondent has started, with the token that lets them continue it. */
+    async partialResponse(form: { id: string; publishedVersionId: string | null }, over: Partial<Prisma.ResponseUncheckedCreateInput> = {}) {
+      const response = await db.response.create({ data: { formId: form.id, versionId: form.publishedVersionId!, ...over } });
+      return { ...response, token: createResponseToken(response.id) };
+    },
+    async cleanup() {
+      await db.workspace.deleteMany({ where: { id: { in: workspaceIds } } });
+      await db.user.deleteMany({ where: { id: { in: userIds } } });
+      await db.$disconnect();
+    },
+  };
+}
+
+/** A form with one question of the given type. */
+export function formWith(type: BlockType, title: string, settings: Record<string, unknown> = {}): FormDocument {
+  const form = createBlankForm(title);
+  form.blocks = [Object.assign(createBlock(type, title), settings)];
+  return formSchema.parse(form);
+}

@@ -15,6 +15,7 @@ export default defineConfig({
   },
   test: {
     include: ["**/*.test.ts"],
+    setupFiles: ["./test/setup.ts"],
     exclude: ["node_modules/**", "e2e/**", ".next/**"],
     // Same as packages/db: a dedicated database, and never a real outside service.
     env: {
