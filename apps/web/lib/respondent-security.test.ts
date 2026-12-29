@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clientIp } from "./respondent-security";
+import { clientIp, verifyTurnstile } from "./respondent-security";
 
-afterEach(() => void vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
 
 const ip = (headers: Record<string, string>) => clientIp(new Headers(headers));
 
@@ -25,4 +28,12 @@ describe("clientIp", () => {
     expect(ip({ "cf-connecting-ip": "2001:db8:1:3::1" })).not.toBe(network);
     expect(ip({ "cf-connecting-ip": "::ffff:203.0.113.7" })).toBe("203.0.113.7");
   });
+});
+
+it("tells Turnstile the visitor's address only when it is a complete one", async () => {
+  vi.stubEnv("TURNSTILE_SECRET_KEY", "unit-secret");
+  const fetch = vi.fn(async (_url: string, _init: { body: URLSearchParams }) => Response.json({ success: true }));
+  vi.stubGlobal("fetch", fetch);
+  for (const address of ["203.0.113.7", "2001:db8:1:2::1", ""]) expect(await verifyTurnstile("token", ip({ "cf-connecting-ip": address }))).toBe(true);
+  expect(fetch.mock.calls.map(([, init]) => init.body.get("remoteip"))).toEqual(["203.0.113.7", null, null]);
 });

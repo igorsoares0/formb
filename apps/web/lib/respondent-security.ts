@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { isIPv4, isIPv6 } from "node:net";
+import { isIP, isIPv4, isIPv6 } from "node:net";
 import { env } from "./env";
 
 /** Set by Cloudflare on every request; the server must only accept traffic that comes through it. */
@@ -69,7 +69,9 @@ export async function verifyTurnstile(token: string | null | undefined, ip: stri
   if (!secret) return true;
   if (!token) return false;
   try {
-    const body = new URLSearchParams({ secret, response: token, remoteip: ip });
+    const body = new URLSearchParams({ secret, response: token });
+    // Optional; `clientIp` gives a network for IPv6 and "unknown" without Cloudflare.
+    if (isIP(ip)) body.set("remoteip", ip);
     const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       body,
